@@ -1,0 +1,383 @@
+#include "renderer.h"
+#include "font5x7.h"
+
+namespace se {
+
+const char* skyName(Sky s) {
+    static const char* n[] = {"Plain", "Stormy", "Stars", "Shaded", "Sunset", "Cavern", "Black", "Random"};
+    return n[int(s)];
+}
+const char* wallsName(Walls w) {
+    static const char* n[] = {"None", "Concrete", "Padded", "Rubber", "Spring", "Wrap-around", "Random", "Erratic"};
+    return n[int(w)];
+}
+// colours of the borders as documented in SCORCH.DOC (Physics menu)
+uint32_t wallsColor(Walls w) {
+    switch (w) {
+    case Walls::Concrete: return rgb(255, 255, 255);
+    case Walls::Padded: return rgb(60, 220, 60);
+    case Walls::Rubber: return rgb(230, 50, 50);
+    case Walls::Spring: return rgb(60, 220, 230);
+    case Walls::Wrap: return rgb(240, 230, 60);
+    default: return rgb(110, 110, 110);
+    }
+}
+
+void Renderer::setMode(GfxMode m) {
+    mode = m; S = (m == GfxMode::Classic) ? 1 : 2;
+    W = FIELD_W * S; H = FIELD_H * S;
+    px.assign(size_t(W) * H, 0xFF000000);
+    skyKey = -1;
+    trace.assign(size_t(FIELD_W) * FIELD_H, 0);
+}
+
+void Renderer::clear(uint32_t c) { std::fill(px.begin(), px.end(), c); }
+
+void Renderer::blendPx(int x, int y, uint32_t c, float a) {
+    if (x < 0 || y < 0 || x >= W || y >= H || a <= 0) return;
+    uint32_t& d = px[size_t(y) * W + x];
+    if (a >= 0.999f) { d = c | 0xFF000000u; return; }
+    int ia = int(a * 256);
+    int r = cr(d) + (((cr(c) - cr(d)) * ia) >> 8), g = cg(d) + (((cg(c) - cg(d)) * ia) >> 8), b = cb(d) + (((cb(c) - cb(d)) * ia) >> 8);
+    d = 0xFF000000u | (r << 16) | (g << 8) | b;
+}
+
+void Renderer::rect(float x, float y, float w, float h, uint32_t c, float alpha) {
+    int x0 = std::max(0, int(std::lround(x * S))), y0 = std::max(0, int(std::lround(y * S)));
+    int x1 = std::min(W, int(std::lround((x + w) * S))), y1 = std::min(H, int(std::lround((y + h) * S)));
+    for (int yy = y0; yy < y1; yy++) for (int xx = x0; xx < x1; xx++) blendPx(xx, yy, c, alpha);
+}
+void Renderer::frame(float x, float y, float w, float h, uint32_t c, float a) {
+    float t = 1.0f / S * std::max(1, S);
+    rect(x, y, w, t, c, a); rect(x, y + h - t, w, t, c, a); rect(x, y, t, h, c, a); rect(x + w - t, y, t, h, c, a);
+}
+
+void Renderer::line(float x0, float y0, float x1, float y1, uint32_t c, float thick, float alpha) {
+    float dx = (x1 - x0) * S, dy = (y1 - y0) * S;
+    int n = std::max(1, int(std::max(std::fabs(dx), std::fabs(dy))));
+    float rad = std::max(0.5f, thick * S * 0.5f);
+    for (int i = 0; i <= n; i++) {
+        float x = x0 * S + dx * i / n, y = y0 * S + dy * i / n;
+        if (rad <= 0.75f) blendPx(int(x), int(y), c, alpha);
+        else for (int yy = int(y - rad); yy <= int(y + rad); yy++) for (int xx = int(x - rad); xx <= int(x + rad); xx++)
+            if ((xx - x) * (xx - x) + (yy - y) * (yy - y) <= rad * rad) blendPx(xx, yy, c, alpha);
+    }
+}
+
+void Renderer::disc(float cx, float cy, float r, uint32_t c, float alpha) {
+    float R = r * S, X = cx * S, Y = cy * S;
+    for (int y = int(std::floor(Y - R)); y <= int(std::ceil(Y + R)); y++)
+        for (int x = int(std::floor(X - R)); x <= int(std::ceil(X + R)); x++) {
+            float d = std::sqrt((x + 0.5f - X) * (x + 0.5f - X) + (y + 0.5f - Y) * (y + 0.5f - Y));
+            if (mode == GfxMode::Classic) { if (d <= R) blendPx(x, y, c, alpha); }
+            else { float cov = std::clamp(R - d + 0.5f, 0.0f, 1.0f); if (cov > 0) blendPx(x, y, c, alpha * cov); }
+        }
+}
+
+void Renderer::ring(float cx, float cy, float r, uint32_t c, float thick, float alpha) {
+    float R = r * S, X = cx * S, Y = cy * S, T = std::max(1.0f, thick * S);
+    for (int y = int(Y - R - T); y <= int(Y + R + T); y++)
+        for (int x = int(X - R - T); x <= int(X + R + T); x++) {
+            float d = std::sqrt((x + 0.5f - X) * (x + 0.5f - X) + (y + 0.5f - Y) * (y + 0.5f - Y));
+            float cov = std::clamp(T * 0.5f + 0.5f - std::fabs(d - R), 0.0f, 1.0f);
+            if (cov > 0) blendPx(x, y, c, alpha * cov);
+        }
+}
+
+void Renderer::glow(float cx, float cy, float r, uint32_t c, float strength) {
+    float R = r * S, X = cx * S, Y = cy * S;
+    for (int y = std::max(0, int(Y - R)); y <= std::min(H - 1, int(Y + R)); y++)
+        for (int x = std::max(0, int(X - R)); x <= std::min(W - 1, int(X + R)); x++) {
+            float d = std::sqrt(float((x - X) * (x - X) + (y - Y) * (y - Y))) / R;
+            if (d < 1) { float a = (1 - d) * (1 - d) * strength; uint32_t& p = px[size_t(y) * W + x];
+                p = rgb(std::min(255, cr(p) + int(cr(c) * a)), std::min(255, cg(p) + int(cg(c) * a)), std::min(255, cb(p) + int(cb(c) * a))); }
+        }
+}
+
+void Renderer::text(float x, float y, const std::string& s, uint32_t c, int scale, int align, bool shadow) {
+    int w = textW(s, scale);
+    float x0 = align == 1 ? x - w / 2.0f : (align == 2 ? x - w : x);
+    int ps = std::max(1, scale * std::max(1, S) / std::max(1, S));   // glyph pixel = `scale` logical px
+    for (int pass = shadow ? 0 : 1; pass < 2; pass++) {
+        float ox = pass == 0 ? 1.0f / S * std::max(1, S) : 0, oy = ox;
+        uint32_t col = pass == 0 ? rgb(0, 0, 0) : c;
+        float cx = x0;
+        for (char ch : s) {
+            int gi = (unsigned char)ch - 32;
+            if (gi < 0 || gi > 94) gi = '?' - 32;
+            for (int col5 = 0; col5 < 5; col5++) {
+                unsigned char bits = kFont5x7[gi][col5];
+                for (int row = 0; row < 8; row++) if (bits & (1 << row))
+                    rect(cx + col5 * scale + ox, y + row * scale + oy, float(ps), float(ps), col, pass == 0 ? 0.7f : 1.0f);
+            }
+            cx += 6 * scale;
+        }
+    }
+}
+
+// ------------------------------------------------------------------ sky & terrain
+static float hash2(int x, int y) {
+    uint32_t h = uint32_t(x) * 374761393u + uint32_t(y) * 668265263u; h = (h ^ (h >> 13)) * 1274126177u;
+    return ((h ^ (h >> 16)) & 0xFFFF) / 65535.0f;
+}
+
+void Renderer::buildSky(const Game& g) {
+    skyKey = g.round * 16 + int(g.roundSky) + int(mode) * 1000;
+    sky.assign(size_t(W) * H, 0);
+    Sky s = g.roundSky;
+    uint32_t top, bot;
+    switch (s) {
+    case Sky::Plain: top = rgb(40, 90, 200); bot = rgb(150, 200, 255); break;
+    case Sky::Stormy: top = rgb(25, 28, 38); bot = rgb(90, 95, 110); break;
+    case Sky::Stars: top = rgb(0, 0, 12); bot = rgb(12, 14, 50); break;
+    case Sky::Shaded: top = rgb(60, 20, 120); bot = rgb(60, 170, 220); break;
+    case Sky::Sunset: top = rgb(50, 20, 90); bot = rgb(255, 150, 50); break;
+    case Sky::Cavern: top = rgb(20, 12, 8); bot = rgb(80, 56, 36); break;
+    default: top = bot = rgb(0, 0, 0); break;
+    }
+    int bands = mode == GfxMode::Classic ? 24 : 0;
+    for (int y = 0; y < H; y++) {
+        float t = float(y) / H;
+        if (bands) t = std::floor(t * bands) / bands;
+        uint32_t c = mix(top, bot, t);
+        for (int x = 0; x < W; x++) {
+            uint32_t cc = c;
+            if (s == Sky::Stars || s == Sky::Black) {
+                float h = hash2(x / S, y / S);
+                if (s == Sky::Stars && h > 0.9965f) { int v = 140 + int(h * 100) % 115; cc = rgb(v, v, v); }
+            } else if (s == Sky::Stormy && mode == GfxMode::Enhanced) {
+                float n = std::sin(x * 0.011f + std::sin(y * 0.02f) * 2) * 0.5f + std::sin(x * 0.027f - y * 0.013f) * 0.3f;
+                cc = shade(cc, 0.85f + n * 0.18f);
+            } else if (s == Sky::Cavern && mode == GfxMode::Enhanced) {
+                cc = shade(cc, 0.8f + 0.3f * hash2(x / (3 * S), y / (3 * S)));
+            }
+            sky[size_t(y) * W + x] = cc;
+        }
+    }
+    if (s == Sky::Sunset) {   // sun disc
+        float cx = W * 0.72f, cy = H * 0.72f, R = H * 0.09f;
+        for (int y = int(cy - R); y <= int(cy + R); y++) for (int x = int(cx - R); x <= int(cx + R); x++)
+            if (x >= 0 && y >= 0 && x < W && y < H && (x - cx) * (x - cx) + (y - cy) * (y - cy) <= R * R) sky[size_t(y) * W + x] = rgb(255, 235, 150);
+    }
+}
+
+void Renderer::drawTerrain(const Game& g) {
+    const Terrain& t = g.terrain;
+    const bool enh = mode == GfxMode::Enhanced;
+    for (int y = 0; y < H; y++) {
+        int cy = y / S;
+        for (int x = 0; x < W; x++) {
+            int cx = x / S;
+            uint32_t c = t.cell[size_t(cy) * FIELD_W + cx];
+            if (!c) { px[size_t(y) * W + x] = sky[size_t(y) * W + x]; continue; }
+            if (enh) {
+                float f = 1.0f;
+                if (!t.solid(cx, cy - 1)) f = (y % S == 0) ? 1.35f : 1.18f;
+                else if (!t.solid(cx, cy - 2)) f = 1.08f;
+                if (!t.solid(cx - 1, cy) && x % S == 0) f *= 0.82f;
+                if (!t.solid(cx + 1, cy) && x % S == S - 1) f *= 0.82f;
+                if (!t.solid(cx, cy + 1) && cy + 1 < FIELD_H) f *= 0.8f;
+                c = shade(c, f);
+            }
+            px[size_t(y) * W + x] = c;
+        }
+    }
+}
+
+void Renderer::clearTraces() { std::fill(trace.begin(), trace.end(), 0); }
+
+void Renderer::drawBackdrop(uint32_t top, uint32_t bottom) {
+    for (int y = 0; y < H; y++) {
+        uint32_t c = mix(top, bottom, float(y) / H);
+        for (int x = 0; x < W; x++) px[size_t(y) * W + x] = c;
+    }
+    // soft drifting hills so the menu is not flat
+    for (int layer = 0; layer < 3; layer++) {
+        uint32_t col = mix(bottom, rgb(10, 20, 10), 0.35f + layer * 0.2f);
+        for (int x = 0; x < W; x++) {
+            float u = float(x) / S;
+            float h = FIELD_H * (0.72f + layer * 0.08f) + 18 * std::sin(u * 0.012f * (layer + 1) + time * 0.1f * (layer + 1)) + 9 * std::sin(u * 0.037f + layer * 2);
+            for (int y = int(h * S); y < H; y++) px[size_t(y) * W + x] = col;
+        }
+    }
+}
+
+// ------------------------------------------------------------------ tanks
+void Renderer::drawTank(const Game& g, int i) {
+    const Tank& t = g.tanks[i];
+    const Player& p = g.players[i];
+    if (!t.alive) return;
+    uint32_t col = p.color;
+    if (t.flash > 0) col = mix(col, rgb(255, 255, 255), std::min(1.0f, t.flash * 3));
+    uint32_t dark = shade(col, 0.55f), light = shade(col, 1.25f);
+    float x = t.x, y = t.y;
+    bool enh = mode == GfxMode::Enhanced;
+    if (enh) { rect(x - 8, y - 0.5f, 16, 1.5f, rgb(0, 0, 0), 0.25f); }
+    // barrel
+    float a = t.angle * PI / 180.0f;
+    float tx = t.turretX(), ty = t.turretY();
+    int icon = p.icon;
+    int nbar = icon == 9 ? 3 : 1;
+    for (int b = 0; b < nbar; b++) {
+        float aa = a + (nbar == 3 ? (b - 1) * 0.10f : 0);
+        line(tx, ty, tx + std::cos(aa) * 10, ty - std::sin(aa) * 10, light, 1.6f);
+    }
+    if (icon >= 8) {   // fixed emplacement / triple turret base: no treads
+        rect(x - 7, y - 6, 14, 6, dark); rect(x - 5, y - 8, 10, 3, col);
+    } else if (icon >= 5) {   // wheeled
+        rect(x - 6, y - 6, 12, 4, col); rect(x - 4, y - 8, 8, 3, light);
+        disc(x - 4, y - 1.5f, 2, dark); disc(x + 4, y - 1.5f, 2, dark); disc(x, y - 1.5f, 1.6f, dark);
+    } else {   // tracked
+        rect(x - 7, y - 3, 14, 3, dark); rect(x - 6, y - 6, 12, 3.2f, col); rect(x - 4, y - 8, 8, 2.5f, light);
+        if (enh) { for (int k = -6; k <= 6; k += 3) rect(x + k, y - 3, 1, 3, shade(dark, 0.7f)); }
+    }
+    disc(tx, ty + 0.5f, 2.2f, col);
+    // shield bubble
+    if (t.shieldEnergy > 0) {
+        float f = t.shieldEnergy / std::max(1, shieldStrength(t.shieldType));
+        uint32_t sc = t.shieldType == FORCE_SHIELD ? rgb(120, 255, 160) : t.shieldType == HEAVY_SHIELD ? rgb(255, 220, 90) : t.shieldType == SUPER_MAG ? rgb(255, 120, 255) : t.shieldType == MAG_DEFLECTOR ? rgb(255, 160, 80) : rgb(100, 170, 255);
+        if (enh) disc(x, y - 5, 13, sc, 0.10f + 0.12f * f);
+        ring(x, y - 5, 13, sc, 1.0f, 0.5f + 0.5f * f);
+    }
+    if (t.chuteOpen) { disc(x, y - 22, 9, rgb(240, 240, 240), 0.9f); line(x - 8, y - 22, x - 3, y - 8, rgb(200, 200, 200)); line(x + 8, y - 22, x + 3, y - 8, rgb(200, 200, 200)); }
+    // health bar
+    if (enh || true) {
+        float w = 16, f = std::clamp(t.hp / 100.0f, 0.0f, 1.0f);
+        rect(x - 8, y + 2, w, 2, rgb(0, 0, 0), 0.6f);
+        rect(x - 8, y + 2, w * f, 2, f > 0.5f ? rgb(80, 230, 80) : f > 0.25f ? rgb(240, 220, 60) : rgb(240, 70, 60));
+    }
+}
+
+// ------------------------------------------------------------------ projectiles & effects
+void Renderer::drawProjectiles(const Game& g) {
+    bool enh = mode == GfxMode::Enhanced;
+    for (const Proj& p : g.projs) {
+        if (p.life < 0) continue;
+        // persistent trace layer
+        if (g.set.tracePaths || p.item == SMOKE_TRACER) {
+            int ix = int(p.x), iy = int(p.y);
+            if (ix >= 0 && iy >= 0 && ix < FIELD_W && iy < FIELD_H) trace[size_t(iy) * FIELD_W + ix] = p.color;
+        }
+        if (enh && p.trail.size() > 1) {   // short fading trail
+            size_t n = p.trail.size(), from = n > 14 ? n - 14 : 0;
+            for (size_t k = from + 1; k < n; k++) line(p.trail[k - 1].x, p.trail[k - 1].y, p.trail[k].x, p.trail[k].y, p.color, 1.0f, 0.15f + 0.6f * float(k - from) / float(n - from));
+        }
+        if (g.set.bombIcon == BombIcon::Invisible) continue;
+        float r = g.set.bombIcon == BombIcon::Big ? 1.9f : 1.0f;
+        if (p.mode == PMode::Rolling) r = 3.2f;
+        if (p.mode == PMode::Digging || p.mode == PMode::Sandhog) { disc(p.x, p.y, 1.5f, rgb(255, 180, 60)); continue; }
+        if (enh) glow(p.x, p.y, 7, p.color, 0.5f);
+        disc(p.x, p.y, r, rgb(255, 255, 255));
+    }
+    for (const Fluid& f : g.fluids) {
+        if (f.napalm) { float fl = 0.6f + 0.4f * std::sin(time * 30 + f.x); disc(f.x, f.y, 1.6f, mix(rgb(255, 60, 10), rgb(255, 230, 80), fl)); if (enh) glow(f.x, f.y, 5, rgb(255, 90, 20), 0.35f); }
+        else disc(f.x, f.y, 1.2f, f.color);
+    }
+}
+
+void Renderer::drawEffects(const Game& g) {
+    bool enh = mode == GfxMode::Enhanced;
+    if (enh) for (const Particle& p : g.particles) { float a = std::clamp(p.life / p.max, 0.0f, 1.0f); disc(p.x, p.y, p.size * 0.6f, p.color, a); }
+    for (const Effect& e : g.effects) {
+        float k = e.age / e.life;
+        switch (e.type) {
+        case Effect::Explosion: {
+            float rk = k < 0.3f ? k / 0.3f : 1.0f;
+            float r = e.r * (0.35f + 0.65f * rk);
+            if (enh) {
+                float a = std::clamp(1.0f - k, 0.0f, 1.0f);
+                glow(e.x, e.y, r * 2.2f, rgb(255, 150, 40), 0.9f * a);
+                disc(e.x, e.y, r, rgb(255, 90, 20), 0.85f * a);
+                disc(e.x, e.y, r * 0.72f, rgb(255, 200, 70), 0.9f * a);
+                disc(e.x, e.y, r * 0.4f, rgb(255, 255, 220), a);
+            } else if (k < 0.8f) {
+                disc(e.x, e.y, r, rgb(200, 40, 0)); disc(e.x, e.y, r * 0.7f, rgb(255, 160, 0)); disc(e.x, e.y, r * 0.35f, rgb(255, 255, 120));
+            }
+            break;
+        }
+        case Effect::Puff: { float r = e.r * (0.4f + 0.8f * k); disc(e.x, e.y, r, e.color, enh ? 0.6f * (1 - k) : 1.0f * (k < 0.7f)); break; }
+        case Effect::Plasma: { float r = e.r * std::min(1.0f, k * 3); if (enh) glow(e.x, e.y, r * 1.5f, e.color, 0.8f * (1 - k)); disc(e.x, e.y, r, e.color, 0.5f * (1 - k)); ring(e.x, e.y, r, rgb(220, 255, 220), 1.5f, 1 - k); break; }
+        case Effect::Beam: { float a = 1 - k; line(e.x, e.y, e.x2, e.y2, rgb(255, 255, 255), 2.5f, a); if (enh) line(e.x, e.y, e.x2, e.y2, e.color, 6.0f, 0.35f * a); else line(e.x, e.y, e.x2, e.y2, e.color, 1.0f); break; }
+        case Effect::Lightning: {
+            float x = e.x, y = e.y; uint32_t seed = uint32_t(e.x * 17);
+            while (y < e.y2) { seed = seed * 1103515245u + 12345u; float nx = e.x + ((seed >> 16) % 21) - 10.0f, ny = y + 14; line(x, y, nx, std::min(ny, e.y2), rgb(240, 240, 255), 1.5f, 1 - k); x = nx; y = ny; }
+            if (enh) rect(0, 0, FIELD_W, FIELD_H, rgb(255, 255, 255), 0.25f * (1 - k));
+            break;
+        }
+        case Effect::Wedge: {
+            float a0 = e.x2 * PI / 180.0f, half = e.y2 * PI / 180.0f;
+            for (int s = -6; s <= 6; s++) { float aa = a0 + half * s / 6.0f; line(e.x, e.y, e.x + std::cos(aa) * e.r * std::min(1.0f, k * 4), e.y - std::sin(aa) * e.r * std::min(1.0f, k * 4), e.color, 1.0f, 0.5f * (1 - k)); }
+            break;
+        }
+        case Effect::Chute: break;
+        case Effect::Text: {
+            int w = textW(e.text, 1) + 8;
+            float bx = std::clamp(e.x - w / 2.0f, 2.0f, FIELD_W - w - 2.0f), by = std::max(HUD_H + 14.0f, e.y - 6 - 0.0f);
+            rect(bx, by, float(w), 13, rgb(255, 255, 230), 0.92f); frame(bx, by, float(w), 13, rgb(30, 30, 30));
+            text(bx + 4, by + 3, e.text, rgb(20, 20, 20), 1, 0, false);
+            break;
+        }
+        }
+    }
+}
+
+void Renderer::drawScene(const Game& g, float dt) {
+    time += dt;
+    if (skyKey != g.round * 16 + int(g.roundSky) + int(mode) * 1000) buildSky(g);
+    drawTerrain(g);
+    // traces (persistent paths)
+    if (g.set.tracePaths || true) for (int y = 0; y < FIELD_H; y++) for (int x = 0; x < FIELD_W; x++) {
+        uint32_t c = trace[size_t(y) * FIELD_W + x]; if (!c) continue;
+        for (int sy = 0; sy < S; sy++) for (int sx = 0; sx < S; sx++) if (!g.terrain.solid(x, y)) px[size_t(y * S + sy) * W + x * S + sx] = c;
+    }
+    for (size_t i = 0; i < g.tanks.size(); i++) drawTank(g, int(i));
+    drawProjectiles(g);
+    drawEffects(g);
+    // wall indicator: coloured edges as in the original
+    uint32_t wc = wallsColor(g.roundWalls);
+    float wa = 0.55f + (g.wallFlash > 0 ? 0.45f : 0.0f);
+    rect(0, HUD_H, 1, FIELD_H - HUD_H, wc, wa); rect(FIELD_W - 1, HUD_H, 1, FIELD_H - HUD_H, wc, wa);
+    if (g.roundWalls != Walls::None && g.roundWalls != Walls::Wrap) rect(0, HUD_H, FIELD_W, 1, wc, wa);
+}
+
+// ------------------------------------------------------------------ HUD
+void Renderer::drawHud(const Game& g, int hover) {
+    rect(0, 0, FIELD_W, HUD_H, rgb(10, 10, 24), 0.82f);
+    rect(0, HUD_H - 1, FIELD_W, 1, rgb(80, 90, 140));
+    uint32_t lab = rgb(170, 190, 230), val = rgb(255, 255, 255);
+    if (g.current >= 0 && g.current < int(g.tanks.size()) && (g.state == State::Aiming || g.state == State::Projectiles || g.state == State::Settling || g.state == State::TurnDelay)) {
+        const Tank& t = g.tanks[g.current]; const Player& p = g.players[g.current];
+        text(6, 3, "Power:", lab); text(48, 3, std::to_string(t.power), val);
+        text(86, 3, "Angle:", lab); text(128, 3, std::to_string(t.angle), val);
+        text(FIELD_W / 2.0f, 3, p.name, p.color, 1, 1);
+        std::string w = item(t.weapon).name;
+        int cnt = t.weapon == BABY_MISSILE ? 99 : p.inv[t.weapon];
+        text(FIELD_W - 6.0f, 3, w + "  x" + std::to_string(cnt), val, 1, 2);
+        // status line (second bar)
+        char buf[200];
+        std::string sh = t.shieldType >= 0 ? std::string(item(t.shieldType).name) + " " + std::to_string(int(100 * t.shieldEnergy / std::max(1, shieldStrength(t.shieldType)))) + "%" : "none";
+        std::string gd = t.guidance >= 0 ? item(t.guidance).name : "none";
+        std::snprintf(buf, sizeof buf, "Max:%d  Bat:%d  Para:%d%s  Shield:%s  Guid:%s  Trig:%d%s  Fuel:%d", t.maxPower(), p.inv[BATTERY], p.inv[PARACHUTE], (p.inv[PARACHUTE] ? (t.chute ? "(on)" : "(off)") : ""), sh.c_str(), gd.c_str(), p.inv[CONTACT_TRIGGER], t.trigger ? "(on)" : "", t.fuel);
+        text(6, 14, buf, rgb(200, 210, 240));
+    }
+    // wind indicator
+    uint32_t wcol = rgb(120, 200, 255);
+    if (g.wind == 0) text(FIELD_W - 6.0f, HUD_H + 4, "No Wind", wcol, 1, 2);
+    else {
+        std::string s = std::string(g.wind < 0 ? "<< " : "") + "Wind " + std::to_string(std::abs(g.wind)) + (g.wind > 0 ? " >>" : "");
+        text(FIELD_W - 6.0f, HUD_H + 4, s, wcol, 1, 2);
+        float cx = FIELD_W - 74.0f, cy = HUD_H + 20, len = std::min(60.0f, std::abs(g.wind) / 500.0f * 60 + 6) * (g.wind < 0 ? -1 : 1);
+        line(cx - len / 2, cy, cx + len / 2, cy, wcol, 1.5f); line(cx + len / 2, cy, cx + len / 2 - (g.wind < 0 ? -4 : 4), cy - 3, wcol); line(cx + len / 2, cy, cx + len / 2 - (g.wind < 0 ? -4 : 4), cy + 3, wcol);
+    }
+    // log line + round info
+    text(6, HUD_H + 4, "Round " + std::to_string(g.round) + "/" + std::to_string(g.set.rounds), rgb(200, 200, 160));
+    if (!g.log.empty()) text(FIELD_W / 2.0f, FIELD_H - 12.0f, g.log, rgb(255, 255, 200), 1, 1);
+    // name labels over tanks
+    for (size_t i = 0; i < g.tanks.size(); i++) if (g.tanks[i].alive && (int(i) == hover || int(i) == g.current)) {
+        const Tank& t = g.tanks[i];
+        text(t.x, t.y - 22, g.players[i].name, g.players[i].color, 1, 1);
+        if (int(i) == g.current && g.state == State::Aiming) { float bx = t.x, by = t.y - 31 + 2 * std::sin(time * 6); line(bx - 3, by - 4, bx, by, rgb(255, 255, 255)); line(bx + 3, by - 4, bx, by, rgb(255, 255, 255)); }
+    }
+}
+
+} // namespace se

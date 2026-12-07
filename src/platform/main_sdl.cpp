@@ -1,0 +1,134 @@
+// SDL2 front-end: window, input, audio device and presentation of the software framebuffer.
+// All game logic lives in src/core, rendering in src/render, screens in src/app.
+#include "../app/app.h"
+#include <SDL.h>
+#include <cstdio>
+#include <cstdlib>
+#include <sys/stat.h>
+
+using namespace se;
+
+static Key mapKey(SDL_Scancode sc) {
+    if (sc >= SDL_SCANCODE_A && sc <= SDL_SCANCODE_Z) return Key(int(Key::A) + (sc - SDL_SCANCODE_A));
+    if (sc >= SDL_SCANCODE_1 && sc <= SDL_SCANCODE_9) return Key(int(Key::N1) + (sc - SDL_SCANCODE_1));
+    switch (sc) {
+    case SDL_SCANCODE_0: return Key::N0;
+    case SDL_SCANCODE_UP: return Key::Up; case SDL_SCANCODE_DOWN: return Key::Down;
+    case SDL_SCANCODE_LEFT: return Key::Left; case SDL_SCANCODE_RIGHT: return Key::Right;
+    case SDL_SCANCODE_PAGEUP: return Key::PageUp; case SDL_SCANCODE_PAGEDOWN: return Key::PageDown;
+    case SDL_SCANCODE_HOME: return Key::Home; case SDL_SCANCODE_END: return Key::End;
+    case SDL_SCANCODE_SPACE: return Key::Space; case SDL_SCANCODE_RETURN: case SDL_SCANCODE_KP_ENTER: return Key::Enter;
+    case SDL_SCANCODE_ESCAPE: return Key::Escape; case SDL_SCANCODE_TAB: return Key::Tab;
+    case SDL_SCANCODE_BACKSPACE: return Key::Backspace;
+    case SDL_SCANCODE_LSHIFT: return Key::LShift; case SDL_SCANCODE_RSHIFT: return Key::RShift;
+    case SDL_SCANCODE_LALT: return Key::LAlt; case SDL_SCANCODE_RALT: return Key::RAlt;
+    case SDL_SCANCODE_LCTRL: return Key::LCtrl; case SDL_SCANCODE_RCTRL: return Key::RCtrl;
+    case SDL_SCANCODE_F1: return Key::F1; case SDL_SCANCODE_F2: return Key::F2; case SDL_SCANCODE_F3: return Key::F3;
+    case SDL_SCANCODE_F4: return Key::F4; case SDL_SCANCODE_F5: return Key::F5; case SDL_SCANCODE_F10: return Key::F10;
+    case SDL_SCANCODE_F11: return Key::F11;
+    case SDL_SCANCODE_MINUS: case SDL_SCANCODE_KP_MINUS: return Key::Minus;
+    case SDL_SCANCODE_EQUALS: return Key::Equals;
+    default: return Key::None;
+    }
+}
+
+static bool isDir(const std::string& p) { struct stat st; return stat(p.c_str(), &st) == 0 && S_ISDIR(st.st_mode); }
+
+static std::string findAssets() {
+    if (const char* e = std::getenv("SCORCHED_ASSETS")) return e;
+    std::vector<std::string> c;
+    if (char* base = SDL_GetBasePath()) {
+        std::string b = base; SDL_free(base);
+        c.push_back(b + "assets"); c.push_back(b + "../assets"); c.push_back(b + "../share/scorched-linux/assets");
+    }
+    c.push_back("assets"); c.push_back("/usr/share/scorched-linux/assets"); c.push_back("/usr/local/share/scorched-linux/assets");
+    for (auto& s : c) if (isDir(s + "/mountains")) return s;
+    return "assets";
+}
+
+static void audioCb(void* user, Uint8* stream, int len) {
+    static_cast<App*>(user)->audio.mix(reinterpret_cast<int16_t*>(stream), len / 4);
+}
+
+int main(int, char**) {
+    if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_TIMER) != 0) {
+        std::fprintf(stderr, "SDL_Init failed: %s\n", SDL_GetError());
+        return 1;
+    }
+    App app(findAssets(), defaultConfigPath(), uint64_t(SDL_GetTicks()) * 2654435761ull + 12345);
+    std::fprintf(stderr, "assets: %s  config: %s\n", app.game.assetDir.c_str(), app.cfgPath.c_str());
+
+    Uint32 wflags = SDL_WINDOW_RESIZABLE | (app.cfg.s.fullscreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0);
+    SDL_Window* win = SDL_CreateWindow("Scorched Earth - Native Linux Edition", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, 1280, 720, wflags);
+    if (!win) { std::fprintf(stderr, "window: %s\n", SDL_GetError()); return 1; }
+    SDL_Renderer* rend = SDL_CreateRenderer(win, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
+    if (!rend) rend = SDL_CreateRenderer(win, -1, SDL_RENDERER_SOFTWARE);   // works without any GPU
+    if (!rend) { std::fprintf(stderr, "renderer: %s\n", SDL_GetError()); return 1; }
+
+    SDL_Texture* tex = nullptr;
+    auto rebuildVideo = [&]() {
+        if (tex) SDL_DestroyTexture(tex);
+        SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, app.ren.mode == GfxMode::Classic ? "nearest" : "linear");
+        tex = SDL_CreateTexture(rend, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, app.ren.W, app.ren.H);
+        SDL_RenderSetLogicalSize(rend, app.ren.W, app.ren.H);     // keeps 16:9 and letterboxes any window size
+        SDL_RenderSetIntegerScale(rend, app.ren.mode == GfxMode::Classic ? SDL_TRUE : SDL_FALSE);
+        SDL_SetWindowFullscreen(win, app.cfg.s.fullscreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0);
+    };
+    rebuildVideo();
+
+    SDL_AudioSpec want{}, have{};
+    want.freq = AudioMixer::RATE; want.format = AUDIO_S16SYS; want.channels = 2; want.samples = 1024;
+    want.callback = audioCb; want.userdata = &app;
+    SDL_AudioDeviceID dev = SDL_OpenAudioDevice(nullptr, 0, &want, &have, 0);
+    if (dev) SDL_PauseAudioDevice(dev, 0); else std::fprintf(stderr, "audio unavailable: %s (continuing without sound)\n", SDL_GetError());
+    SDL_StartTextInput();
+
+    int autoQuit = std::getenv("SCORCHED_AUTOQUIT_FRAMES") ? std::atoi(std::getenv("SCORCHED_AUTOQUIT_FRAMES")) : -1;
+    Uint32 last = SDL_GetTicks();
+    int frames = 0;
+    while (!app.wantQuit) {
+        SDL_Event ev;
+        if (dev) SDL_LockAudioDevice(dev);
+        while (SDL_PollEvent(&ev)) {
+            InputEvent ie;
+            switch (ev.type) {
+            case SDL_QUIT: app.wantQuit = true; break;
+            case SDL_KEYDOWN: case SDL_KEYUP:
+                if (ev.type == SDL_KEYDOWN && ev.key.repeat && mapKey(ev.key.keysym.scancode) != Key::Up && mapKey(ev.key.keysym.scancode) != Key::Down &&
+                    mapKey(ev.key.keysym.scancode) != Key::Backspace) break;   // menus use key repeat for navigation only
+                ie.type = ev.type == SDL_KEYDOWN ? InputEvent::KeyDown : InputEvent::KeyUp;
+                ie.key = mapKey(ev.key.keysym.scancode);
+                app.event(ie);
+                break;
+            case SDL_TEXTINPUT:
+                ie.type = InputEvent::Text; ie.ch = ev.text.text[0]; app.event(ie); break;
+            case SDL_MOUSEMOTION:
+                ie.type = InputEvent::MouseMove; ie.x = float(ev.motion.x) / app.ren.S; ie.y = float(ev.motion.y) / app.ren.S; app.event(ie); break;
+            case SDL_MOUSEBUTTONDOWN:
+                ie.type = InputEvent::MouseDown; ie.x = float(ev.button.x) / app.ren.S; ie.y = float(ev.button.y) / app.ren.S;
+                ie.button = ev.button.button == SDL_BUTTON_LEFT ? 1 : ev.button.button == SDL_BUTTON_RIGHT ? 3 : 2; app.event(ie); break;
+            case SDL_MOUSEWHEEL:
+                ie.type = InputEvent::Wheel; ie.wheel = ev.wheel.y; app.event(ie); break;
+            }
+        }
+        Uint32 now = SDL_GetTicks();
+        float dt = std::min(0.05f, (now - last) / 1000.0f);
+        last = now;
+        app.update(dt);
+        if (dev) SDL_UnlockAudioDevice(dev);
+        if (app.videoChanged) { app.videoChanged = false; rebuildVideo(); }
+        app.draw();
+        SDL_UpdateTexture(tex, nullptr, app.ren.pixels(), app.ren.W * int(sizeof(uint32_t)));
+        SDL_RenderClear(rend);
+        SDL_RenderCopy(rend, tex, nullptr, nullptr);
+        SDL_RenderPresent(rend);
+        if (autoQuit >= 0 && ++frames >= autoQuit) break;
+    }
+    app.cfg.save(app.cfgPath);
+    if (dev) SDL_CloseAudioDevice(dev);
+    if (tex) SDL_DestroyTexture(tex);
+    SDL_DestroyRenderer(rend);
+    SDL_DestroyWindow(win);
+    SDL_Quit();
+    return 0;
+}
