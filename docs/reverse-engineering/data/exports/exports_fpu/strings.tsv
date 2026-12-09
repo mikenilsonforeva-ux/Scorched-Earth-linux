@@ -1,0 +1,840 @@
+address	linear	file_off	length	value	num_refs	ref_addrs	ref_funcs
+1000:0849	10849	29257	12	t2<9w+<0r',0	0
+1000:0a30	10a30	29744	6	\ps<Nuo	0
+1000:0a47	10a47	29767	6	\p\\<FuX	0
+1000:0a72	10a72	29810	6	\p1<Au-	0
+1000:1dbc	11dbc	34748	6	string	0
+1000:1df6	11df6	34806	6	xalloc	0
+1000:24a2	124a2	36514	9	#0#K#g#u#	0
+1000:24b6	124b6	36534	10	#<#W#g#u#U	0
+1000:2c38	12c38	38456	7	(7)>)C)	0
+1000:2c40	12c40	38464	9	(l)J)N)R)	0
+1000:61d0	161d0	52176	6	xalloc	0
+1000:65e9	165e9	53225	8	string *	0
+1000:6618	16618	53272	6	string	0
+1000:6e49	16e49	55369	8	NmZmcmtm	0
+1000:6e60	16e60	55392	9	mBnBnBnBn	0
+1000:6e82	16e82	55426	11	l(l7lKl`lpl	0
+1000:6e90	16e90	55440	9	l9m9m9m9m	0
+1000:7032	17032	55858	13	o,o:oLo^oioqo	0
+1000:7048	17048	55880	9	o*p*p*p*p	0
+1000:768f	1768f	57487	8	PQRSTUVW	1	1000:749b	1000:7180
+1000:7b05	17b05	58629	8	_^][[ZYX	0
+1000:836b	1836b	60779	9	**BCCxh1U	0
+1000:96fc	196fc	65788	8	Bad_cast	0
+1000:9710	19710	65808	10	Bad_typeid	0
+1000:9726	19726	65830	10	typeinfo *	0
+1000:9764	19764	65892	8	typeinfo	0
+1000:a222	1a222	68642	6	_wX_^]	0
+1000:a2bc	1a2bc	68796	15	Stack overflow!	0
+1aa8:04dc	1af5c	72028	6	arbint	0
+1d84:0000	1d840	82496	6	bint *	0
+1dbc:09fe	1e5be	85950	7	j-j-j-V	1	1dbc:09f9	1dbc:0874
+1dbc:0a17	1e5d7	85975	7	j<j<j<V	1	1dbc:0a12	1dbc:0874
+1dbc:1b33	1f6f3	90355	7	j?j?j?j	0
+1dbc:1c05	1f7c5	90565	7	j-j-j-j	0
+1dbc:1c14	1f7d4	90580	7	j<j<j<j	0
+1dbc:1c23	1f7e3	90595	7	j-j-j-j	0
+2144:06f5	21b35	99637	16	CommentGenerator	0
+21b5:03b6	21f06	100614	6	Q&;G4u	0
+21b5:03ec	21f3c	100668	6	Q&;G2~	0
+21b5:0411	21f61	100705	6	Q&;G2u	0
+21b5:044c	21f9c	100764	6	Q&;G6u	0
+22a5:01dc	22c2c	103980	6	6&nF;6	0
+22a5:0a89	234d9	106201	6	F;6Nb~	1	22a5:0a81	22a5:0005
+25a0:0047	25a47	115783	7	jPjhjPV	0
+27a8:06a4	28124	125732	6	Q&;G*t	0
+27a8:0c75	286f5	127221	6	68#jYj	0
+2975:0794	29ee4	133348	7	&;G,~/j	0
+2975:07a7	29ef7	133367	6	j?j?j?	0
+2a1e:0165	2a345	134469	8	7GF;6vQv	0
+2a4a:03f4	2a894	135828	9	qUj?j?j?h	0
+2a4a:19ff	2be9f	141471	6	&9wDu-	0
+2e50:0b35	2f035	154165	6	'(J*Y3	0
+2e50:0dc9	2f2c9	154825	6	'(J*Y3	0
+2e50:1083	2f583	155523	6	F;6,2\p	0
+2e50:114f	2f64f	155727	6	G;>,2\p	0
+2e50:11e1	2f6e1	155873	6	G;>,2\p	0
+2fa0:0461	2fe61	157793	6	u=Vjdj	0
+3014:19fd	31b3d	165181	7	j?j?j?V	0
+3014:1a8e	31bce	165326	7	j?j?j?V	0
+3014:1a9d	31bdd	165341	7	j?j?j?V	0
+3014:1c6f	31daf	165807	6	Player	0
+31e6:0052	31eb2	166066	6	;60Pt6	0
+323a:011a	324ba	167610	7	ZQ96ZQu	0
+323a:018e	3252e	167726	8	j?j(j(jW	1	323a:0187	323a:017d
+323a:0783	32b23	169251	6	j2j2j2	0
+323a:07a1	32b41	169281	7	j?j?j?h	0
+323a:0d0e	330ae	170670	15	ScannedMountain	0
+323a:0d4c	330ec	170732	13	LandGenerator	0
+323a:0dae	3314e	170830	11	DefaultLand	0
+33a1:02be	33cce	173774	6	j-j-j-	0
+33a1:02d0	33ce0	173792	6	j7j7j7	0
+33a1:02e2	33cf2	173810	6	j?j?j?	0
+33a1:0304	33d14	173844	7	j?j(j(h	0
+33a1:0315	33d25	173861	8	j?j(j(jW	0
+33a1:0325	33d35	173877	7	j2j2j2h	0
+33a1:0336	33d46	173894	7	j2j2j2h	0
+33a1:11b7	34bc7	177607	7	PWWjdjd	0
+33a1:138e	34d9e	178078	10	Player[10]	0
+33a1:13a7	34db7	178103	8	Team[10]	0
+3581:0088	35898	180888	7	j?j?j?j	0
+3770:0081	37781	188801	7	6l#jijj	0
+3a16:1abe	3bc1e	206366	6	Q&+\\ R	0
+3ef5:02bd	3f20d	220173	8	Tj?j?j?h	0
+3ef5:02cf	3f21f	220191	7	j<j<j<h	0
+3ef5:035e	3f2ae	220334	7	j(j(j(h	0
+40f5:04cc	4141c	228892	6	6D#j5j	0
+4249:0286	42716	233750	7	2j?j?j?	0
+4249:0526	429b6	234422	7	Q&;G4tb	0
+4249:0599	42a29	234537	6	Q&;G2~	0
+4249:05c0	42a50	234576	6	Q&;G2u	0
+42c2:0629	43249	236617	6	j?j?jx	0
+42c2:102e	43c4e	239182	6	j?j?jx	0
+480f:00c6	481b6	256950	6	i\pN;6<	0
+4855:0390	488e0	258784	7	j?j?j?h	0
+4a4c:0779	4ac39	267833	6	-hLJh>	0
+4a4c:07e9	4aca9	267945	6	\\WhLJh	0
+4a4c:0806	4acc6	267974	6	\\WhLJh	0
+4f19:1a15	50ba5	292261	7	_ &+GJP	0
+4f19:1a3a	50bca	292298	7	_ &+GHP	0
+4f19:2aa3	51c33	296499	6	+>(njZ	0
+4f19:2c88	51e18	296984	6	_ &+GH	0
+4f19:2cb8	51e48	297032	6	&+GHPV	0
+4f19:370c	5289c	299676	7	_ &9OL~	0
+4f19:3846	529d6	299990	7	_ &9OL~	0
+4f19:38de	52a6e	300142	7	_ &9OL~	0
+4f19:39ee	52b7e	300414	7	_ &9wL~	0
+4f19:3a14	52ba4	300452	7	_ &9OH}	0
+4f19:3db7	52f47	301383	6	_ &+GH	0
+4f19:3dde	52f6e	301422	6	_ &+GH	0
+4f19:44dd	5366d	303213	6	j-j-j-	0
+4f19:4853	539e3	304099	7	_ &+GH+	0
+4f19:48f8	53a88	304264	6	_ &+GH	0
+4f19:515f	542ef	306415	6	j-j-j-	0
+5a21:005a	5a26a	330858	8	<!t(< uP	0
+5a21:0184	5a394	331156	7	KtDKKu`	0
+5a21:052e	5a73e	332094	6	u.@< r	0
+5a21:0539	5a749	332105	7	<Zt#<zt	0
+5bfc:0005	5bfc5	338373	8	$0<HT`lx	0
+5bfc:1656	5d616	344086	6	$"""""	0
+5bfc:175a	5d71a	344346	7	WUUUUUU	0
+5bfc:1936	5d8f6	344822	7	xUUUUUU	0
+5bfc:1942	5d902	344834	7	&#"""""	0
+5bfc:1a46	5da06	345094	7	hUUUUUU	0
+5bfc:1a53	5da13	345107	6	433333	0
+5bfc:1b10	5dad0	345296	6	VWRQSP	0
+5bfc:2515	5e4d5	347861	8	U%Z%g%g%	0
+5bfc:253d	5e4fd	347901	8	_%g%g%g%	0
+5e73:0095	5e7c5	348613	6	xalloc	0
+5e73:01ba	5e8ea	348906	14	s^TStringRef *	0
+5e73:01ef	5e91f	348959	19	string::lengtherror	0
+5e73:023d	5e96d	349037	6	xalloc	0
+5e73:02b7	5e9e7	349159	10	TStringRef	0
+5e73:02f1	5ea21	349217	10	TReference	0
+5e73:0b1e	5f24e	351310	19	string::lengtherror	0
+5e73:0b6c	5f29c	351388	6	xalloc	0
+5e73:0be6	5f316	351510	6	string	0
+5e73:0c20	5f350	351568	18	string::outofrange	0
+5f38:0004	5f384	351620	10	NULL CHECK	3	1000:31e2;1000:3217;1000:322d	1000:31d6;1000:31ff
+5f38:0020	5f3a0	351648	42	Borland C++ - Copyright 1993 Borland Intl.	0
+5f38:004b	5f3cb	351691	12	Divide error	0
+5f38:009b	5f41b	351771	8	%c.%ce%d	0
+5f38:0103	5f483	351875	15	MMMMMMMMMMMMMMM	0
+5f38:011c	5f49c	351900	7	$%ld/%d	0
+5f38:0156	5f4d6	351958	16	Register Scorch!	0
+5f38:0167	5f4e7	351975	15	Pay for Scorch!	0
+5f38:0177	5f4f7	351991	18	Support Shareware!	0
+5f38:018a	5f50a	352010	22	Send a check to Sprig!	0
+5f38:01a1	5f521	352033	40	Buy now, play later!Scorch is Shareware!	0
+5f38:01ca	5f54a	352074	25	Don't forget to register!	0
+5f38:01e4	5f564	352100	30	What more do you want for $20?	0
+5f38:0203	5f583	352131	19	Wow, only 20 bucks!	0
+5f38:0217	5f597	352151	46	A registered user is a happy user... be happy!	0
+5f38:0246	5f5c6	352198	30	Registering shareware is cool.	0
+5f38:0265	5f5e5	352229	12	comments.cpp	0
+5f38:0300	5f680	352384	18	Some dumb tank: %s	0
+5f38:031e	5f69e	352414	12	zDMAXPLAYERS	0
+5f38:032b	5f6ab	352427	9	MAXROUNDS	0
+5f38:033b	5f6bb	352443	9	FLY_SOUND	0
+5f38:0345	5f6c5	352453	13	GRAPHICS_MODE	0
+5f38:0353	5f6d3	352467	13	BIOS_KEYBOARD	0
+5f38:0361	5f6e1	352481	6	LOWMEM	0
+5f38:0368	5f6e8	352488	7	POINTER	0
+5f38:0376	5f6f6	352502	8	joystick	0
+5f38:037f	5f6ff	352511	10	MOUSE_RATE	0
+5f38:0391	5f711	352529	11	@FIRE_DELAY	0
+5f38:039d	5f71d	352541	13	FALLING_DELAY	0
+5f38:03ab	5f72b	352555	13	INTEREST_RATE	0
+5f38:03c1	5f741	352577	7	?333333	0
+5f38:03c9	5f749	352585	13	?INITIAL_CASH	0
+5f38:03d7	5f757	352599	13	COMPUTERS_BUY	0
+5f38:03e5	5f765	352613	11	FREE_MARKET	1	5f38:037a	5f38:014b
+5f38:03f1	5f771	352625	7	SCORING	0
+5f38:03f9	5f779	352633	13	AIR_VISCOSITY	0
+5f38:040f	5f78f	352655	8	FGRAVITY	0
+5f38:0422	5f7a2	352674	14	 ASUSPEND_DIRT	0
+5f38:0431	5f7b1	352689	13	FALLING_TANKS	0
+5f38:043f	5f7bf	352703	12	EDGES_EXTEND	0
+5f38:044c	5f7cc	352716	7	ELASTIC	0
+5f38:0458	5f7d8	352728	8	MAX_WIND	0
+5f38:0461	5f7e1	352737	13	CHANGING_WIND	0
+5f38:046f	5f7ef	352751	19	HOSTILE_ENVIRONMENT	0
+5f38:048f	5f80f	352783	8	FLATLAND	0
+5f38:0498	5f818	352792	11	RANDOM_LAND	0
+5f38:04a4	5f824	352804	11	MTN_PERCENT	0
+5f38:04b3	5f833	352819	15	BFAST_COMPUTERS	0
+5f38:04c3	5f843	352835	13	TALKING_TANKS	0
+5f38:04d1	5f851	352849	9	computers	0
+5f38:04df	5f85f	352863	16	TALK_PROBABILITY	0
+5f38:04f0	5f870	352880	10	TALK_DELAY	0
+5f38:04fb	5f87b	352891	15	ATTACK_COMMENTS	0
+5f38:050b	5f88b	352907	9	talk1.cfg	0
+5f38:0515	5f895	352917	12	DIE_COMMENTS	0
+5f38:0522	5f8a2	352930	9	talk2.cfg	0
+5f38:052c	5f8ac	352940	9	PLAY_MODE	0
+5f38:0536	5f8b6	352950	10	STATUS_BAR	0
+5f38:0541	5f8c1	352961	10	PLAY_ORDER	0
+5f38:054c	5f8cc	352972	9	TEAM_MODE	0
+5f38:055b	5f8db	352987	9	BOMB_ICON	0
+5f38:0565	5f8e5	352997	10	TUNNELLING	0
+5f38:0570	5f8f0	353008	15	EXPLOSION_SCALE	0
+5f38:0586	5f906	353030	10	EXTRA_DIRT	0
+5f38:0591	5f911	353041	13	USELESS_ITEMS	0
+5f38:059f	5f91f	353055	22	DAMAGE_TANKS_ON_IMPACT	0
+5f38:05b9	5f939	353081	12	; scorch.cfg	0
+5f38:05c7	5f947	353095	50	; Configuration File for Scorched Earth Version %s	0
+5f38:0600	5f980	353152	40	; Copyright (c) 1991-1995 Wendell Hicken	1	5f38:05de	5f38:014b
+5f38:062a	5f9aa	353194	58	; Feel free to copy and modify this file for your own use.	0
+5f38:0669	5f9e9	353257	64	; Lines beginning with a semicolon (like this one) are comments.	0
+5f38:06ab	5fa2b	353323	70	; Numbers in brackets, like [3] represent the default value of a given	0
+5f38:06f3	5fa73	353395	76	; option, numbers like 2..10 represent the valid range (2 thru 10 inclusive)	0
+5f38:0741	5fac1	353473	73	; You don't need to know this, though, just use the Scorched Earth menus!	1	5f38:06cd	5f38:014b
+5f38:078f	5fb0f	353551	13	MAXPLAYERS=%d	0
+5f38:079e	5fb1e	353566	12	MAXROUNDS=%d	0
+5f38:07ac	5fb2c	353580	8	SOUND=%s	0
+5f38:07b6	5fb36	353590	12	FLY_SOUND=%s	0
+5f38:07c4	5fb44	353604	16	GRAPHICS_MODE=%s	1	5f38:075a	5f38:014b
+5f38:07d6	5fb56	353622	16	BIOS_KEYBOARD=%s	0
+5f38:07e8	5fb68	353640	9	LOWMEM=%s	0
+5f38:07f3	5fb73	353651	10	POINTER=%s	0
+5f38:0805	5fb85	353669	8	joystick	0
+5f38:0813	5fb93	353683	16	MOUSE_RATE=%.2lf	0
+5f38:0825	5fba5	353701	13	FIRE_DELAY=%d	0
+5f38:0834	5fbb4	353716	16	FALLING_DELAY=%d	0
+5f38:0846	5fbc6	353734	17	INTEREST_RATE=%lf	0
+5f38:0859	5fbd9	353753	16	INITIAL_CASH=%ld	0
+5f38:086b	5fbeb	353771	16	COMPUTERS_BUY=%s	0
+5f38:087d	5fbfd	353789	14	FREE_MARKET=%s	0
+5f38:088d	5fc0d	353805	10	SCORING=%s	0
+5f38:0899	5fc19	353817	16	AIR_VISCOSITY=%d	0
+5f38:08ab	5fc2b	353835	11	GRAVITY=%lf	0
+5f38:08b8	5fc38	353848	15	SUSPEND_DIRT=%d	0
+5f38:08c9	5fc49	353865	16	FALLING_TANKS=%s	0
+5f38:08db	5fc5b	353883	15	EDGES_EXTEND=%d	0
+5f38:08ec	5fc6c	353900	10	ELASTIC=%s	0
+5f38:08f8	5fc78	353912	6	SKY=%s	0
+5f38:0900	5fc80	353920	11	MAX_WIND=%d	0
+5f38:090d	5fc8d	353933	16	CHANGING_WIND=%s	0
+5f38:091f	5fc9f	353951	22	HOSTILE_ENVIRONMENT=%s	0
+5f38:0937	5fcb7	353975	8	LAND1=%d	0
+5f38:0941	5fcc1	353985	8	LAND2=%d	0
+5f38:094b	5fccb	353995	11	FLATLAND=%s	0
+5f38:0958	5fcd8	354008	14	RANDOM_LAND=%s	0
+5f38:0968	5fce8	354024	14	MTN_PERCENT=%f	0
+5f38:0978	5fcf8	354040	17	FAST_COMPUTERS=%s	0
+5f38:098b	5fd0b	354059	16	TALKING_TANKS=%s	0
+5f38:099d	5fd1d	354077	19	TALK_PROBABILITY=%d	0
+5f38:09b2	5fd32	354098	13	TALK_DELAY=%d	0
+5f38:09c1	5fd41	354113	18	ATTACK_COMMENTS=%s	0
+5f38:09d5	5fd55	354133	15	DIE_COMMENTS=%s	0
+5f38:09e6	5fd66	354150	12	PLAY_MODE=%s	0
+5f38:09f4	5fd74	354164	13	STATUS_BAR=%s	0
+5f38:0a03	5fd83	354179	13	PLAY_ORDER=%s	0
+5f38:0a12	5fd92	354194	12	TEAM_MODE=%s	0
+5f38:0a20	5fda0	354208	7	ARMS=%d	0
+5f38:0a29	5fda9	354217	12	BOMB_ICON=%s	0
+5f38:0a37	5fdb7	354231	13	TUNNELLING=%s	0
+5f38:0a46	5fdc6	354246	18	EXPLOSION_SCALE=%s	0
+5f38:0a5a	5fdda	354266	8	TRACE=%s	0
+5f38:0a64	5fde4	354276	13	EXTRA_DIRT=%s	0
+5f38:0a73	5fdf3	354291	16	USELESS_ITEMS=%s	0
+5f38:0a85	5fe05	354309	25	DAMAGE_TANKS_ON_IMPACT=%s	0
+5f38:0bfd	5ff7d	354685	78	 Thank you for playing the shareware version of Scorched Earth.  If you enjoy 	0
+5f38:0c4d	5ffcd	354765	78	 this game (and don't we all?), you are encouraged to register it.            	0
+5f38:0c9d	6001d	354845	78	                                                                              	0
+5f38:0ced	6006d	354925	78	 Basic registration costs $20, and includes a disk with the registered        	0
+5f38:0d3d	600bd	355005	78	 version - including 25 new mountains and enabling the triple-turreted tank.  	0
+5f38:0d8d	6010d	355085	78	 Deluxe registration costs $30, and includes the above, plus a printed,       	0
+5f38:0ddd	6015d	355165	78	 illustrated copy of the manual.                                              	0
+5f38:0e2d	601ad	355245	78	                                                                              	0
+5f38:0e7d	601fd	355325	78	 For more information, consult the files README and ORDER.FRM                 	0
+5f38:0f1d	6029d	355485	78	 Scorch HQ can be reached at:                                                 	0
+5f38:0f6d	602ed	355565	78	                                                                              	0
+5f38:0fbd	6033d	355645	78	      Wendell Hicken                Internet  : whicken@itis.com              	0
+5f38:100d	6038d	355725	78	      P.O. Box 1215                 Ftp Site  : tower.itis.com/pub/scorch     	0
+5f38:105d	603dd	355805	78	      Whittier, CA 90609-1215       Web Site  : http://tower.itis.com/scorch  	0
+5f38:10ad	6042d	355885	78	                                                                              	0
+5f38:1158	604d8	356056	8	  %s%*s 	0
+5f38:116c	604ec	356076	8	  %s%*s 	0
+5f38:1180	60500	356096	8	  %s%*s 	0
+5f38:1194	60514	356116	12	 %*s - %s   	0
+5f38:1bba	60f3a	358714	9	equip.cpp	0
+5f38:1bc4	60f44	358724	23	Failed to identify item	0
+5f38:1c2c	60fac	358828	6	%s: %d	0
+5f38:1c35	60fb5	358837	6	%s: %d	0
+5f38:1c47	60fc7	358855	10	extras.cpp	0
+5f38:1ca5	61025	358949	18	?BogoMips: %ld %ld	0
+5f38:1cb9	61039	358969	12	Getting MIPS	0
+5f38:1ccb	6104b	358987	38	Bd=%lf  FireDelay=%d  WarheadsLeft=%d 	0
+5f38:1d5f	610df	359135	7	@ffffff	0
+5f38:1d7c	610fc	359164	14	FIREWALL_FATAL	0
+5f38:1d8b	6110b	359179	40	****************************************	0
+5f38:1db5	61135	359221	27	** %d firewall%s triggered!	0
+5f38:1dd7	61157	359255	6	s were	0
+5f38:1dde	6115e	359262	40	****************************************	0
+5f38:1e08	61188	359304	49	### FIREWALL: Exception caught at "%s", line %ld.	0
+5f38:1e3b	611bb	359355	49	### FIREWALL: Exception caught at "%s", line %ld.	0
+5f38:1e6e	611ee	359406	12	          %s	0
+5f38:1e7c	611fc	359420	48	Bad category %s: must start with alphabetic char	0
+5f38:1eae	6122e	359470	16	### DEBUG INFO: 	0
+5f38:1ec3	61243	359491	26	Unable to allocate memory.	0
+5f38:1ee3	61263	359523	48	Bad category %s: must start with alphabetic char	0
+5f38:1f15	61295	359573	26	Unable to allocate memory.	0
+5f38:1f34	612b4	359604	10	scorch.dbg	0
+5f38:1f3f	612bf	359615	10	scorch.dbg	0
+5f38:1f4d	612cd	359629	9	DEBUG_OPT	0
+5f38:1f8d	6130d	359693	43	$8_*$8_7$8_?$8_I$8_N$8_W$8_b$8_g$8_t$8_{$8_	0
+5f38:1fed	6136d	359789	39	%8_%%8_-%8_;%8_E%8_O%8_[%8_g%8_s%8_~%8_	0
+5f38:2045	613c5	359877	31	&8_ &8_0&8_?&8_L&8_Y&8_c&8_t&8_	0
+5f38:20a1	61421	359969	55	'8_#'8_.'8_6'8_?'8_H'8_P'8_Y'8_]'8_b'8_k'8_o'8_r'8_x'8_	0
+5f38:2129	614a9	360105	35	(8_'(8_.(8_8(8_A(8_K(8_X(8_f(8_t(8_	0
+5f38:2179	614f9	360185	31	)8_/)8_?)8_N)8_[)8_j)8_v)8_~)8_	0
+5f38:21c1	61541	360257	35	*8_%*8_0*8_<*8_K*8_X*8_d*8_o*8_w*8_	0
+5f38:2221	615a1	360353	31	+8_"+8_.+8_<+8_G+8_R+8_c+8_u+8_	0
+5f38:2265	615e5	360421	35	,8_+,8_;,8_A,8_I,8_W,8_],8_n,8_z,8_	0
+5f38:22b9	61639	360505	39	-8_!-8_+-8_/-8_5-8_>-8_H-8_U-8_e-8_z-8_	0
+5f38:2315	61695	360597	43	.8_&.8_*.8_9.8_A.8_H.8_M.8_[.8_g.8_q.8_{.8_	0
+5f38:2371	616f1	360689	31	/8_%/8_)/8_//8_9/8_N/8_]/8_w/8_	0
+5f38:23ad	6172d	360749	19	08_-08_G08_X08_s08_	0
+5f38:23d5	61755	360789	23	18_)18_B18_J18_X18_n18_	0
+5f38:2405	61785	360837	13	18_Teleporter	0
+5f38:2413	61793	360851	9	Jump Jets	0
+5f38:241d	6179d	360861	12	Popcorn Bomb	0
+5f38:242a	617aa	360874	12	Baby Missile	0
+5f38:2437	617b7	360887	7	Missile	0
+5f38:243f	617bf	360895	9	Baby Nuke	0
+5f38:244e	617ce	360910	8	LeapFrog	0
+5f38:2457	617d7	360919	10	Funky Bomb	0
+5f38:2467	617e7	360935	12	Death's Head	0
+5f38:2474	617f4	360948	6	Napalm	0
+5f38:247b	617fb	360955	10	Hot Napalm	0
+5f38:2486	61806	360966	6	Tracer	0
+5f38:248d	6180d	360973	12	Smoke Tracer	0
+5f38:249a	6181a	360986	11	Baby Roller	0
+5f38:24a6	61826	360998	6	Roller	0
+5f38:24ad	6182d	361005	12	Heavy Roller	0
+5f38:24ba	6183a	361018	12	Plasma Blast	0
+5f38:24c7	61847	361031	11	Riot Charge	0
+5f38:24d3	61853	361043	10	Riot Blast	0
+5f38:24de	6185e	361054	9	Riot Bomb	0
+5f38:24e8	61868	361064	15	Heavy Riot Bomb	0
+5f38:24f8	61878	361080	11	Baby Digger	0
+5f38:2504	61884	361092	6	Digger	0
+5f38:250b	6188b	361099	12	Heavy Digger	0
+5f38:2518	61898	361112	12	Baby Sandhog	0
+5f38:2525	618a5	361125	7	Sandhog	0
+5f38:252d	618ad	361133	13	Heavy Sandhog	0
+5f38:253b	618bb	361147	9	Dirt Clod	0
+5f38:2545	618c5	361157	9	Dirt Ball	0
+5f38:254f	618cf	361167	11	Ton of Dirt	0
+5f38:255b	618db	361179	11	Liquid Dirt	0
+5f38:2567	618e7	361191	11	Dirt Charge	0
+5f38:2573	618f3	361203	10	Dirt Tower	0
+5f38:257e	618fe	361214	15	Earth Disrupter	0
+5f38:2594	61914	361236	12	Plasma Laser	0
+5f38:25a1	61921	361249	13	Heat Guidance	0
+5f38:25af	6192f	361263	12	Bal Guidance	0
+5f38:25bc	6193c	361276	13	Horz Guidance	0
+5f38:25ca	6194a	361290	13	Vert Guidance	0
+5f38:25d8	61958	361304	8	Lazy Boy	0
+5f38:25e1	61961	361313	9	Parachute	0
+5f38:25eb	6196b	361323	7	Battery	0
+5f38:25f3	61973	361331	11	~Batteries:	0
+5f38:25ff	6197f	361343	13	Mag Deflector	0
+5f38:260d	6198d	361357	6	Shield	0
+5f38:2614	61994	361364	11	Warp Shield	0
+5f38:2620	619a0	361376	15	Teleport Shield	0
+5f38:2630	619b0	361392	14	Flicker Shield	0
+5f38:263f	619bf	361407	12	Force Shield	0
+5f38:264c	619cc	361420	12	Heavy Shield	0
+5f38:2659	619d9	361433	9	Super Mag	0
+5f38:2663	619e3	361443	16	Patriot Missiles	0
+5f38:2674	619f4	361460	12	Auto Defense	0
+5f38:2681	61a01	361473	9	Fuel Tank	0
+5f38:268b	61a0b	361483	15	Contact Trigger	0
+5f38:269b	61a1b	361499	14	Scorched Earth	0
+5f38:26aa	61a2a	361514	23	The Mother of All Games	0
+5f38:26c8	61a48	361544	7	Shooter	0
+5f38:26d0	61a50	361552	9	Poolshark	0
+5f38:26da	61a5a	361562	6	Tosser	0
+5f38:26e1	61a61	361569	7	Chooser	0
+5f38:26e9	61a69	361577	7	Spoiler	0
+5f38:26f1	61a71	361585	6	Cyborg	0
+5f38:26f8	61a78	361592	7	Unknown	0
+5f38:2700	61a80	361600	8	Sentient	0
+5f38:2709	61a89	361609	9	Sentient?	0
+5f38:2713	61a93	361619	6	~Moron	0
+5f38:271a	61a9a	361626	8	S~hooter	0
+5f38:2723	61aa3	361635	10	~Poolshark	0
+5f38:272e	61aae	361646	7	~Tosser	0
+5f38:2736	61ab6	361654	8	~Chooser	0
+5f38:273f	61abf	361663	8	~Spoiler	0
+5f38:2748	61ac8	361672	7	C~yborg	0
+5f38:2750	61ad0	361680	8	~Unknown	0
+5f38:2762	61ae2	361698	8	Rankings	0
+5f38:2778	61af8	361720	6	Greedy	0
+5f38:277f	61aff	361727	7	Erratic	0
+5f38:2787	61b07	361735	6	Random	0
+5f38:278e	61b0e	361742	11	Wrap-around	0
+5f38:279a	61b1a	361754	6	Padded	0
+5f38:27a1	61b21	361761	6	Rubber	0
+5f38:27a8	61b28	361768	6	Spring	0
+5f38:27af	61b2f	361775	8	Concrete	0
+5f38:27c2	61b42	361794	9	Invisible	0
+5f38:27cc	61b4c	361804	6	Normal	0
+5f38:27d3	61b53	361811	6	Medium	0
+5f38:27e0	61b60	361824	8	Standard	0
+5f38:27f1	61b71	361841	9	Corporate	0
+5f38:27fb	61b7b	361851	7	Vicious	0
+5f38:2803	61b83	361859	10	Sequential	0
+5f38:280e	61b8e	361870	12	Simultaneous	0
+5f38:281b	61b9b	361883	11	Synchronous	0
+5f38:2827	61ba7	361895	6	~Start	0
+5f38:282e	61bae	361902	9	~Players:	0
+5f38:2838	61bb8	361912	8	~Rounds:	0
+5f38:2841	61bc1	361921	9	S~ound...	0
+5f38:284b	61bcb	361931	12	~Hardware...	0
+5f38:2858	61bd8	361944	13	~Economics...	0
+5f38:2866	61be6	361958	13	~Landscape...	0
+5f38:2874	61bf4	361972	11	Ph~ysics...	0
+5f38:2880	61c00	361984	16	Play Op~tions...	0
+5f38:2891	61c11	362001	11	~Weapons...	0
+5f38:289d	61c1d	362013	13	Save ~Changes	0
+5f38:28ab	61c2b	362027	7	~Sound:	0
+5f38:28b3	61c33	362035	15	~Flight Sounds:	0
+5f38:28c3	61c43	362051	15	~Graphics Mode:	0
+5f38:28d3	61c53	362067	14	~Bios Keyboard	0
+5f38:28e2	61c62	362082	13	~Small Memory	0
+5f38:28f0	61c70	362096	14	~Mouse Enabled	0
+5f38:28ff	61c7f	362111	14	~Firing Delay:	0
+5f38:290e	61c8e	362126	16	~Hardware Delay:	0
+5f38:291f	61c9f	362143	15	~Interest Rate:	0
+5f38:292f	61caf	362159	15	~Cash at Start:	0
+5f38:293f	61cbf	362175	14	Computers ~Buy	0
+5f38:294e	61cce	362190	12	~Free Market	0
+5f38:295b	61cdb	362203	14	~Scoring Mode:	0
+5f38:296a	61cea	362218	11	~Bumpiness:	0
+5f38:2976	61cf6	362230	7	S~lope:	0
+5f38:297e	61cfe	362238	14	~Flatten Peaks	0
+5f38:298d	61d0d	362253	12	~Random Land	0
+5f38:299a	61d1a	362266	15	~Air Viscosity:	0
+5f38:29aa	61d2a	362282	9	~Gravity:	0
+5f38:29b4	61d34	362292	16	~Borders Extend:	0
+5f38:29c5	61d45	362309	17	~Effect of Walls:	0
+5f38:29d7	61d57	362327	14	~Suspend Dirt:	0
+5f38:29ec	61d6c	362348	11	~Max. Wind:	0
+5f38:29f8	61d78	362360	14	~Changing Wind	0
+5f38:2a07	61d87	362375	15	Ta~lking Tanks:	0
+5f38:2a17	61d97	362391	13	~Attack File:	0
+5f38:2a25	61da5	362405	10	~Die File:	0
+5f38:2a30	61db0	362416	11	Tanks ~Fall	0
+5f38:2a3c	61dbc	362428	14	~Impact Damage	0
+5f38:2a4b	61dcb	362443	12	~Arms Level:	0
+5f38:2a58	61dd8	362456	11	~Bomb Icon:	0
+5f38:2a64	61de4	362468	10	~Tunneling	0
+5f38:2a6f	61def	362479	7	~Scale:	0
+5f38:2a77	61df7	362487	12	Trace ~Paths	0
+5f38:2a84	61e04	362500	11	~Extra Dirt	0
+5f38:2a90	61e10	362512	14	~Useless Items	0
+5f38:2a9f	61e1f	362527	13	Final Scoring	0
+5f38:2aad	61e2d	362541	32	Initializing code... one moment.	0
+5f38:2ace	61e4e	362574	6	Player	0
+5f38:2ad5	61e55	362581	9	~Computer	0
+5f38:2adf	61e5f	362591	7	~Person	0
+5f38:2b09	61e89	362633	7	No Wind	0
+5f38:2b11	61e91	362641	8	deployed	0
+5f38:2b1a	61e9a	362650	7	passive	0
+5f38:2b22	61ea2	362658	11	System Menu	0
+5f38:2b2e	61eae	362670	13	~Clear Screen	0
+5f38:2b3c	61ebc	362684	10	~Mass Kill	0
+5f38:2b47	61ec7	362695	10	~Quit Game	0
+5f38:2b52	61ed2	362706	16	Reassign Players	0
+5f38:2b63	61ee3	362723	17	Reassign ~Players	0
+5f38:2b75	61ef5	362741	15	Reassign ~Teams	0
+5f38:2b85	61f05	362757	10	Save ~Game	0
+5f38:2b90	61f10	362768	13	~Restore Game	0
+5f38:2b9e	61f1e	362782	9	~New Game	0
+5f38:2ba8	61f28	362792	23	Do you want to retreat?	0
+5f38:2bc9	61f49	362825	20	Do you want to quit?	0
+5f38:2bde	61f5e	362846	39	Do you really want to restart the game?	0
+5f38:2c06	61f86	362886	19	Mass kill everyone?	0
+5f38:2c1a	61f9a	362906	16	%s rounds remain	0
+5f38:2c2b	61fab	362923	15	1 round remains	0
+5f38:2c41	61fc1	362945	7	Weapons	0
+5f38:2c49	61fc9	362953	13	Miscellaneous	0
+5f38:2c5d	61fdd	362973	16	Remaining Power:	0
+5f38:2c6e	61fee	362990	11	Energy Left	0
+5f38:2c7f	61fff	363007	8	Guidance	0
+5f38:2c88	62008	363016	16	~Fuel Remaining:	0
+5f38:2c99	62019	363033	20	~Hostile Environment	0
+5f38:2cae	6202e	363054	9	~Language	0
+5f38:2cb8	62038	363064	11	Status ~Bar	0
+5f38:2cc4	62044	363076	9	~Icon Bar	0
+5f38:2cce	6204e	363086	13	Choose Target	0
+5f38:2cdc	6205c	363100	9	Mass Kill	0
+5f38:2ce6	62066	363110	9	No Winner	0
+5f38:2cf0	62070	363120	9	Inventory	0
+5f38:2cfa	6207a	363130	12	Losers-First	0
+5f38:2d07	62087	363143	13	Winners-First	0
+5f38:2d15	62095	363157	11	Round-Robin	0
+5f38:2d21	620a1	363169	9	Computers	0
+5f38:2d35	620b5	363189	8	Joystick	0
+5f38:2d3e	620be	363198	9	~Pointer:	0
+5f38:2d48	620c8	363208	12	~Mouse Rate:	0
+5f38:2d55	620d5	363221	15	~Joystick Rate:	0
+5f38:2d65	620e5	363237	20	Joystick ~Threshold:	0
+5f38:2d7a	620fa	363258	15	Falling ~Delay:	0
+5f38:2d8a	6210a	363274	19	~Calibrate Joystick	0
+5f38:2d9e	6211e	363294	15	~Fast Computers	0
+5f38:2dae	6212e	363310	18	Talk ~Probability:	0
+5f38:2dc1	62141	363329	6	~Mode:	0
+5f38:2dc8	62148	363336	12	Play ~Order:	0
+5f38:2dd5	62155	363349	7	~Teams:	0
+5f38:2ddd	6215d	363357	10	Cash Left:	0
+5f38:2dee	6216e	363374	6	Shaded	0
+5f38:2e01	62181	363393	6	Sunset	0
+5f38:2e0e	6218e	363406	23	Preparing Next Level...	0
+5f38:2e2a	621aa	363434	14	NO KIBITZING!!	0
+5f38:2e39	621b9	363449	7	~Update	0
+5f38:2e41	621c1	363457	6	Update	0
+5f38:2e4d	621cd	363469	13	Identify Tank	0
+5f38:2e5b	621db	363483	11	~Parachutes	0
+5f38:2e67	621e7	363495	9	~Triggers	0
+5f38:2e71	621f1	363505	9	~Guidance	0
+5f38:2e7b	621fb	363515	11	Description	0
+5f38:2e87	62207	363527	15	Amount in stock	0
+5f38:2e97	62217	363543	18	~Quantity to sell:	0
+5f38:2eb0	62230	363568	14	Sell Equipment	0
+5f38:2ebf	6223f	363583	7	~Accept	0
+5f38:2ec7	62247	363591	7	~Reject	0
+5f38:2ecf	6224f	363599	15	Configure Teams	0
+5f38:2edf	6225f	363615	15	Earned interest	0
+5f38:2eef	6226f	363631	10	~Inventory	0
+5f38:2efe	6227e	363646	7	Shields	0
+5f38:2f06	62286	363654	23	Batteries to discharge:	0
+5f38:2f1e	6229e	363678	6	Engage	0
+5f38:2f2f	622af	363695	9	New ~Game	0
+5f38:2f39	622b9	363705	20	Saving Configuration	0
+5f38:2f4e	622ce	363726	14	Please Wait...	0
+5f38:2f5d	622dd	363741	24	Internal Error... sorry!	0
+5f38:2f77	622f7	363767	35	Out of memory... needed %ld byte%s.	0
+5f38:2f9c	6231c	363804	24	Automatic Defense System	0
+5f38:2fb5	62335	363829	12	~Energy Left	0
+5f38:2fc2	62342	363842	7	~Launch	0
+5f38:2fca	6234a	363850	25	Unable to open file "%s".	0
+5f38:2fe4	62364	363876	23	Thanks for registering!	0
+5f38:3002	62382	363906	23	%d of %d rounds fought.	0
+5f38:301a	6239a	363930	18	Calibrate Joystick	0
+5f38:302d	623ad	363949	25	Center joystick and press	0
+5f38:3047	623c7	363975	16	the fire button.	0
+5f38:3058	623d8	363992	26	(Press any key to cancel.)	0
+5f38:3073	623f3	364019	30	You seriously want to disgrace	0
+5f38:3092	62412	364050	22	and humiliate yourself	0
+5f38:30a9	62429	364073	14	by retreating?	0
+5f38:30b8	62438	364088	6	~File:	0
+5f38:30bf	6243f	364095	29	File "%s" exists.  Delete it?	0
+5f38:30dd	6245d	364125	41	Error trying to rename file "%s" to "%s"!	0
+5f38:3107	62487	364167	33	Error trying to create file "%s"!	0
+5f38:3129	624a9	364201	24	File "%s" doesn't exist!	0
+5f38:3142	624c2	364226	7	~Cancel	0
+5f38:314a	624ca	364234	13	Error Message	0
+5f38:3158	624d8	364248	21	Save Game in Progress	0
+5f38:316e	624ee	364270	23	Restore a Previous Game	0
+5f38:318c	6250c	364300	8	~Restore	0
+5f38:3195	62515	364309	25	"%s" is not a saved game.	0
+5f38:31af	6252f	364335	45	File "%s" was created by a different version.	0
+5f38:31dd	6255d	364381	7	Version	0
+5f38:31e5	62565	364389	7	(of %d)	0
+5f38:31ed	6256d	364397	6	Cavern	0
+5f38:4f96	64316	371990	9	icons.cpp	0
+5f38:4fa0	64320	372000	9	icons.cpp	0
+5f38:4faa	6432a	372010	9	icons.cpp	0
+5f38:4fb4	64334	372020	9	icons.cpp	0
+5f38:4fbe	6433e	372030	9	icons.cpp	0
+5f38:4fca	6434a	372042	6	%s: %d	0
+5f38:4fd1	64351	372049	6	%s: %s	0
+5f38:4fd8	64358	372056	7	Team %d	0
+5f38:500e	6438e	372110	8	%s %d %s	0
+5f38:505a	643da	372186	6	%s: %d	0
+5f38:5061	643e1	372193	6	%s: %d	0
+5f38:51aa	6452a	372522	6	ASGARD	0
+5f38:51b1	64531	372529	9	frondheim	0
+5f38:51bb	6453b	372539	8	ragnarok	0
+5f38:51c4	64544	372548	10	scorch.cfg	0
+5f38:51cf	6454f	372559	44	%s %s Copyright (c) 1991-1995 Wendell Hicken	0
+5f38:5202	64582	372610	6	mayhem	0
+5f38:5209	64589	372617	7	nofloat	0
+5f38:5212	64592	372626	17	<<Press any key>>	0
+5f38:5236	645b6	372662	17	                 	0
+5f38:525e	645de	372702	8	@@ffffff	0
+5f38:526f	645ef	372719	11	?scorch.mkt	0
+5f38:527e	645fe	372734	10	scorch.mkt	0
+5f38:5289	64609	372745	10	scorch.mkt	0
+5f38:53a0	64720	373024	6	%s: %d	0
+5f38:53a7	64727	373031	6	%s: %d	0
+5f38:53f3	64773	373107	67	U8_ U8_$U8_)U8_-U8_3U8_9U8_>U8_DU8_KU8_SU8_XU8__U8_hU8_oU8_vU8_{U8_	0
+5f38:5487	64807	373255	54	V8_*V8_1V8_8V8_?V8_HV8_NV8_TV8_YV8_aV8_gV8_oV8_wV8_Bob	0
+5f38:54d1	64851	373329	6	George	0
+5f38:54d8	64858	373336	8	Wolfgang	0
+5f38:54e6	64866	373350	6	Ronald	0
+5f38:54ed	6486d	373357	6	Arnold	0
+5f38:54ff	6487f	373375	6	Edward	0
+5f38:550b	6488b	373387	6	Jacque	0
+5f38:5544	648c4	373444	6	Newton	0
+5f38:554b	648cb	373451	7	Galileo	0
+5f38:5558	648d8	373464	6	Mozart	0
+5f38:555f	648df	373471	8	Gilligan	0
+5f38:5568	648e8	373480	6	Saddam	0
+5f38:556f	648ef	373487	6	Atilla	0
+5f38:557b	648fb	373499	6	Castro	0
+5f38:5582	64902	373506	7	Khadafi	0
+5f38:558f	6490f	373519	9	Cleopatra	0
+5f38:5599	64919	373529	9	Mussolini	0
+5f38:55a3	64923	373539	8	Napolean	0
+5f38:55b1	64931	373553	10	Barbarella	0
+5f38:55bc	6493c	373564	10	Antoinette	0
+5f38:55cd	6494d	373581	9	Elizabeth	0
+5f38:55e6	64966	373606	10	Persephone	0
+5f38:55f1	64971	373617	6	Esther	0
+5f38:55fd	6497d	373629	9	Mata Hari	0
+5f38:560d	6498d	373645	9	Bethsheba	0
+5f38:5617	64997	373655	7	Jezebel	0
+5f38:561f	6499f	373663	10	Guineverre	0
+5f38:562a	649aa	373674	6	Godiva	0
+5f38:5631	649b1	373681	6	Medusa	0
+5f38:5638	649b8	373688	6	Elvira	0
+5f38:563f	649bf	373695	8	Roseanne	0
+5f38:5659	649d9	373721	7	Madonna	0
+5f38:5667	649e7	373735	7	Bubbles	0
+5f38:566f	649ef	373743	7	Tiffany	0
+5f38:5732	64ab2	373938	8	play.cpp	0
+5f38:573b	64abb	373947	32	Current weapon <= 0 in TankPlays	0
+5f38:575c	64adc	373980	10	scorch.pcx	0
+5f38:5783	64b03	374019	15	MMMMMMMMMMMMMMM	0
+5f38:57c5	64b45	374085	6	%d: %s	0
+5f38:57db	64b5b	374107	6	%d: %s	0
+5f38:5839	64bb9	374201	10	player.cpp	0
+5f38:5844	64bc4	374212	10	player.cpp	0
+5f38:5854	64bd4	374228	10	player.cpp	0
+5f38:5865	64be5	374245	11	X8_4Y8_LY8_	0
+5f38:588d	64c0d	374285	11	Z8_b[8_o[8_	0
+5f38:58a5	64c25	374309	7	\\8_v\\8_	0
+5f38:58b5	64c35	374325	11	]8_S]8_b]8_	0
+5f38:58c5	64c45	374341	19	]8_(^8_6^8_`^8_o^8_	0
+5f38:58d9	64c59	374361	63	^8_There's many a boy here today who looks on war as all glory,	0
+5f38:5919	64c99	374425	26	but, boys, it is all hell.	0
+5f38:5934	64cb4	374452	23	Gen. William T. Sherman	0
+5f38:594c	64ccc	374476	65	The essence of war is violence.  Moderation in war is imbecility.	0
+5f38:598e	64d0e	374542	6	Fisher	0
+5f38:5995	64d15	374549	34	War is the science of destruction.	0
+5f38:59b8	64d38	374584	11	John Abbott	0
+5f38:59c4	64d44	374596	55	Providence is always on the side of the big battalions.	0
+5f38:59fc	64d7c	374652	7	Sevigne	0
+5f38:5a04	64d84	374660	65	War is a matter of vital importance to the State; the province of	0
+5f38:5a46	64dc6	374726	66	life or death; the road to survival or ruin.  It is mandatory that	0
+5f38:5a89	64e09	374793	24	it be throughly studied.	0
+5f38:5aa2	64e22	374818	7	Sun Tzu	0
+5f38:5aaa	64e2a	374826	61	War should be the only study of a prince.  He should consider	0
+5f38:5ae8	64e68	374888	58	peace only as a breathing-time, which gives him leisure to	0
+5f38:5b23	64ea3	374947	62	contrive, and furnishes as ability to execute, military plans.	0
+5f38:5b62	64ee2	375010	12	Macchiavelli	0
+5f38:5b6f	64eef	375023	40	Not with dreams but with blood and iron,	0
+5f38:5b98	64f18	375064	34	Shall a nation be moulded at last.	0
+5f38:5bbb	64f3b	375099	9	Swinburne	0
+5f38:5bc5	64f45	375109	57	No one can guarantee success in war, but only deserve it.	0
+5f38:5bff	64f7f	375167	17	Winston Churchill	0
+5f38:5c11	64f91	375185	63	The grim fact is that we prepare for war like precocious giants	0
+5f38:5c51	64fd1	375249	36	and for peace like retarded pygmies.	0
+5f38:5c76	64ff6	375286	14	Lester Pearson	0
+5f38:5c85	65005	375301	57	We cannot live by power, and a culture that seeks to live	0
+5f38:5cbf	6503f	375359	61	by it becomes brutal and sterile.  But we can die without it.	0
+5f38:5cfd	6507d	375421	10	Max Lerner	0
+5f38:5d08	65088	375432	57	No man is wise enough, nor good enough to be trusted with	0
+5f38:5d42	650c2	375490	16	unlimited power.	0
+5f38:5d53	650d3	375507	14	Charles Colton	0
+5f38:5d62	650e2	375522	36	Nothing good ever comes of violence.	0
+5f38:5d87	65107	375559	13	Martin Luther	0
+5f38:5d95	65115	375573	60	Give me the money that has been spent in war, and ... I will	0
+5f38:5dd2	65152	375634	62	clothe every man, woman and child in attire of which kings and	0
+5f38:5e11	65191	375697	22	queens would be proud.	0
+5f38:5e28	651a8	375720	13	Henry Richard	0
+5f38:5e36	651b6	375734	41	That mad game the world so loves to play.	0
+5f38:5e60	651e0	375776	14	Jonathon Swift	0
+5f38:5e6f	651ef	375791	67	Nearly all men can stand adversity, but if you want to test a man's	0
+5f38:5eb3	65233	375859	26	character, give him power.	0
+5f38:5ece	6524e	375886	15	Abraham Lincoln	0
+5f38:5f00	65280	375936	8	MbP?Z_8_	0
+5f38:5f5a	652da	376026	10	ice001.mtn	0
+5f38:5f65	652e5	376037	10	ice002.mtn	0
+5f38:5f70	652f0	376048	10	ice003.mtn	0
+5f38:5f7b	652fb	376059	11	rock001.mtn	0
+5f38:5f87	65307	376071	11	rock002.mtn	0
+5f38:5f93	65313	376083	11	rock003.mtn	0
+5f38:5f9f	6531f	376095	11	rock004.mtn	0
+5f38:5fab	6532b	376107	11	rock005.mtn	0
+5f38:5fb7	65337	376119	11	rock006.mtn	0
+5f38:5fc3	65343	376131	11	snow001.mtn	0
+5f38:5fdb	6535b	376155	10	ranges.cpp	0
+5f38:5fe6	65366	376166	25	bad case in find_mtn_file	0
+5f38:6000	65380	376192	15	N mtn files: %d	0
+5f38:6011	65391	376209	15	N mtn files: %d	0
+5f38:6024	653a4	376228	7	9 tanks	0
+5f38:6030	653b0	376240	9	%d tank%s	0
+5f38:6042	653c2	376258	15	Player Rankings	0
+5f38:605b	653db	376283	6	~Teams	0
+5f38:6063	653e3	376291	13	Team Rankings	0
+5f38:6071	653f1	376305	8	~Players	0
+5f38:607a	653fa	376314	6	~Teams	0
+5f38:6081	65401	376321	8	~Players	0
+5f38:6096	65416	376342	8	~Players	0
+5f38:609f	6541f	376351	6	~Teams	0
+5f38:60a8	65428	376360	7	Minimum	0
+5f38:60f0	65470	376432	6	333333	1	3ef5:02e1	3ef5:029a
+5f38:6107	65487	376455	7	?333333	0
+5f38:611e	6549e	376478	12	HB$a8_scorch	0
+5f38:6132	654b2	376498	9	score.cpp	0
+5f38:614b	654cb	376523	7	?%s: %s	0
+5f38:6153	654d3	376531	6	%s: %d	0
+5f38:615a	654da	376538	9	shark.cpp	0
+5f38:61cc	6554c	376652	8	la8_\pa8_	2	3a16:0395;3a16:069c	3a16:0320;3a16:05a2
+5f38:61e6	65566	376678	11	shields.cpp	0
+5f38:61f2	65572	376690	11	shields.cpp	0
+5f38:61fe	6557e	376702	16	%s activating %s	0
+5f38:631a	6569a	376986	28	Too many drivers in SubMenu.	0
+5f38:6357	656d7	377047	7	?333333	0
+5f38:6383	65703	377091	28	@~Percent Scanned Mountains:	0
+5f38:63a3	65723	377123	23	@Graphics mode changed!	0
+5f38:63be	6573e	377150	38	Copyright (c) 1991-1995 Wendell Hicken	0
+5f38:63e5	65765	377189	23	** Shareware Version **	0
+5f38:63fd	6577d	377213	23	** Shareware Version **	0
+5f38:6415	65795	377237	38	Copyright (c) 1991-1995 Wendell Hicken	0
+5f38:643c	657bc	377276	23	Copyright (c) 1991-1995	0
+5f38:6454	657d4	377300	14	Wendell Hicken	0
+5f38:67d3	65b53	378195	9	?team.cpp	0
+5f38:67dd	65b5d	378205	8	team.cpp	0
+5f38:67e6	65b66	378214	8	team.cpp	0
+5f38:67f2	65b72	378226	7	Team %d	0
+5f38:67fa	65b7a	378234	8	team.cpp	0
+5f38:6803	65b83	378243	8	team.cpp	0
+5f38:680c	65b8c	378252	6	Team X	0
+5f38:681e	65b9e	378270	6	%s: %s	0
+5f38:6825	65ba5	378277	13	Mountains: %s	0
+5f38:6833	65bb3	378291	6	%s: %s	0
+5f38:6dcc	6614c	379724	7	320x200	0
+5f38:6dd4	66154	379732	7	320x240	0
+5f38:6ddc	6615c	379740	7	320x400	0
+5f38:6de4	66164	379748	7	320x480	0
+5f38:6dec	6616c	379756	7	360x480	0
+5f38:6df4	66174	379764	7	640x400	0
+5f38:6dfc	6617c	379772	7	640x480	0
+5f38:6e04	66184	379780	7	800x600	0
+5f38:6e0c	6618c	379788	8	1024x768	0
+5f38:6e17	66197	379799	13	n8_0123456789	0
+5f38:6e68	661e8	379880	10	scorch.dbg	0
+5f38:6e7d	661fd	379901	44	Unable to initialize svga graphics mode: %s.	0
+5f38:6eac	6622c	379948	39	Unable to initialize graphics mode: %s.	0
+5f38:6ee8	66268	380008	127	                                 !"#$%&'()*+,-./0123456789:;<=>?@abcdefghijklmnopqrstuvwxyz[\\]^_`abcdefghijklmnopqrstuvwxyz{\p}~	0
+5f38:6f68	662e8	380136	17	cueaaaaceeeiiiaae	0
+5f38:6f7a	662fa	380154	9	aooouuyou	0
+5f38:6f88	66308	380168	6	aiounn	0
+5f38:6f98	66318	380184	48	                                                	0
+5f38:6fdf	6635f	380255	9	         	0
+5f38:6ff9	66379	380281	6	O%.*lf	0
+5f38:700b	6638b	380299	33	Bad arg to MenuSlider: %d (0..%d)	0
+5f38:94ec	6886c	389740	33	Buffer passed to dotext too long!	0
+5f38:99b8	68d38	390968	15	Fastgraph V4.02	0
+5f38:9f86	69306	392454	12	""33DDUUffww	0
+5f38:bad9	6ae59	399449	8	A@SW@V@w	0
+5f38:bae2	6ae62	399458	6	VQMBLw	0
+5f38:baef	6ae6f	399471	8	@WDRQCJv	0
+5f38:baf8	6ae78	399480	6	W@GPWb	0
+5f38:bb0c	6ae8c	399500	9	QMBLW\\UJf	0
+5f38:bb16	6ae96	399510	9	mudwbqvdc	0
+5f38:bd76	6b0f6	400118	9	761295520	1	5a21:00bc	5a21:0003
+5f38:bd85	6b105	400133	11	qt`abcqtabc	0
+5f38:bd97	6b117	400151	15	TUabcdTU)*,1+0x	0
+5f38:bdaf	6b12f	400175	8	jrxy\p~jr	0
+5f38:bdb8	6b138	400184	14	_\\`X]-.08d7~\\^	0
+5f38:bdc7	6b147	400199	8	j_^_\\bX]	0
+5f38:bdd6	6b156	400214	13	STYRVaSTYRV^_	0
+5f38:bdeb	6b16b	400235	8	X]^_\\`X]	0
+5f38:bdf4	6b174	400244	7	ikmjl\\]	0
+5f38:bdfd	6b17d	400253	8	[_\\]^b[_	0
+5f38:be09	6b189	400265	14	)7/.08)7fgijbe	0
+5f38:be6c	6b1ec	400364	8	8_DOMAIN	0
+5f38:be7a	6b1fa	400378	8	OVERFLOW	0
+5f38:be83	6b203	400387	9	UNDERFLOW	0
+5f38:beda	6b25a	400474	8	8_Domain	0
+5f38:bee3	6b263	400483	8	Denormal	0
+5f38:beec	6b26c	400492	11	Divide by 0	0
+5f38:bef8	6b278	400504	8	Overflow	0
+5f38:bf01	6b281	400513	9	Underflow	0
+5f38:bf0b	6b28b	400523	25	Partial loss of precision	0
+5f38:bf25	6b2a5	400549	11	Stack fault	0
+5f38:bf31	6b2b1	400561	25	Floating point error: %s.	0
+5f38:c00e	6b38e	400782	12	%s: %s error	0
+5f38:c040	6b3c0	400832	28	Abnormal program termination	0
+5f38:c244	6b5c4	401348	12	),(((((),(((	0
+5f38:c29e	6b61e	401438	13	Out of memory	0
+5f38:c2ac	6b62c	401452	28	Pure virtual function called	0
+5f38:c2c9	6b649	401481	28	Pure virtual function called	0
+5f38:c2eb	6b66b	401515	32	         !!!!!                  	0
+5f38:c30c	6b68c	401548	15	@@@@@@@@@@@@@@@	0
+5f38:c325	6b6a5	401573	7	@@@@@@@	0
+5f38:c346	6b6c6	401606	6	@@@@@@	0
+5f38:c428	6b7a8	401832	6	(null)	3	1000:2b76;1000:2b9d;1000:2b85	1000:27fe
+5f38:c6b4	6ba34	402484	7	Error 0	0
+5f38:c6bc	6ba3c	402492	23	Invalid function number	0
+5f38:c6d4	6ba54	402516	25	No such file or directory	0
+5f38:c6ee	6ba6e	402542	14	Path not found	0
+5f38:c6fd	6ba7d	402557	19	Too many open files	0
+5f38:c711	6ba91	402577	17	Permission denied	0
+5f38:c723	6baa3	402595	15	Bad file number	0
+5f38:c733	6bab3	402611	20	Memory arena trashed	0
+5f38:c748	6bac8	402632	17	Not enough memory	0
+5f38:c75a	6bada	402650	28	Invalid memory block address	0
+5f38:c777	6baf7	402679	19	Invalid environment	0
+5f38:c78b	6bb0b	402699	14	Invalid format	0
+5f38:c79a	6bb1a	402714	19	Invalid access code	0
+5f38:c7ae	6bb2e	402734	12	Invalid data	0
+5f38:c7bc	6bb3c	402748	14	No such device	0
+5f38:c7cb	6bb4b	402763	37	Attempted to remove current directory	0
+5f38:c7f1	6bb71	402801	15	Not same device	0
+5f38:c801	6bb81	402817	13	No more files	0
+5f38:c80f	6bb8f	402831	16	Invalid argument	0
+5f38:c820	6bba0	402848	16	Arg list too big	0
+5f38:c831	6bbb1	402865	17	Exec format error	0
+5f38:c843	6bbc3	402883	17	Cross-device link	0
+5f38:c85f	6bbdf	402911	13	Math argument	0
+5f38:c86d	6bbed	402925	16	Result too large	0
+5f38:c87e	6bbfe	402942	19	File already exists	0
+5f38:c892	6bc12	402962	17	Possible deadlock	0
+5f38:c8af	6bc2f	402991	13	Unknown error	0
+5f38:c900	6bc80	403072	8	<notype>	0
+5f38:c909	6bc89	403081	8	**BCCxh1	0
+5f38:c923	6bca3	403107	6	COMPAQ	0
+5f38:c92a	6bcaa	403114	47	print scanf : floating point formats not linked	0
+5f38:c982	6bd02	403202	29	String reference out of range	0
+5f38:c9a0	6bd20	403232	29	String reference out of range	0
+5f38:c9be	6bd3e	403262	29	String reference out of range	0

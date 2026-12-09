@@ -1,0 +1,12 @@
+Scorched Earth static analysis summary
+PROGRAM: SCORCH_fpu.exe
+EXECUTABLE_PATH: /home/pva/ReverseEngineeringLab/projects/ScorchedEarth/agent/build/SCORCH_fpu.exe
+LANGUAGE: x86:LE:16:Real Mode
+IMAGE_BASE_FILE_OFFSET: 6a00
+NUM_FUNCTIONS: 1178
+NUM_BLOCKS: 2
+NUM_SYMBOLS: 3687
+TOTAL_REFS: 41918
+TOTAL_CALLS: 4941
+NUM_STRINGS(>=6): 839
+NUM_INTERRUPTS: 85

@@ -1,0 +1,36 @@
+id	entry	name	system	role	confidence	score	evidence	addresses
+71	1000:1204	FUN_1000_1204	math	sin(double) library routine	confirmed	100	verified anchor (see evidence)	1000:1204
+72	1000:13d1	FUN_1000_13d1	math	cos(double) library routine	confirmed	100	verified anchor (see evidence)	1000:13d1
+73	1000:14df	FUN_1000_14df	math	round(long double) -> int (ROUND)	confirmed	100	verified anchor (see evidence)	1000:14df
+74	1000:1e97	FUN_1000_1e97	runtime	allocation wrapper (calls 1000:1c5a)	hypothesis	100	verified anchor (see evidence)	1000:1e97
+75	1000:222e	FUN_1000_222e	weapon	weapon candidate (score 3)	hypothesis	3	kw:napalm(+3)	1000:222e
+76	1000:a2ce	FUN_1000_a2ce	runtime	stack-overflow check handler (INT 21 / __chkstk style)	confirmed	100	verified anchor (see evidence)	1000:a2ce
+77	1dbc:2266	FUN_1dbc_2266	equipment	equipment candidate (score 4)	hypothesis	4	global:DAT_5f38_11f6(+4)	1dbc:2266
+78	26b3:2	FUN_26b3_0002	equipment	equipment candidate (score 4)	hypothesis	4	global:DAT_5f38_11f6(+4)	26b3:2
+79	26b3:4b	FUN_26b3_004b	equipment	equipment candidate (score 4)	hypothesis	4	global:DAT_5f38_11f6(+4)	26b3:4b
+80	26b3:a4	FUN_26b3_00a4	weapon	weapon candidate (score 6)	hypothesis	6	global:DAT_5f38_1200(+3); global:DAT_5f38_1202(+3)	26b3:a4
+81	26b3:3d5	FUN_26b3_03d5	equipment	equipment candidate (score 4)	hypothesis	4	global:DAT_5f38_11f6(+4)	26b3:3d5
+82	2a4a:d	FUN_2a4a_000d	physics	physics candidate (score 3)	hypothesis	3	global:DAT_5f38_ceb8(+3)	2a4a:d
+83	2a4a:1c4	FUN_2a4a_01c4	physics	physics candidate (score 6)	hypothesis	6	global:DAT_5f38_ce9c(+2); global:DAT_5f38_cea4(+2); global:DAT_5f38_ceac(+2)	2a4a:1c4
+84	2a4a:2f2	FUN_2a4a_02f2	physics	physics candidate (score 5)	hypothesis	5	global:DAT_5f38_ceb8(+3); calls:1000:1204(+1); calls:1000:13d1(+1)	2a4a:2f2
+85	2a4a:763	FUN_2a4a_0763	physics	physics candidate (score 3)	hypothesis	3	global:DAT_5f38_ceb8(+3)	2a4a:763
+86	2a4a:a90	FUN_2a4a_0a90	physics	physics candidate (score 3)	hypothesis	3	global:DAT_5f38_ceb8(+3)	2a4a:a90
+87	2a4a:b1f	FUN_2a4a_0b1f	physics	physics candidate (score 10)	hypothesis	10	global:DAT_5f38_ceb8(+3); global:DAT_5f38_5154(+1); global:DAT_5f38_ce9c(+2); global:DAT_5f38_cea4(+2); global:DAT_5f38_ceac(+2)	2a4a:b1f
+88	2a4a:1349	FUN_2a4a_1349	physics	physics candidate (score 4)	hypothesis	4	global:DAT_5f38_ceb8(+3); global:DAT_5f38_5154(+1)	2a4a:1349
+89	2a4a:1a3b	FUN_2a4a_1a3b	physics	physics candidate (score 3)	hypothesis	3	global:DAT_5f38_ceb8(+3)	2a4a:1a3b
+90	2a4a:2228	FUN_2a4a_2228	weapon	weapon candidate (score 4)	hypothesis	4	kw:damage(+1); global:DAT_5f38_1200(+3)	2a4a:2228
+91	2a4a:2337	FUN_2a4a_2337	physics	physics candidate (score 3)	hypothesis	3	global:DAT_5f38_ceb8(+3)	2a4a:2337
+92	2a4a:2487	FUN_2a4a_2487	physics	physics candidate (score 4)	hypothesis	4	calls:1000:1204(+1); calls:1000:13d1(+1); fp_ops=87(+2)	2a4a:2487
+93	2a4a:2827	FUN_2a4a_2827	physics	physics candidate (score 3)	hypothesis	3	global:DAT_5f38_ceb8(+3)	2a4a:2827
+94	2a4a:28b4	FUN_2a4a_28b4	physics	fall damage accumulation for a tank (tank record stride 0x6c)	hypothesis	100	verified anchor (see evidence)	2a4a:28b4
+95	2e50:1	FUN_2e50_0001	physics	physics candidate (score 3)	hypothesis	3	global:DAT_5f38_ceb8(+3)	2e50:1
+96	2e50:1037	FUN_2e50_1037	physics	physics candidate (score 3)	hypothesis	3	calls:1000:1204(+1); fp_ops=37(+2)	2e50:1037
+97	33a1:1061	FUN_33a1_1061	weapon	weapon candidate (score 7)	confirmed	7	kw:damage(+1); global:DAT_5f38_1200(+3); global:DAT_5f38_1202(+3)	33a1:1061
+98	35d5:239	FUN_35d5_0239	physics	physics candidate (score 3)	hypothesis	3	global:DAT_5f38_ceb8(+3)	35d5:239
+99	35d5:41b	FUN_35d5_041b	physics	physics candidate (score 3)	hypothesis	3	global:DAT_5f38_ceb8(+3)	35d5:41b
+100	38b5:1298	FUN_38b5_1298	equipment	equipment candidate (score 4)	hypothesis	4	global:DAT_5f38_11f6(+4)	38b5:1298
+101	3a16:1cc8	FUN_3a16_1cc8	physics	physics candidate (score 3)	hypothesis	3	global:DAT_5f38_ceb8(+3)	3a16:1cc8
+102	3fbd:27b	FUN_3fbd_027b	physics	physics candidate (score 5)	hypothesis	5	global:DAT_5f38_ceb8(+3); global:DAT_5f38_ceac(+2)	3fbd:27b
+103	42c2:1519	FUN_42c2_1519	physics	physics candidate (score 3)	hypothesis	3	global:DAT_5f38_5154(+1); fp_ops=227(+2)	42c2:1519
+104	4bac:3d	FUN_4bac_003d	physics	physics candidate (score 3)	hypothesis	3	global:DAT_5f38_ceb8(+3)	4bac:3d
+105	4bac:22c	FUN_4bac_022c	physics	physics candidate (score 3)	hypothesis	3	global:DAT_5f38_ceb8(+3)	4bac:22c

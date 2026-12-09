@@ -1,2 +1,5 @@
 build/
 *.ppm
+
+# Local reverse-engineering archive (not for GitHub)
+.research-private/

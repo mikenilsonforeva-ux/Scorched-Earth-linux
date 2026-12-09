@@ -1,0 +1,3331 @@
+addr	orig_hex	new_hex	decoded	kind	size
+10469	cd37e3	9bdbe3	fninit (emulated ESC db)	fpu	3
+1048c	cd356ef8	9bd96ef8	fldcw (emulated ESC d9)	fpu	4
+104ae	cd37e3	9bdbe3	fninit (emulated ESC db)	fpu	3
+104df	cd394606	9bdd4606	fld (emulated ESC dd)	fpu	4
+104e3	cd3e	9b90	FWAIT;NOP (emu-ctrl 3e)	ctrl	2
+10503	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+10509	cd394606	9bdd4606	fld (emulated ESC dd)	fpu	4
+1053e	cd394604	9bdd4604	fld (emulated ESC dd)	fpu	4
+10544	cd357efe	9bd97efe	fnstcw (emulated ESC d9)	fpu	4
+1054b	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+10553	cd356efc	9bd96efc	fldcw (emulated ESC d9)	fpu	4
+10557	cd376e0c	9bdb6e0c	fld (emulated ESC db)	fpu	4
+10561	cd355e04	9bd95e04	fstp (emulated ESC d9)	fpu	4
+10565	cd354604	9bd94604	fld (emulated ESC d9)	fpu	4
+1056b	cd395e04	9bdd5e04	fstp (emulated ESC dd)	fpu	4
+1056f	cd394604	9bdd4604	fld (emulated ESC dd)	fpu	4
+10573	cd356efe	9bd96efe	fldcw (emulated ESC d9)	fpu	4
+10591	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+10598	cd35e0	9bd9e0	fchs (emulated ESC d9)	fpu	3
+105ad	cd376e0c	9bdb6e0c	fld (emulated ESC db)	fpu	4
+105b1	cd395ef4	9bdd5ef4	fstp (emulated ESC dd)	fpu	4
+105b5	cd3946f4	9bdd46f4	fld (emulated ESC dd)	fpu	4
+105bb	cd376e0c	9bdb6e0c	fld (emulated ESC db)	fpu	4
+105bf	cd355ef4	9bd95ef4	fstp (emulated ESC d9)	fpu	4
+105c3	cd3546f4	9bd946f4	fld (emulated ESC d9)	fpu	4
+107c3	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+107c6	cd377ee8	9bdb7ee8	fstp (emulated ESC db)	fpu	4
+107ca	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+108fd	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+10994	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+109ac	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+109c5	cd376ee8	9bdb6ee8	fld (emulated ESC db)	fpu	4
+109e0	cd3b6ee8	9bdf6ee8	fild (emulated ESC df)	fpu	4
+109f9	cd3af9	9bdef9	fdivp (emulated ESC de)	fpu	3
+109fe	cd3ac9	9bdec9	fmulp (emulated ESC de)	fpu	3
+10a07	cd35e0	9bd9e0	fchs (emulated ESC d9)	fpu	3
+10a53	cd35069ebe	9bd9069ebe	fld (emulated ESC d9)	fpu	5
+10a5a	cd35069abe	9bd9069abe	fld (emulated ESC d9)	fpu	5
+10a95	cd3506a6be	9bd906a6be	fld (emulated ESC d9)	fpu	5
+10a9d	cd3506a2be	9bd906a2be	fld (emulated ESC d9)	fpu	5
+10ab6	cd39d8	9bddd8	fstp (emulated ESC dd)	fpu	3
+10ac5	cd377ef6	9bdb7ef6	fstp (emulated ESC db)	fpu	4
+10ad3	cd376ef6	9bdb6ef6	fld (emulated ESC db)	fpu	4
+10ada	cd377ee8	9bdb7ee8	fstp (emulated ESC db)	fpu	4
+10ade	cd390636be	9bdd0636be	fld (emulated ESC dd)	fpu	5
+10ae6	cd395ee0	9bdd5ee0	fstp (emulated ESC dd)	fpu	4
+10aea	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+10af2	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+10b01	cd376ef6	9bdb6ef6	fld (emulated ESC db)	fpu	4
+10b05	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+10b0e	cd376ef6	9bdb6ef6	fld (emulated ESC db)	fpu	4
+10b15	cd377ee8	9bdb7ee8	fstp (emulated ESC db)	fpu	4
+10b19	cd3906aabe	9bdd06aabe	fld (emulated ESC dd)	fpu	5
+10b21	cd395ee0	9bdd5ee0	fstp (emulated ESC dd)	fpu	4
+10b25	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+10b2d	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+10b31	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+10b9b	cd377ef2	9bdb7ef2	fstp (emulated ESC db)	fpu	4
+10b9f	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+10bd3	cd376ef2	9bdb6ef2	fld (emulated ESC db)	fpu	4
+10bf8	cd377ef4	9bdb7ef4	fstp (emulated ESC db)	fpu	4
+10bfc	cd390636be	9bdd0636be	fld (emulated ESC dd)	fpu	5
+10c04	cd395eec	9bdd5eec	fstp (emulated ESC dd)	fpu	4
+10c08	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+10c4b	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+10c5e	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+10c6e	cd35e5	9bd9e5	fxam (emulated ESC d9)	fpu	3
+10c71	cd397efa	9bdd7efa	fnstsw (emulated ESC dd)	fpu	4
+10c75	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+10cc0	cd39d8	9bddd8	fstp (emulated ESC dd)	fpu	3
+10cc6	cd35c0	9bd9c0	fld (emulated ESC d9)	fpu	3
+10cc9	cd377ef0	9bdb7ef0	fstp (emulated ESC db)	fpu	4
+10ccd	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+10d22	cd3af9	9bdef9	fdivp (emulated ESC de)	fpu	3
+10d29	cd3ac9	9bdec9	fmulp (emulated ESC de)	fpu	3
+10d38	cd34d9	9bd8d9	fcomp (emulated ESC d8)	fpu	3
+10d3b	cd397efa	9bdd7efa	fnstsw (emulated ESC dd)	fpu	4
+10d3f	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+10d54	cd3a76fc	9bde76fc	fidiv (emulated ESC de)	fpu	4
+10d65	cd34d9	9bd8d9	fcomp (emulated ESC d8)	fpu	3
+10d68	cd397efa	9bdd7efa	fnstsw (emulated ESC dd)	fpu	4
+10d6c	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+10d7c	cd3a4efc	9bde4efc	fimul (emulated ESC de)	fpu	4
+10d85	cd35fc	9bd9fc	frndint (emulated ESC d9)	fpu	3
+10d88	cd3b76f0	9bdf76f0	fbstp (emulated ESC df)	fpu	4
+10d9c	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+10daa	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+10ed6	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+10ee1	cd3506c8bf	9bd906c8bf	fld (emulated ESC d9)	fpu	5
+10eed	cd35e8	9bd9e8	fld1 (emulated ESC d9)	fpu	3
+10f02	cd35844cbf	9bd9844cbf	fld (emulated ESC d9)	fpu	5
+10f11	cd340e6cbf	9bd80e6cbf	fmul (emulated ESC d8)	fpu	5
+10f1e	cd380e70bf	9bdc0e70bf	fmul (emulated ESC dc)	fpu	5
+10f27	cd372e78bf	9bdb2e78bf	fld (emulated ESC db)	fpu	5
+10f2c	cd3ac9	9bdec9	fmulp (emulated ESC de)	fpu	3
+10f33	cd372e82bf	9bdb2e82bf	fld (emulated ESC db)	fpu	5
+10f38	cd3ac9	9bdec9	fmulp (emulated ESC de)	fpu	3
+10f3f	cd372e8cbf	9bdb2e8cbf	fld (emulated ESC db)	fpu	5
+10f44	cd3ac9	9bdec9	fmulp (emulated ESC de)	fpu	3
+10f4b	cd372e96bf	9bdb2e96bf	fld (emulated ESC db)	fpu	5
+10f50	cd3ac9	9bdec9	fmulp (emulated ESC de)	fpu	3
+10f57	cd372ea0bf	9bdb2ea0bf	fld (emulated ESC db)	fpu	5
+10f5c	cd3ac9	9bdec9	fmulp (emulated ESC de)	fpu	3
+10f63	cd372eaabf	9bdb2eaabf	fld (emulated ESC db)	fpu	5
+10f68	cd3ac9	9bdec9	fmulp (emulated ESC de)	fpu	3
+10f6f	cd372eb4bf	9bdb2eb4bf	fld (emulated ESC db)	fpu	5
+10f74	cd3ac9	9bdec9	fmulp (emulated ESC de)	fpu	3
+10f7b	cd372ebebf	9bdb2ebebf	fld (emulated ESC db)	fpu	5
+10f80	cd3ac9	9bdec9	fmulp (emulated ESC de)	fpu	3
+10f89	cd343e4cbf	9bd83e4cbf	fdivr (emulated ESC d8)	fpu	5
+10faa	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+10fad	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+10fb2	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+10fcb	cd394606	9bdd4606	fld (emulated ESC dd)	fpu	4
+10fd8	cd35fa	9bd9fa	fsqrt (emulated ESC d9)	fpu	3
+10fdd	cd39d8	9bddd8	fstp (emulated ESC dd)	fpu	3
+10fe0	cd3906ccbf	9bdd06ccbf	fld (emulated ESC dd)	fpu	5
+10fe8	cd395ef8	9bdd5ef8	fstp (emulated ESC dd)	fpu	4
+10ff1	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+1100e	cd376e04	9bdb6e04	fld (emulated ESC db)	fpu	4
+1101d	cd3e	9b90	FWAIT;NOP (emu-ctrl 3e)	ctrl	2
+11043	cd39d8	9bddd8	fstp (emulated ESC dd)	fpu	3
+1104b	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+11050	cd390636be	9bdd0636be	fld (emulated ESC dd)	fpu	5
+11058	cd395ef6	9bdd5ef6	fstp (emulated ESC dd)	fpu	4
+11068	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+11082	cd394606	9bdd4606	fld (emulated ESC dd)	fpu	4
+11094	cd39460e	9bdd460e	fld (emulated ESC dd)	fpu	4
+110a6	cd395ef8	9bdd5ef8	fstp (emulated ESC dd)	fpu	4
+110ac	cd395ef8	9bdd5ef8	fstp (emulated ESC dd)	fpu	4
+110ba	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+110bd	cd395ef8	9bdd5ef8	fstp (emulated ESC dd)	fpu	4
+110c1	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+110c5	cd39d8	9bddd8	fstp (emulated ESC dd)	fpu	3
+110c8	cd39d8	9bddd8	fstp (emulated ESC dd)	fpu	3
+110cb	cd35e8	9bd9e8	fld1 (emulated ESC d9)	fpu	3
+110d1	cd39d8	9bddd8	fstp (emulated ESC dd)	fpu	3
+110d9	cd39d8	9bddd8	fstp (emulated ESC dd)	fpu	3
+110e8	cd390636be	9bdd0636be	fld (emulated ESC dd)	fpu	5
+110ed	cd395ef8	9bdd5ef8	fstp (emulated ESC dd)	fpu	4
+110f1	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+110f5	cd35e8	9bd9e8	fld1 (emulated ESC d9)	fpu	3
+110f8	cd395ef8	9bdd5ef8	fstp (emulated ESC dd)	fpu	4
+110fc	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+110fe	cd3946f8	9bdd46f8	fld (emulated ESC dd)	fpu	4
+11105	cd395eea	9bdd5eea	fstp (emulated ESC dd)	fpu	4
+1110a	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+11126	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+1112c	cd37e2	9bdbe2	fnclex (emulated ESC db)	fpu	3
+1112f	cd35fc	9bd9fc	frndint (emulated ESC d9)	fpu	3
+11132	cd397ef6	9bdd7ef6	fnstsw (emulated ESC dd)	fpu	4
+11136	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+1113e	cd39d8	9bddd8	fstp (emulated ESC dd)	fpu	3
+11141	cd35e4	9bd9e4	ftst (emulated ESC d9)	fpu	3
+11144	cd397ef6	9bdd7ef6	fnstsw (emulated ESC dd)	fpu	4
+11148	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+11150	cd39d8	9bddd8	fstp (emulated ESC dd)	fpu	3
+11153	cd3906dabf	9bdd06dabf	fld (emulated ESC dd)	fpu	5
+11158	cd395ef8	9bdd5ef8	fstp (emulated ESC dd)	fpu	4
+1115c	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+11163	cd3e	9b90	FWAIT;NOP (emu-ctrl 3e)	ctrl	2
+11167	cd384e0e	9bdc4e0e	fmul (emulated ESC dc)	fpu	4
+11170	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+11180	cd35e0	9bd9e0	fchs (emulated ESC d9)	fpu	3
+11191	cd39d8	9bddd8	fstp (emulated ESC dd)	fpu	3
+1119a	cd3b7ef8	9bdf7ef8	fistp (emulated ESC df)	fpu	4
+111a4	cd35e0	9bd9e0	fchs (emulated ESC d9)	fpu	3
+111ca	cd35c1	9bd9c1	fld (emulated ESC d9)	fpu	3
+111e1	cd34c8	9bd8c8	fmul (emulated ESC d8)	fpu	3
+111e8	cd34ca	9bd8ca	fmul (emulated ESC d8)	fpu	3
+111ed	cd39d9	9bddd9	fstp (emulated ESC dd)	fpu	3
+111f4	cd39d9	9bddd9	fstp (emulated ESC dd)	fpu	3
+111f9	cd35e8	9bd9e8	fld1 (emulated ESC d9)	fpu	3
+111fc	cd3af1	9bdef1	fdivrp (emulated ESC de)	fpu	3
+11207	cd394606	9bdd4606	fld (emulated ESC dd)	fpu	4
+11221	cd3e	9b90	FWAIT;NOP (emu-ctrl 3e)	ctrl	2
+11227	cd39d8	9bddd8	fstp (emulated ESC dd)	fpu	3
+1122a	cd3906eabf	9bdd06eabf	fld (emulated ESC dd)	fpu	5
+11232	cd395ef8	9bdd5ef8	fstp (emulated ESC dd)	fpu	4
+1123b	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+11257	cd394606	9bdd4606	fld (emulated ESC dd)	fpu	4
+1126f	cd3af9	9bdef9	fdivp (emulated ESC de)	fpu	3
+11274	cd3e	9b90	FWAIT;NOP (emu-ctrl 3e)	ctrl	2
+1127a	cd39d8	9bddd8	fstp (emulated ESC dd)	fpu	3
+1127d	cd3906f6bf	9bdd06f6bf	fld (emulated ESC dd)	fpu	5
+11285	cd395ef8	9bdd5ef8	fstp (emulated ESC dd)	fpu	4
+1128e	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+112ae	cd394606	9bdd4606	fld (emulated ESC dd)	fpu	4
+112c0	cd3e	9b90	FWAIT;NOP (emu-ctrl 3e)	ctrl	2
+112c9	cd390636be	9bdd0636be	fld (emulated ESC dd)	fpu	5
+112ce	cd35e0	9bd9e0	fchs (emulated ESC d9)	fpu	3
+112d1	cd395ef8	9bdd5ef8	fstp (emulated ESC dd)	fpu	4
+112d5	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+112dc	cd390636be	9bdd0636be	fld (emulated ESC dd)	fpu	5
+112e1	cd395ef8	9bdd5ef8	fstp (emulated ESC dd)	fpu	4
+112e5	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+112ec	cd390602c0	9bdd0602c0	fld (emulated ESC dd)	fpu	5
+112f1	cd395ef8	9bdd5ef8	fstp (emulated ESC dd)	fpu	4
+112f5	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+112f7	cd39d8	9bddd8	fstp (emulated ESC dd)	fpu	3
+112fa	cd3946f8	9bdd46f8	fld (emulated ESC dd)	fpu	4
+11301	cd395eee	9bdd5eee	fstp (emulated ESC dd)	fpu	4
+1130a	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+11344	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+1134c	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+11350	cd395ee8	9bdd5ee8	fstp (emulated ESC dd)	fpu	4
+11354	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+1135e	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+11366	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+1136a	cd395ef0	9bdd5ef0	fstp (emulated ESC dd)	fpu	4
+1136e	cd394614	9bdd4614	fld (emulated ESC dd)	fpu	4
+11372	cd395ef8	9bdd5ef8	fstp (emulated ESC dd)	fpu	4
+11377	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+113c8	cd3946f8	9bdd46f8	fld (emulated ESC dd)	fpu	4
+113d4	cd394606	9bdd4606	fld (emulated ESC dd)	fpu	4
+113ee	cd3e	9b90	FWAIT;NOP (emu-ctrl 3e)	ctrl	2
+113f4	cd39d8	9bddd8	fstp (emulated ESC dd)	fpu	3
+113f7	cd39061cc0	9bdd061cc0	fld (emulated ESC dd)	fpu	5
+113ff	cd395ef8	9bdd5ef8	fstp (emulated ESC dd)	fpu	4
+11408	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+11424	cd39460e	9bdd460e	fld (emulated ESC dd)	fpu	4
+11435	cd394606	9bdd4606	fld (emulated ESC dd)	fpu	4
+11449	cd3af1	9bdef1	fdivrp (emulated ESC de)	fpu	3
+1144c	cd3e	9b90	FWAIT;NOP (emu-ctrl 3e)	ctrl	2
+11456	cd35eb	9bd9eb	fldpi (emulated ESC d9)	fpu	3
+1145f	cd3ae9	9bdee9	fsubp (emulated ESC de)	fpu	3
+11464	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+11471	cd39d9	9bddd9	fstp (emulated ESC dd)	fpu	3
+11476	cd39d8	9bddd8	fstp (emulated ESC dd)	fpu	3
+11479	cd39d8	9bddd8	fstp (emulated ESC dd)	fpu	3
+1147c	cd35eb	9bd9eb	fldpi (emulated ESC d9)	fpu	3
+11483	cd35e0	9bd9e0	fchs (emulated ESC d9)	fpu	3
+11488	cd39d8	9bddd8	fstp (emulated ESC dd)	fpu	3
+1148b	cd39d8	9bddd8	fstp (emulated ESC dd)	fpu	3
+1148e	cd372e28c0	9bdb2e28c0	fld (emulated ESC db)	fpu	5
+11499	cd35e0	9bd9e0	fchs (emulated ESC d9)	fpu	3
+114a3	cd39d8	9bddd8	fstp (emulated ESC dd)	fpu	3
+114a6	cd39d8	9bddd8	fstp (emulated ESC dd)	fpu	3
+114a9	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+114ae	cd39d8	9bddd8	fstp (emulated ESC dd)	fpu	3
+114b1	cd39d8	9bddd8	fstp (emulated ESC dd)	fpu	3
+114b4	cd390632c0	9bdd0632c0	fld (emulated ESC dd)	fpu	5
+114bc	cd395ef8	9bdd5ef8	fstp (emulated ESC dd)	fpu	4
+114c1	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+114e5	cd357efe	9bd97efe	fnstcw (emulated ESC d9)	fpu	4
+114e9	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+114f2	cd356efe	9bd96efe	fldcw (emulated ESC d9)	fpu	4
+114f6	cd3b7ef6	9bdf7ef6	fistp (emulated ESC df)	fpu	4
+114fd	cd356efe	9bd96efe	fldcw (emulated ESC d9)	fpu	4
+1d864	cd3b46f6	9bdf46f6	fild (emulated ESC df)	fpu	4
+1d868	cd380eb600	9bdc0eb600	fmul (emulated ESC dc)	fpu	5
+1d86d	cd395ef8	9bdd5ef8	fstp (emulated ESC dd)	fpu	4
+1d871	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+1d884	cd3946f8	9bdd46f8	fld (emulated ESC dd)	fpu	4
+1d88b	cd395eb2	9bdd5eb2	fstp (emulated ESC dd)	fpu	4
+1d88f	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+1d89f	cd3b46f6	9bdf46f6	fild (emulated ESC df)	fpu	4
+1d8a3	cd3ac9	9bdec9	fmulp (emulated ESC de)	fpu	3
+1d8a6	cd395eee	9bdd5eee	fstp (emulated ESC dd)	fpu	4
+1d8aa	cd3946f8	9bdd46f8	fld (emulated ESC dd)	fpu	4
+1d8b1	cd395eb2	9bdd5eb2	fstp (emulated ESC dd)	fpu	4
+1d8b5	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+1d8c5	cd3b46f6	9bdf46f6	fild (emulated ESC df)	fpu	4
+1d8c9	cd3ac9	9bdec9	fmulp (emulated ESC de)	fpu	3
+1d8cc	cd395ee6	9bdd5ee6	fstp (emulated ESC dd)	fpu	4
+1d8d0	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+1d8db	cd3b46f6	9bdf46f6	fild (emulated ESC df)	fpu	4
+1d8df	cd395ede	9bdd5ede	fstp (emulated ESC dd)	fpu	4
+1d8e3	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+1d8e8	cd3b46f6	9bdf46f6	fild (emulated ESC df)	fpu	4
+1d8ec	cd395ed6	9bdd5ed6	fstp (emulated ESC dd)	fpu	4
+1d8f0	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+1d902	cd3946ee	9bdd46ee	fld (emulated ESC dd)	fpu	4
+1d906	cd384eee	9bdc4eee	fmul (emulated ESC dc)	fpu	4
+1d90a	cd3946e6	9bdd46e6	fld (emulated ESC dd)	fpu	4
+1d90e	cd384ee6	9bdc4ee6	fmul (emulated ESC dc)	fpu	4
+1d912	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+1d915	cd395ec6	9bdd5ec6	fstp (emulated ESC dd)	fpu	4
+1d919	cd3946c6	9bdd46c6	fld (emulated ESC dd)	fpu	4
+1d91d	cd341ebe00	9bd81ebe00	fcomp (emulated ESC d8)	fpu	5
+1d922	cd397ef6	9bdd7ef6	fnstsw (emulated ESC dd)	fpu	4
+1d926	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+1d92e	cd3946c6	9bdd46c6	fld (emulated ESC dd)	fpu	4
+1d935	cd395eb2	9bdd5eb2	fstp (emulated ESC dd)	fpu	4
+1d939	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+1d943	cd3436c200	9bd836c200	fdiv (emulated ESC d8)	fpu	5
+1d948	cd395ec6	9bdd5ec6	fstp (emulated ESC dd)	fpu	4
+1d94c	cd3946c6	9bdd46c6	fld (emulated ESC dd)	fpu	4
+1d950	cd387eee	9bdc7eee	fdivr (emulated ESC dc)	fpu	4
+1d954	cd395eee	9bdd5eee	fstp (emulated ESC dd)	fpu	4
+1d958	cd3946c6	9bdd46c6	fld (emulated ESC dd)	fpu	4
+1d95c	cd387ee6	9bdc7ee6	fdivr (emulated ESC dc)	fpu	4
+1d960	cd395ee6	9bdd5ee6	fstp (emulated ESC dd)	fpu	4
+1d964	cd3506be00	9bd906be00	fld (emulated ESC d9)	fpu	5
+1d969	cd395ec6	9bdd5ec6	fstp (emulated ESC dd)	fpu	4
+1d96d	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+1d96f	cd3946ee	9bdd46ee	fld (emulated ESC dd)	fpu	4
+1d973	cd3436c600	9bd836c600	fdiv (emulated ESC d8)	fpu	5
+1d978	cd3846de	9bdc46de	fadd (emulated ESC dc)	fpu	4
+1d97c	cd395ede	9bdd5ede	fstp (emulated ESC dd)	fpu	4
+1d980	cd3946e6	9bdd46e6	fld (emulated ESC dd)	fpu	4
+1d984	cd3436c600	9bd836c600	fdiv (emulated ESC d8)	fpu	5
+1d989	cd386ed6	9bdc6ed6	fsubr (emulated ESC dc)	fpu	4
+1d98d	cd395ed6	9bdd5ed6	fstp (emulated ESC dd)	fpu	4
+1d991	cd39067851	9bdd067851	fld (emulated ESC dd)	fpu	5
+1d996	cd35e8	9bd9e8	fld1 (emulated ESC d9)	fpu	3
+1d999	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+1d99c	cd397ef6	9bdd7ef6	fnstsw (emulated ESC dd)	fpu	4
+1d9a0	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+1d9a8	cd39067851	9bdd067851	fld (emulated ESC dd)	fpu	5
+1d9ad	cd384eee	9bdc4eee	fmul (emulated ESC dc)	fpu	4
+1d9b1	cd395eee	9bdd5eee	fstp (emulated ESC dd)	fpu	4
+1d9b5	cd39067851	9bdd067851	fld (emulated ESC dd)	fpu	5
+1d9ba	cd384ee6	9bdc4ee6	fmul (emulated ESC dc)	fpu	4
+1d9be	cd395ee6	9bdd5ee6	fstp (emulated ESC dd)	fpu	4
+1d9c2	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+1d9c4	cd3506ca00	9bd906ca00	fld (emulated ESC d9)	fpu	5
+1d9c9	cd386ee6	9bdc6ee6	fsubr (emulated ESC dc)	fpu	4
+1d9cd	cd395ee6	9bdd5ee6	fstp (emulated ESC dd)	fpu	4
+1d9d1	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+1d9d9	cd3b46f6	9bdf46f6	fild (emulated ESC df)	fpu	4
+1d9dd	cd3436ce00	9bd836ce00	fdiv (emulated ESC d8)	fpu	5
+1d9e2	cd3846ee	9bdc46ee	fadd (emulated ESC dc)	fpu	4
+1d9e6	cd395eee	9bdd5eee	fstp (emulated ESC dd)	fpu	4
+1d9ea	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+1d9f8	cd3946d6	9bdd46d6	fld (emulated ESC dd)	fpu	4
+1da02	cd3946de	9bdd46de	fld (emulated ESC dd)	fpu	4
+1da3e	cd3906d200	9bdd06d200	fld (emulated ESC dd)	fpu	5
+1da45	cd3906da00	9bdd06da00	fld (emulated ESC dd)	fpu	5
+1da4a	cd395ebe	9bdd5ebe	fstp (emulated ESC dd)	fpu	4
+1da4e	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+1da56	cd3b46f6	9bdf46f6	fild (emulated ESC df)	fpu	4
+1da5a	cd395ede	9bdd5ede	fstp (emulated ESC dd)	fpu	4
+1da5e	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+1da66	cd3b46f6	9bdf46f6	fild (emulated ESC df)	fpu	4
+1da6a	cd395ed6	9bdd5ed6	fstp (emulated ESC dd)	fpu	4
+1da6e	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+1da77	cd3946be	9bdd46be	fld (emulated ESC dd)	fpu	4
+1da7b	cd384eee	9bdc4eee	fmul (emulated ESC dc)	fpu	4
+1da7f	cd395eee	9bdd5eee	fstp (emulated ESC dd)	fpu	4
+1da85	cd3946be	9bdd46be	fld (emulated ESC dd)	fpu	4
+1da89	cd384ee6	9bdc4ee6	fmul (emulated ESC dc)	fpu	4
+1da8d	cd395ee6	9bdd5ee6	fstp (emulated ESC dd)	fpu	4
+1da91	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+1da99	cd3946de	9bdd46de	fld (emulated ESC dd)	fpu	4
+1daa5	cd3946d6	9bdd46d6	fld (emulated ESC dd)	fpu	4
+1dc9f	cd35e8	9bd9e8	fld1 (emulated ESC d9)	fpu	3
+1dca2	cd395ef8	9bdd5ef8	fstp (emulated ESC dd)	fpu	4
+1dca6	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+1dcaa	cd394606	9bdd4606	fld (emulated ESC dd)	fpu	4
+1dcae	cd384ef8	9bdc4ef8	fmul (emulated ESC dc)	fpu	4
+1dcb2	cd395ef8	9bdd5ef8	fstp (emulated ESC dd)	fpu	4
+1dcb7	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+1dcbd	cd3946f8	9bdd46f8	fld (emulated ESC dd)	fpu	4
+1dcd4	cd39069051	9bdd069051	fld (emulated ESC dd)	fpu	5
+1dcd9	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+1dcdc	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+1dcdf	cd397ef4	9bdd7ef4	fnstsw (emulated ESC dd)	fpu	4
+1dce3	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+1dd03	cd35e8	9bd9e8	fld1 (emulated ESC d9)	fpu	3
+1dd06	cd38069051	9bdc069051	fadd (emulated ESC dc)	fpu	5
+1dd0e	cd395eea	9bdd5eea	fstp (emulated ESC dd)	fpu	4
+1dd12	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+1dd1b	cd35e8	9bd9e8	fld1 (emulated ESC d9)	fpu	3
+1dd1e	cd3af1	9bdef1	fdivrp (emulated ESC de)	fpu	3
+1dd21	cd35e8	9bd9e8	fld1 (emulated ESC d9)	fpu	3
+1dd24	cd38069051	9bdc069051	fadd (emulated ESC dc)	fpu	5
+1dd29	cd3ae1	9bdee1	fsubrp (emulated ESC de)	fpu	3
+1dd2c	cd395ef8	9bdd5ef8	fstp (emulated ESC dd)	fpu	4
+1dd30	cd39069051	9bdd069051	fld (emulated ESC dd)	fpu	5
+1dd35	cd387ef8	9bdc7ef8	fdivr (emulated ESC dc)	fpu	4
+1dd39	cd395ef8	9bdd5ef8	fstp (emulated ESC dd)	fpu	4
+1dd3d	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+1dd52	cd3746f4	9bdb46f4	fild (emulated ESC db)	fpu	4
+1dd56	cd384ef8	9bdc4ef8	fmul (emulated ESC dc)	fpu	4
+1e09a	cd3b46d6	9bdf46d6	fild (emulated ESC df)	fpu	4
+1e09e	cd395ebe	9bdd5ebe	fstp (emulated ESC dd)	fpu	4
+1e0a2	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+1e0ca	cd3746d6	9bdb46d6	fild (emulated ESC db)	fpu	4
+1e0ce	cd384ebe	9bdc4ebe	fmul (emulated ESC dc)	fpu	4
+1e0de	cd3b46d6	9bdf46d6	fild (emulated ESC df)	fpu	4
+1e0e2	cd3af9	9bdef9	fdivp (emulated ESC de)	fpu	3
+1e0e5	cd395ece	9bdd5ece	fstp (emulated ESC dd)	fpu	4
+1e0e9	cd3946ce	9bdd46ce	fld (emulated ESC dd)	fpu	4
+1e115	cd3746d6	9bdb46d6	fild (emulated ESC db)	fpu	4
+1e125	cd3b46d6	9bdf46d6	fild (emulated ESC df)	fpu	4
+1e129	cd3866be	9bdc66be	fsub (emulated ESC dc)	fpu	4
+1e12d	cd3ac9	9bdec9	fmulp (emulated ESC de)	fpu	3
+1e13c	cd3b46d6	9bdf46d6	fild (emulated ESC df)	fpu	4
+1e140	cd3af9	9bdef9	fdivp (emulated ESC de)	fpu	3
+1e143	cd395ec6	9bdd5ec6	fstp (emulated ESC dd)	fpu	4
+1e147	cd3906f200	9bdd06f200	fld (emulated ESC dd)	fpu	5
+1e14c	cd384ec6	9bdc4ec6	fmul (emulated ESC dc)	fpu	4
+1e150	cd395ec6	9bdd5ec6	fstp (emulated ESC dd)	fpu	4
+1e154	cd3946c6	9bdd46c6	fld (emulated ESC dd)	fpu	4
+1e158	cd35e0	9bd9e0	fchs (emulated ESC d9)	fpu	3
+20e04	cd39069051	9bdd069051	fld (emulated ESC dd)	fpu	5
+20e09	cd340e2401	9bd80e2401	fmul (emulated ESC d8)	fpu	5
+20fec	cd39069051	9bdd069051	fld (emulated ESC dd)	fpu	5
+20ff1	cd340e2401	9bd80e2401	fmul (emulated ESC d8)	fpu	5
+2281c	cd3b46f6	9bdf46f6	fild (emulated ESC df)	fpu	4
+22820	cd395eee	9bdd5eee	fstp (emulated ESC dd)	fpu	4
+22824	cd3946ee	9bdd46ee	fld (emulated ESC dd)	fpu	4
+22828	cd380e1403	9bdc0e1403	fmul (emulated ESC dc)	fpu	5
+2282d	cd395ef8	9bdd5ef8	fstp (emulated ESC dd)	fpu	4
+22831	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+22833	cd3946f8	9bdd46f8	fld (emulated ESC dd)	fpu	4
+2283a	cd395ee6	9bdd5ee6	fstp (emulated ESC dd)	fpu	4
+2283e	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+22848	cd340e1c03	9bd80e1c03	fmul (emulated ESC d8)	fpu	5
+22857	cd3b46f6	9bdf46f6	fild (emulated ESC df)	fpu	4
+2285b	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+22864	cd3946f8	9bdd46f8	fld (emulated ESC dd)	fpu	4
+2286b	cd395ee4	9bdd5ee4	fstp (emulated ESC dd)	fpu	4
+2286f	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+22879	cd340e1c03	9bd80e1c03	fmul (emulated ESC d8)	fpu	5
+22888	cd3b46f6	9bdf46f6	fild (emulated ESC df)	fpu	4
+2288c	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+22db3	cd35068a03	9bd9068a03	fld (emulated ESC d9)	fpu	5
+22db8	cd391e2e6e	9bdd1e2e6e	fstp (emulated ESC dd)	fpu	5
+22dbd	cd39062e6e	9bdd062e6e	fld (emulated ESC dd)	fpu	5
+22dc2	cd395ed2	9bdd5ed2	fstp (emulated ESC dd)	fpu	4
+22dc6	cd3946d2	9bdd46d2	fld (emulated ESC dd)	fpu	4
+22dca	cd341e8a03	9bd81e8a03	fcomp (emulated ESC d8)	fpu	5
+22dcf	cd397ed0	9bdd7ed0	fnstsw (emulated ESC dd)	fpu	4
+22dd3	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+22ddb	cd35068a03	9bd9068a03	fld (emulated ESC d9)	fpu	5
+22de2	cd3946d2	9bdd46d2	fld (emulated ESC dd)	fpu	4
+22de6	cd341e8e03	9bd81e8e03	fcomp (emulated ESC d8)	fpu	5
+22deb	cd397ed0	9bdd7ed0	fnstsw (emulated ESC dd)	fpu	4
+22def	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+22df7	cd35068e03	9bd9068e03	fld (emulated ESC d9)	fpu	5
+22dfe	cd3946d2	9bdd46d2	fld (emulated ESC dd)	fpu	4
+22e02	cd395ed2	9bdd5ed2	fstp (emulated ESC dd)	fpu	4
+22e06	cd39062e6e	9bdd062e6e	fld (emulated ESC dd)	fpu	5
+22e0b	cd380e5a6e	9bdc0e5a6e	fmul (emulated ESC dc)	fpu	5
+22e10	cd391e366e	9bdd1e366e	fstp (emulated ESC dd)	fpu	5
+22e15	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+22f21	cd3906ba03	9bdd06ba03	fld (emulated ESC dd)	fpu	5
+22f26	cd391e9051	9bdd1e9051	fstp (emulated ESC dd)	fpu	5
+22f2b	cd39069051	9bdd069051	fld (emulated ESC dd)	fpu	5
+22f30	cd395eb0	9bdd5eb0	fstp (emulated ESC dd)	fpu	4
+22f34	cd3946b0	9bdd46b0	fld (emulated ESC dd)	fpu	4
+22f38	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+22f3b	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+22f3e	cd397ed0	9bdd7ed0	fnstsw (emulated ESC dd)	fpu	4
+22f42	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+22f4a	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+22f4f	cd3946b0	9bdd46b0	fld (emulated ESC dd)	fpu	4
+22f53	cd381ec203	9bdc1ec203	fcomp (emulated ESC dc)	fpu	5
+22f58	cd397ed0	9bdd7ed0	fnstsw (emulated ESC dd)	fpu	4
+22f5c	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+22f64	cd3906c203	9bdd06c203	fld (emulated ESC dd)	fpu	5
+22f6b	cd3946b0	9bdd46b0	fld (emulated ESC dd)	fpu	4
+22f6f	cd395eb0	9bdd5eb0	fstp (emulated ESC dd)	fpu	4
+22f77	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+23130	cd399efcfe	9bdd9efcfe	fstp (emulated ESC dd)	fpu	5
+23135	cd3986fcfe	9bdd86fcfe	fld (emulated ESC dd)	fpu	5
+2313a	cd399ef4fe	9bdd9ef4fe	fstp (emulated ESC dd)	fpu	5
+2313f	cd3986f4fe	9bdd86f4fe	fld (emulated ESC dd)	fpu	5
+23144	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+23147	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+2314a	cd397ed0	9bdd7ed0	fnstsw (emulated ESC dd)	fpu	4
+2314e	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+23156	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+2315b	cd3986f4fe	9bdd86f4fe	fld (emulated ESC dd)	fpu	5
+23160	cd341e0804	9bd81e0804	fcomp (emulated ESC d8)	fpu	5
+23165	cd397ed0	9bdd7ed0	fnstsw (emulated ESC dd)	fpu	4
+23169	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+23171	cd35060804	9bd9060804	fld (emulated ESC d9)	fpu	5
+23178	cd3986f4fe	9bdd86f4fe	fld (emulated ESC dd)	fpu	5
+2317d	cd399ef4fe	9bdd9ef4fe	fstp (emulated ESC dd)	fpu	5
+23182	cd3986fcfe	9bdd86fcfe	fld (emulated ESC dd)	fpu	5
+23195	cd3b46d0	9bdf46d0	fild (emulated ESC df)	fpu	4
+23199	cd34360c04	9bd8360c04	fdiv (emulated ESC d8)	fpu	5
+2319e	cd35e8	9bd9e8	fld1 (emulated ESC d9)	fpu	3
+231a1	cd3ae1	9bdee1	fsubrp (emulated ESC de)	fpu	3
+231a4	cd391e7851	9bdd1e7851	fstp (emulated ESC dd)	fpu	5
+231a9	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+231df	cd39061804	9bdd061804	fld (emulated ESC dd)	fpu	5
+231e4	cd391e2a51	9bdd1e2a51	fstp (emulated ESC dd)	fpu	5
+231e9	cd39062a51	9bdd062a51	fld (emulated ESC dd)	fpu	5
+231ee	cd395e94	9bdd5e94	fstp (emulated ESC dd)	fpu	4
+231f2	cd394694	9bdd4694	fld (emulated ESC dd)	fpu	4
+231f6	cd381eba03	9bdc1eba03	fcomp (emulated ESC dc)	fpu	5
+231fb	cd397ed0	9bdd7ed0	fnstsw (emulated ESC dd)	fpu	4
+231ff	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+23207	cd3906ba03	9bdd06ba03	fld (emulated ESC dd)	fpu	5
+2320e	cd394694	9bdd4694	fld (emulated ESC dd)	fpu	4
+23212	cd341e2004	9bd81e2004	fcomp (emulated ESC d8)	fpu	5
+23217	cd397ed0	9bdd7ed0	fnstsw (emulated ESC dd)	fpu	4
+2321b	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+23223	cd35062004	9bd9062004	fld (emulated ESC d9)	fpu	5
+2322a	cd394694	9bdd4694	fld (emulated ESC dd)	fpu	4
+2322e	cd395e94	9bdd5e94	fstp (emulated ESC dd)	fpu	4
+23236	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+237e0	cd35060804	9bd9060804	fld (emulated ESC d9)	fpu	5
+237e5	cd391e3251	9bdd1e3251	fstp (emulated ESC dd)	fpu	5
+237ea	cd39063251	9bdd063251	fld (emulated ESC dd)	fpu	5
+237ef	cd399e42ff	9bdd9e42ff	fstp (emulated ESC dd)	fpu	5
+237f4	cd398642ff	9bdd8642ff	fld (emulated ESC dd)	fpu	5
+237f9	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+237fc	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+237ff	cd397ed0	9bdd7ed0	fnstsw (emulated ESC dd)	fpu	4
+23803	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2380b	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+23810	cd398642ff	9bdd8642ff	fld (emulated ESC dd)	fpu	5
+23815	cd341eb004	9bd81eb004	fcomp (emulated ESC d8)	fpu	5
+2381a	cd397ed0	9bdd7ed0	fnstsw (emulated ESC dd)	fpu	4
+2381e	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+23826	cd3506b004	9bd906b004	fld (emulated ESC d9)	fpu	5
+2382d	cd398642ff	9bdd8642ff	fld (emulated ESC dd)	fpu	5
+23832	cd399e42ff	9bdd9e42ff	fstp (emulated ESC dd)	fpu	5
+2383b	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+24145	cd39062e6e	9bdd062e6e	fld (emulated ESC dd)	fpu	5
+2414d	cd395ee6	9bdd5ee6	fstp (emulated ESC dd)	fpu	4
+24155	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+24191	cd39069051	9bdd069051	fld (emulated ESC dd)	fpu	5
+24199	cd395ee6	9bdd5ee6	fstp (emulated ESC dd)	fpu	4
+241a1	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+24258	cd39062a51	9bdd062a51	fld (emulated ESC dd)	fpu	5
+24260	cd395ee6	9bdd5ee6	fstp (emulated ESC dd)	fpu	4
+24268	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+24403	cd39063251	9bdd063251	fld (emulated ESC dd)	fpu	5
+2440b	cd395ee6	9bdd5ee6	fstp (emulated ESC dd)	fpu	4
+24413	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+253be	cd395ee8	9bdd5ee8	fstp (emulated ESC dd)	fpu	4
+253c2	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+253cc	cd395ef6	9bdd5ef6	fstp (emulated ESC dd)	fpu	4
+253d0	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+253d5	cd3b46fe	9bdf46fe	fild (emulated ESC df)	fpu	4
+253d9	cd385ef6	9bdc5ef6	fcomp (emulated ESC dc)	fpu	4
+253dd	cd397efe	9bdd7efe	fnstsw (emulated ESC dd)	fpu	4
+253e1	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+253ec	cd3b46fe	9bdf46fe	fild (emulated ESC df)	fpu	4
+253f0	cd3866f6	9bdc66f6	fsub (emulated ESC dc)	fpu	4
+253f4	cd340e180b	9bd80e180b	fmul (emulated ESC d8)	fpu	5
+253fc	cd3b46fe	9bdf46fe	fild (emulated ESC df)	fpu	4
+25400	cd3af9	9bdef9	fdivp (emulated ESC de)	fpu	3
+258a2	cd3906da50	9bdd06da50	fld (emulated ESC dd)	fpu	5
+258a7	cd340e1c0b	9bd80e1c0b	fmul (emulated ESC d8)	fpu	5
+25b10	cd3b46d4	9bdf46d4	fild (emulated ESC df)	fpu	4
+25b14	cd3436220b	9bd836220b	fdiv (emulated ESC d8)	fpu	5
+25b19	cd395ec4	9bdd5ec4	fstp (emulated ESC dd)	fpu	4
+25b1d	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+25b44	cd3b46d4	9bdf46d4	fild (emulated ESC df)	fpu	4
+25b48	cd384ec4	9bdc4ec4	fmul (emulated ESC dc)	fpu	4
+25b4c	cd35e8	9bd9e8	fld1 (emulated ESC d9)	fpu	3
+25b4f	cd3866c4	9bdc66c4	fsub (emulated ESC dc)	fpu	4
+25b59	cd3b46d4	9bdf46d4	fild (emulated ESC df)	fpu	4
+25b5d	cd3ac9	9bdec9	fmulp (emulated ESC de)	fpu	3
+25b60	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+25b74	cd3b46d4	9bdf46d4	fild (emulated ESC df)	fpu	4
+25b78	cd384ec4	9bdc4ec4	fmul (emulated ESC dc)	fpu	4
+25b7c	cd35e8	9bd9e8	fld1 (emulated ESC d9)	fpu	3
+25b7f	cd3866c4	9bdc66c4	fsub (emulated ESC dc)	fpu	4
+25b89	cd3b46d4	9bdf46d4	fild (emulated ESC df)	fpu	4
+25b8d	cd3ac9	9bdec9	fmulp (emulated ESC de)	fpu	3
+25b90	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+25ba4	cd3b46d4	9bdf46d4	fild (emulated ESC df)	fpu	4
+25ba8	cd384ec4	9bdc4ec4	fmul (emulated ESC dc)	fpu	4
+25bac	cd35e8	9bd9e8	fld1 (emulated ESC d9)	fpu	3
+25baf	cd3866c4	9bdc66c4	fsub (emulated ESC dc)	fpu	4
+25bb9	cd3b46d4	9bdf46d4	fild (emulated ESC df)	fpu	4
+25bbd	cd3ac9	9bdec9	fmulp (emulated ESC de)	fpu	3
+25bc0	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+25c19	cd39065a6e	9bdd065a6e	fld (emulated ESC dd)	fpu	5
+25c1e	cd395ee4	9bdd5ee4	fstp (emulated ESC dd)	fpu	4
+25c22	cd3946e4	9bdd46e4	fld (emulated ESC dd)	fpu	4
+25c26	cd395edc	9bdd5edc	fstp (emulated ESC dd)	fpu	4
+25c2a	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+25c33	cd3b46d4	9bdf46d4	fild (emulated ESC df)	fpu	4
+25c37	cd395ef4	9bdd5ef4	fstp (emulated ESC dd)	fpu	4
+25c3b	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+25c44	cd3b46d4	9bdf46d4	fild (emulated ESC df)	fpu	4
+25c48	cd395eec	9bdd5eec	fstp (emulated ESC dd)	fpu	4
+25c4c	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+25c53	cd35e8	9bd9e8	fld1 (emulated ESC d9)	fpu	3
+25c56	cd38365a6e	9bdc365a6e	fdiv (emulated ESC dc)	fpu	5
+25c5b	cd395ee4	9bdd5ee4	fstp (emulated ESC dd)	fpu	4
+25c5f	cd3946e4	9bdd46e4	fld (emulated ESC dd)	fpu	4
+25c63	cd395edc	9bdd5edc	fstp (emulated ESC dd)	fpu	4
+25c67	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+25c70	cd3b46d4	9bdf46d4	fild (emulated ESC df)	fpu	4
+25c74	cd395ef4	9bdd5ef4	fstp (emulated ESC dd)	fpu	4
+25c78	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+25c81	cd3b46d4	9bdf46d4	fild (emulated ESC df)	fpu	4
+25c85	cd395eec	9bdd5eec	fstp (emulated ESC dd)	fpu	4
+25c89	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+25cc0	cd3b46d4	9bdf46d4	fild (emulated ESC df)	fpu	4
+25cc4	cd3436220b	9bd836220b	fdiv (emulated ESC d8)	fpu	5
+25cc9	cd395ec4	9bdd5ec4	fstp (emulated ESC dd)	fpu	4
+25ccd	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+25cda	cd3b46d4	9bdf46d4	fild (emulated ESC df)	fpu	4
+25cde	cd384ec4	9bdc4ec4	fmul (emulated ESC dc)	fpu	4
+25ce2	cd35e8	9bd9e8	fld1 (emulated ESC d9)	fpu	3
+25ce5	cd3866c4	9bdc66c4	fsub (emulated ESC dc)	fpu	4
+25cef	cd3b46d4	9bdf46d4	fild (emulated ESC df)	fpu	4
+25cf3	cd3ac9	9bdec9	fmulp (emulated ESC de)	fpu	3
+25cf6	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+25d0a	cd3b46d4	9bdf46d4	fild (emulated ESC df)	fpu	4
+25d0e	cd384ec4	9bdc4ec4	fmul (emulated ESC dc)	fpu	4
+25d12	cd35e8	9bd9e8	fld1 (emulated ESC d9)	fpu	3
+25d15	cd3866c4	9bdc66c4	fsub (emulated ESC dc)	fpu	4
+25d1f	cd3b46d4	9bdf46d4	fild (emulated ESC df)	fpu	4
+25d23	cd3ac9	9bdec9	fmulp (emulated ESC de)	fpu	3
+25d26	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+25d3a	cd3b46d4	9bdf46d4	fild (emulated ESC df)	fpu	4
+25d3e	cd384ec4	9bdc4ec4	fmul (emulated ESC dc)	fpu	4
+25d42	cd35e8	9bd9e8	fld1 (emulated ESC d9)	fpu	3
+25d45	cd3866c4	9bdc66c4	fsub (emulated ESC dc)	fpu	4
+25d4f	cd3b46d4	9bdf46d4	fild (emulated ESC df)	fpu	4
+25d53	cd3ac9	9bdec9	fmulp (emulated ESC de)	fpu	3
+25d56	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+25dfa	cd3b46d4	9bdf46d4	fild (emulated ESC df)	fpu	4
+25dfe	cd395eec	9bdd5eec	fstp (emulated ESC dd)	fpu	4
+25e02	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+25e0a	cd3b46d4	9bdf46d4	fild (emulated ESC df)	fpu	4
+25e0e	cd385eec	9bdc5eec	fcomp (emulated ESC dc)	fpu	4
+25e12	cd397ed4	9bdd7ed4	fnstsw (emulated ESC dd)	fpu	4
+25e16	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+25e24	cd3b46d4	9bdf46d4	fild (emulated ESC df)	fpu	4
+25e28	cd386eec	9bdc6eec	fsubr (emulated ESC dc)	fpu	4
+25e34	cd3b46d4	9bdf46d4	fild (emulated ESC df)	fpu	4
+25e38	cd3af9	9bdef9	fdivp (emulated ESC de)	fpu	3
+25e3b	cd395edc	9bdd5edc	fstp (emulated ESC dd)	fpu	4
+25e3f	cd3946dc	9bdd46dc	fld (emulated ESC dd)	fpu	4
+25e43	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+25e46	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+25e49	cd397ed4	9bdd7ed4	fnstsw (emulated ESC dd)	fpu	4
+25e4d	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+25e55	cd3946dc	9bdd46dc	fld (emulated ESC dd)	fpu	4
+25e59	cd35e0	9bd9e0	fchs (emulated ESC d9)	fpu	3
+25e5c	cd395edc	9bdd5edc	fstp (emulated ESC dd)	fpu	4
+25e60	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+25e66	cd3b46d4	9bdf46d4	fild (emulated ESC df)	fpu	4
+25e6a	cd385eec	9bdc5eec	fcomp (emulated ESC dc)	fpu	4
+25e6e	cd397ed4	9bdd7ed4	fnstsw (emulated ESC dd)	fpu	4
+25e72	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+25eef	cd3b46d4	9bdf46d4	fild (emulated ESC df)	fpu	4
+25ef3	cd395ef4	9bdd5ef4	fstp (emulated ESC dd)	fpu	4
+25ef7	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+25eff	cd3b46d4	9bdf46d4	fild (emulated ESC df)	fpu	4
+25f03	cd385ef4	9bdc5ef4	fcomp (emulated ESC dc)	fpu	4
+25f07	cd397ed4	9bdd7ed4	fnstsw (emulated ESC dd)	fpu	4
+25f0b	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+25f19	cd3b46d4	9bdf46d4	fild (emulated ESC df)	fpu	4
+25f1d	cd386ef4	9bdc6ef4	fsubr (emulated ESC dc)	fpu	4
+25f29	cd3b46d4	9bdf46d4	fild (emulated ESC df)	fpu	4
+25f2d	cd3af9	9bdef9	fdivp (emulated ESC de)	fpu	3
+25f30	cd395ee4	9bdd5ee4	fstp (emulated ESC dd)	fpu	4
+25f34	cd3946e4	9bdd46e4	fld (emulated ESC dd)	fpu	4
+25f38	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+25f3b	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+25f3e	cd397ed4	9bdd7ed4	fnstsw (emulated ESC dd)	fpu	4
+25f42	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+25f4a	cd3946e4	9bdd46e4	fld (emulated ESC dd)	fpu	4
+25f4e	cd35e0	9bd9e0	fchs (emulated ESC d9)	fpu	3
+25f51	cd395ee4	9bdd5ee4	fstp (emulated ESC dd)	fpu	4
+25f55	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+25f5b	cd3b46d4	9bdf46d4	fild (emulated ESC df)	fpu	4
+25f5f	cd385ef4	9bdc5ef4	fcomp (emulated ESC dc)	fpu	4
+25f63	cd397ed4	9bdd7ed4	fnstsw (emulated ESC dd)	fpu	4
+25f67	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+25f72	cd3946ec	9bdd46ec	fld (emulated ESC dd)	fpu	4
+25f7c	cd3946f4	9bdd46f4	fld (emulated ESC dd)	fpu	4
+25fca	cd3b46d4	9bdf46d4	fild (emulated ESC df)	fpu	4
+25fce	cd395eec	9bdd5eec	fstp (emulated ESC dd)	fpu	4
+25fd2	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+25fda	cd3b46d4	9bdf46d4	fild (emulated ESC df)	fpu	4
+25fde	cd385eec	9bdc5eec	fcomp (emulated ESC dc)	fpu	4
+25fe2	cd397ed4	9bdd7ed4	fnstsw (emulated ESC dd)	fpu	4
+25fe6	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+25ff4	cd3b46d4	9bdf46d4	fild (emulated ESC df)	fpu	4
+25ff8	cd386eec	9bdc6eec	fsubr (emulated ESC dc)	fpu	4
+26004	cd3b46d4	9bdf46d4	fild (emulated ESC df)	fpu	4
+26008	cd3af9	9bdef9	fdivp (emulated ESC de)	fpu	3
+2600b	cd395edc	9bdd5edc	fstp (emulated ESC dd)	fpu	4
+2600f	cd3946dc	9bdd46dc	fld (emulated ESC dd)	fpu	4
+26013	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+26016	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+26019	cd397ed4	9bdd7ed4	fnstsw (emulated ESC dd)	fpu	4
+2601d	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+26025	cd3946dc	9bdd46dc	fld (emulated ESC dd)	fpu	4
+26029	cd35e0	9bd9e0	fchs (emulated ESC d9)	fpu	3
+2602c	cd395edc	9bdd5edc	fstp (emulated ESC dd)	fpu	4
+26030	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+26036	cd3b46d4	9bdf46d4	fild (emulated ESC df)	fpu	4
+2603a	cd385eec	9bdc5eec	fcomp (emulated ESC dc)	fpu	4
+2603e	cd397ed4	9bdd7ed4	fnstsw (emulated ESC dd)	fpu	4
+26042	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2608e	cd3b46d4	9bdf46d4	fild (emulated ESC df)	fpu	4
+26092	cd395ef4	9bdd5ef4	fstp (emulated ESC dd)	fpu	4
+26096	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2609e	cd3b46d4	9bdf46d4	fild (emulated ESC df)	fpu	4
+260a2	cd385ef4	9bdc5ef4	fcomp (emulated ESC dc)	fpu	4
+260a6	cd397ed4	9bdd7ed4	fnstsw (emulated ESC dd)	fpu	4
+260aa	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+260b8	cd3b46d4	9bdf46d4	fild (emulated ESC df)	fpu	4
+260bc	cd386ef4	9bdc6ef4	fsubr (emulated ESC dc)	fpu	4
+260c8	cd3b46d4	9bdf46d4	fild (emulated ESC df)	fpu	4
+260cc	cd3af9	9bdef9	fdivp (emulated ESC de)	fpu	3
+260cf	cd395ee4	9bdd5ee4	fstp (emulated ESC dd)	fpu	4
+260d3	cd3946e4	9bdd46e4	fld (emulated ESC dd)	fpu	4
+260d7	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+260da	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+260dd	cd397ed4	9bdd7ed4	fnstsw (emulated ESC dd)	fpu	4
+260e1	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+260e9	cd3946e4	9bdd46e4	fld (emulated ESC dd)	fpu	4
+260ed	cd35e0	9bd9e0	fchs (emulated ESC d9)	fpu	3
+260f0	cd395ee4	9bdd5ee4	fstp (emulated ESC dd)	fpu	4
+260f4	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+260fa	cd3b46d4	9bdf46d4	fild (emulated ESC df)	fpu	4
+260fe	cd385ef4	9bdc5ef4	fcomp (emulated ESC dc)	fpu	4
+26102	cd397ed4	9bdd7ed4	fnstsw (emulated ESC dd)	fpu	4
+26106	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2611b	cd3946f4	9bdd46f4	fld (emulated ESC dd)	fpu	4
+2611f	cd385eec	9bdc5eec	fcomp (emulated ESC dc)	fpu	4
+26123	cd397ed4	9bdd7ed4	fnstsw (emulated ESC dd)	fpu	4
+26127	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+26132	cd3946ec	9bdd46ec	fld (emulated ESC dd)	fpu	4
+26136	cd3866f4	9bdc66f4	fsub (emulated ESC dc)	fpu	4
+2613a	cd35e8	9bd9e8	fld1 (emulated ESC d9)	fpu	3
+2613d	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+26165	cd3b46d4	9bdf46d4	fild (emulated ESC df)	fpu	4
+26169	cd3846f4	9bdc46f4	fadd (emulated ESC dc)	fpu	4
+2621c	cd3946e4	9bdd46e4	fld (emulated ESC dd)	fpu	4
+26220	cd386ef4	9bdc6ef4	fsubr (emulated ESC dc)	fpu	4
+26224	cd395ef4	9bdd5ef4	fstp (emulated ESC dd)	fpu	4
+26228	cd3946dc	9bdd46dc	fld (emulated ESC dd)	fpu	4
+2622c	cd3846ec	9bdc46ec	fadd (emulated ESC dc)	fpu	4
+26230	cd395eec	9bdd5eec	fstp (emulated ESC dd)	fpu	4
+26234	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2775b	cd3b46f2	9bdf46f2	fild (emulated ESC df)	fpu	4
+2775f	cd380edc1b	9bdc0edc1b	fmul (emulated ESC dc)	fpu	5
+27764	cd395ee6	9bdd5ee6	fstp (emulated ESC dd)	fpu	4
+27769	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+27774	cd3946e6	9bdd46e6	fld (emulated ESC dd)	fpu	4
+2777b	cd395ed2	9bdd5ed2	fstp (emulated ESC dd)	fpu	4
+2777f	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2778f	cd3b46f2	9bdf46f2	fild (emulated ESC df)	fpu	4
+27793	cd3ac9	9bdec9	fmulp (emulated ESC de)	fpu	3
+2779c	cd3946e6	9bdd46e6	fld (emulated ESC dd)	fpu	4
+277a3	cd395ed0	9bdd5ed0	fstp (emulated ESC dd)	fpu	4
+277a7	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+277b7	cd3b46f2	9bdf46f2	fild (emulated ESC df)	fpu	4
+277bb	cd3ac9	9bdec9	fmulp (emulated ESC de)	fpu	3
+2786a	cd395eda	9bdd5eda	fstp (emulated ESC dd)	fpu	4
+2786e	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2787e	cd3b46f2	9bdf46f2	fild (emulated ESC df)	fpu	4
+27882	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+27885	cd397ef2	9bdd7ef2	fnstsw (emulated ESC dd)	fpu	4
+27889	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+29f5e	cd3b46f0	9bdf46f0	fild (emulated ESC df)	fpu	4
+29f62	cd340e6a1c	9bd80e6a1c	fmul (emulated ESC d8)	fpu	5
+29f67	cd34366a1c	9bd8366a1c	fdiv (emulated ESC d8)	fpu	5
+2a5d4	cd35068e1c	9bd9068e1c	fld (emulated ESC d9)	fpu	5
+2a5d9	cd391ebece	9bdd1ebece	fstp (emulated ESC dd)	fpu	5
+2a5de	cd3906921c	9bdd06921c	fld (emulated ESC dd)	fpu	5
+2a5e3	cd391ec6ce	9bdd1ec6ce	fstp (emulated ESC dd)	fpu	5
+2a5ea	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2a5ee	cd39069a1c	9bdd069a1c	fld (emulated ESC dd)	fpu	5
+2a5f3	cd3806bece	9bdc06bece	fadd (emulated ESC dc)	fpu	5
+2a5f8	cd391ebece	9bdd1ebece	fstp (emulated ESC dd)	fpu	5
+2a5fd	cd3506a21c	9bd906a21c	fld (emulated ESC d9)	fpu	5
+2a602	cd380ec6ce	9bdc0ec6ce	fmul (emulated ESC dc)	fpu	5
+2a607	cd391ec6ce	9bdd1ec6ce	fstp (emulated ESC dd)	fpu	5
+2a60c	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2a6a2	cd3b46f4	9bdf46f4	fild (emulated ESC df)	fpu	4
+2a6b3	cd3746f4	9bdb46f4	fild (emulated ESC db)	fpu	4
+2a6b7	cd3ac9	9bdec9	fmulp (emulated ESC de)	fpu	3
+2a6c0	cd3b46f4	9bdf46f4	fild (emulated ESC df)	fpu	4
+2a6c4	cd340ec81c	9bd80ec81c	fmul (emulated ESC d8)	fpu	5
+2a6c9	cd3af9	9bdef9	fdivp (emulated ESC de)	fpu	3
+2a6cc	cd395ef8	9bdd5ef8	fstp (emulated ESC dd)	fpu	4
+2a6d0	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2a6da	cd3946f8	9bdd46f8	fld (emulated ESC dd)	fpu	4
+2a6e1	cd395ee8	9bdd5ee8	fstp (emulated ESC dd)	fpu	4
+2a6e9	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2a6f3	cd3946f8	9bdd46f8	fld (emulated ESC dd)	fpu	4
+2a6f7	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+2a6fa	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+2a6fd	cd397ef4	9bdd7ef4	fnstsw (emulated ESC dd)	fpu	4
+2a701	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2a710	cd3506f21c	9bd906f21c	fld (emulated ESC d9)	fpu	5
+2a715	cd380e2a51	9bdc0e2a51	fmul (emulated ESC dc)	fpu	5
+2a71a	cd3876f8	9bdc76f8	fdiv (emulated ESC dc)	fpu	4
+2a71e	cd391e9cce	9bdd1e9cce	fstp (emulated ESC dd)	fpu	5
+2a723	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2a72b	cd3b46f4	9bdf46f4	fild (emulated ESC df)	fpu	4
+2a72f	cd3946f8	9bdd46f8	fld (emulated ESC dd)	fpu	4
+2a733	cd340ef61c	9bd80ef61c	fmul (emulated ESC d8)	fpu	5
+2a738	cd3af9	9bdef9	fdivp (emulated ESC de)	fpu	3
+2a73b	cd391ea4ce	9bdd1ea4ce	fstp (emulated ESC dd)	fpu	5
+2a740	cd3506f21c	9bd906f21c	fld (emulated ESC d9)	fpu	5
+2a745	cd384ef8	9bdc4ef8	fmul (emulated ESC dc)	fpu	4
+2a749	cd35e8	9bd9e8	fld1 (emulated ESC d9)	fpu	3
+2a74c	cd3af1	9bdef1	fdivrp (emulated ESC de)	fpu	3
+2a751	cd3506f21c	9bd906f21c	fld (emulated ESC d9)	fpu	5
+2a756	cd380e2a51	9bdc0e2a51	fmul (emulated ESC dc)	fpu	5
+2a75b	cd391e9cce	9bdd1e9cce	fstp (emulated ESC dd)	fpu	5
+2a760	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2a768	cd3b46f4	9bdf46f4	fild (emulated ESC df)	fpu	4
+2a76c	cd3436f61c	9bd836f61c	fdiv (emulated ESC d8)	fpu	5
+2a771	cd391ea4ce	9bdd1ea4ce	fstp (emulated ESC dd)	fpu	5
+2a776	cd3906fa1c	9bdd06fa1c	fld (emulated ESC dd)	fpu	5
+2a77b	cd391eacce	9bdd1eacce	fstp (emulated ESC dd)	fpu	5
+2a780	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2a7a9	cd3b46f6	9bdf46f6	fild (emulated ESC df)	fpu	4
+2a7ad	cd380e081d	9bdc0e081d	fmul (emulated ESC dc)	fpu	5
+2a7b2	cd395ef8	9bdd5ef8	fstp (emulated ESC dd)	fpu	4
+2a7b6	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2a830	cd3946f8	9bdd46f8	fld (emulated ESC dd)	fpu	4
+2a837	cd395ede	9bdd5ede	fstp (emulated ESC dd)	fpu	4
+2a83b	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2a8c9	cd3946f8	9bdd46f8	fld (emulated ESC dd)	fpu	4
+2a8d0	cd395ed6	9bdd5ed6	fstp (emulated ESC dd)	fpu	4
+2a8d4	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2a8e4	cd3b46f6	9bdf46f6	fild (emulated ESC df)	fpu	4
+2a8e8	cd3ac9	9bdec9	fmulp (emulated ESC de)	fpu	3
+2a8f1	cd3946f8	9bdd46f8	fld (emulated ESC dd)	fpu	4
+2a8f8	cd395ed4	9bdd5ed4	fstp (emulated ESC dd)	fpu	4
+2a8fc	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2a90c	cd3b46f6	9bdf46f6	fild (emulated ESC df)	fpu	4
+2a910	cd3ac9	9bdec9	fmulp (emulated ESC de)	fpu	3
+2a92b	cd3b46f6	9bdf46f6	fild (emulated ESC df)	fpu	4
+2a932	cd395ede	9bdd5ede	fstp (emulated ESC dd)	fpu	4
+2a936	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2a93e	cd3b46f6	9bdf46f6	fild (emulated ESC df)	fpu	4
+2a945	cd395ed6	9bdd5ed6	fstp (emulated ESC dd)	fpu	4
+2a949	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2a9ae	cd3b46f6	9bdf46f6	fild (emulated ESC df)	fpu	4
+2a9b2	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2a9bc	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2a9c4	cd3946f8	9bdd46f8	fld (emulated ESC dd)	fpu	4
+2a9c8	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2a9cd	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2aa47	cd3906101d	9bdd06101d	fld (emulated ESC dd)	fpu	5
+2aa4c	cd395eec	9bdd5eec	fstp (emulated ESC dd)	fpu	4
+2aa50	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2aa8f	cd3906181d	9bdd06181d	fld (emulated ESC dd)	fpu	5
+2aa94	cd395eec	9bdd5eec	fstp (emulated ESC dd)	fpu	4
+2aa98	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2aacd	cd3946f8	9bdd46f8	fld (emulated ESC dd)	fpu	4
+2aad4	cd395ede	9bdd5ede	fstp (emulated ESC dd)	fpu	4
+2aad8	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2aae8	cd3b46f6	9bdf46f6	fild (emulated ESC df)	fpu	4
+2aaec	cd384eec	9bdc4eec	fmul (emulated ESC dc)	fpu	4
+2aaf0	cd3ac9	9bdec9	fmulp (emulated ESC de)	fpu	3
+2aaf6	cd395ede	9bdd5ede	fstp (emulated ESC dd)	fpu	4
+2aafa	cd3946f8	9bdd46f8	fld (emulated ESC dd)	fpu	4
+2ab01	cd395ed6	9bdd5ed6	fstp (emulated ESC dd)	fpu	4
+2ab05	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2ab15	cd3b46f6	9bdf46f6	fild (emulated ESC df)	fpu	4
+2ab19	cd384eec	9bdc4eec	fmul (emulated ESC dc)	fpu	4
+2ab1d	cd3ac9	9bdec9	fmulp (emulated ESC de)	fpu	3
+2ab23	cd395ed6	9bdd5ed6	fstp (emulated ESC dd)	fpu	4
+2ab27	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2abb1	cd3b46f6	9bdf46f6	fild (emulated ESC df)	fpu	4
+2abb5	cd380e081d	9bdc0e081d	fmul (emulated ESC dc)	fpu	5
+2abbd	cd395eee	9bdd5eee	fstp (emulated ESC dd)	fpu	4
+2abc1	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2abd1	cd3b46f6	9bdf46f6	fild (emulated ESC df)	fpu	4
+2abd5	cd3ac9	9bdec9	fmulp (emulated ESC de)	fpu	3
+2abd8	cd395ef8	9bdd5ef8	fstp (emulated ESC dd)	fpu	4
+2abdc	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2abde	cd3946f8	9bdd46f8	fld (emulated ESC dd)	fpu	4
+2abe2	cd384ef8	9bdc4ef8	fmul (emulated ESC dc)	fpu	4
+2abe6	cd3506201d	9bd906201d	fld (emulated ESC d9)	fpu	5
+2abeb	cd380e2a51	9bdc0e2a51	fmul (emulated ESC dc)	fpu	5
+2abf0	cd3af9	9bdef9	fdivp (emulated ESC de)	fpu	3
+2ac96	cd394616	9bdd4616	fld (emulated ESC dd)	fpu	4
+2ac9a	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2aca4	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2acac	cd39461e	9bdd461e	fld (emulated ESC dd)	fpu	4
+2acb0	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2acba	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2aceb	cd3b46fe	9bdf46fe	fild (emulated ESC df)	fpu	4
+2acef	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2acf9	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2ad07	cd3b46fe	9bdf46fe	fild (emulated ESC df)	fpu	4
+2ad0b	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2ad15	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2ae52	cd3906241d	9bdd06241d	fld (emulated ESC dd)	fpu	5
+2ae57	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2ae61	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2b0ad	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2b0bd	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2b0cd	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2b0dd	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2b0e2	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+2b0e5	cd395ef8	9bdd5ef8	fstp (emulated ESC dd)	fpu	4
+2b0e9	cd3946f8	9bdd46f8	fld (emulated ESC dd)	fpu	4
+2b0ed	cd341e2c1d	9bd81e2c1d	fcomp (emulated ESC d8)	fpu	5
+2b0f2	cd397ef2	9bdd7ef2	fnstsw (emulated ESC dd)	fpu	4
+2b0f6	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2b0fe	cd3946f8	9bdd46f8	fld (emulated ESC dd)	fpu	4
+2b105	cd395ed8	9bdd5ed8	fstp (emulated ESC dd)	fpu	4
+2b109	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2b113	cd3436301d	9bd836301d	fdiv (emulated ESC d8)	fpu	5
+2b118	cd395ef8	9bdd5ef8	fstp (emulated ESC dd)	fpu	4
+2b121	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2b129	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2b12e	cd3876f8	9bdc76f8	fdiv (emulated ESC dc)	fpu	4
+2b13d	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2b147	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2b14f	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2b154	cd3876f8	9bdc76f8	fdiv (emulated ESC dc)	fpu	4
+2b163	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2b168	cd35062c1d	9bd9062c1d	fld (emulated ESC d9)	fpu	5
+2b16d	cd395ef8	9bdd5ef8	fstp (emulated ESC dd)	fpu	4
+2b171	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2b17a	cd3946f8	9bdd46f8	fld (emulated ESC dd)	fpu	4
+2b181	cd395ed8	9bdd5ed8	fstp (emulated ESC dd)	fpu	4
+2b185	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2b18f	cd340ea21c	9bd80ea21c	fmul (emulated ESC d8)	fpu	5
+2b194	cd3406301d	9bd806301d	fadd (emulated ESC d8)	fpu	5
+2b1b0	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2b1b5	cd380eacce	9bdc0eacce	fmul (emulated ESC dc)	fpu	5
+2b1c5	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2b1d5	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2b1df	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2b1e7	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2b1ec	cd380eacce	9bdc0eacce	fmul (emulated ESC dc)	fpu	5
+2b1fc	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2b20c	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2b216	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2b21e	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2b223	cd391edce4	9bdd1edce4	fstp (emulated ESC dd)	fpu	5
+2b22d	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2b235	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2b23a	cd391ee4e4	9bdd1ee4e4	fstp (emulated ESC dd)	fpu	5
+2b244	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2b256	cd39067851	9bdd067851	fld (emulated ESC dd)	fpu	5
+2b25b	cd35e8	9bd9e8	fld1 (emulated ESC d9)	fpu	3
+2b25e	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+2b261	cd397ef2	9bdd7ef2	fnstsw (emulated ESC dd)	fpu	4
+2b265	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2b278	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2b27d	cd380e7851	9bdc0e7851	fmul (emulated ESC dc)	fpu	5
+2b28d	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2b297	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2b29f	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2b2a4	cd380e7851	9bdc0e7851	fmul (emulated ESC dc)	fpu	5
+2b2b4	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2b2b9	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2b2c6	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2b2cb	cd38269cce	9bdc269cce	fsub (emulated ESC dc)	fpu	5
+2b2db	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2b2e5	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2b2ed	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2b2f2	cd3806a4ce	9bdc06a4ce	fadd (emulated ESC dc)	fpu	5
+2b302	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2b307	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2b326	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2b33c	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2b37e	cd3906dce4	9bdd06dce4	fld (emulated ESC dd)	fpu	5
+2b383	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2b38d	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2b395	cd3906e4e4	9bdd06e4e4	fld (emulated ESC dd)	fpu	5
+2b39a	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2b3a4	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2b3d8	cd3b46f2	9bdf46f2	fild (emulated ESC df)	fpu	4
+2b3e7	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2b3ec	cd397ef2	9bdd7ef2	fnstsw (emulated ESC dd)	fpu	4
+2b3f0	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2b40a	cd3b46f2	9bdf46f2	fild (emulated ESC df)	fpu	4
+2b419	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2b41e	cd397ef2	9bdd7ef2	fnstsw (emulated ESC dd)	fpu	4
+2b422	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2b46e	cd3b46f2	9bdf46f2	fild (emulated ESC df)	fpu	4
+2b47d	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2b486	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2b48f	cd3b46f2	9bdf46f2	fild (emulated ESC df)	fpu	4
+2b49e	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2b4a3	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2b4be	cd35e8	9bd9e8	fld1 (emulated ESC d9)	fpu	3
+2b4c1	cd395ee4	9bdd5ee4	fstp (emulated ESC dd)	fpu	4
+2b4ca	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2b4d2	cd3906dce4	9bdd06dce4	fld (emulated ESC dd)	fpu	5
+2b4d7	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2b4e1	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2b4e9	cd3906e4e4	9bdd06e4e4	fld (emulated ESC dd)	fpu	5
+2b4ee	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2b4f3	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2b504	cd3906341d	9bdd06341d	fld (emulated ESC dd)	fpu	5
+2b509	cd395ee4	9bdd5ee4	fstp (emulated ESC dd)	fpu	4
+2b50d	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2b518	cd39063c1d	9bdd063c1d	fld (emulated ESC dd)	fpu	5
+2b51f	cd3906441d	9bdd06441d	fld (emulated ESC dd)	fpu	5
+2b524	cd395ee4	9bdd5ee4	fstp (emulated ESC dd)	fpu	4
+2b528	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2b547	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2b54c	cd384ee4	9bdc4ee4	fmul (emulated ESC dc)	fpu	4
+2b550	cd395ee4	9bdd5ee4	fstp (emulated ESC dd)	fpu	4
+2b559	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2b561	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2b566	cd380e241d	9bdc0e241d	fmul (emulated ESC dc)	fpu	5
+2b576	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2b57b	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2b595	cd3b46f2	9bdf46f2	fild (emulated ESC df)	fpu	4
+2b5a4	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2b5ad	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2b5b6	cd3b46f2	9bdf46f2	fild (emulated ESC df)	fpu	4
+2b5c5	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2b5ca	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2b5de	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2b5e3	cd384ee4	9bdc4ee4	fmul (emulated ESC dc)	fpu	4
+2b5f2	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2b5f7	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2b60d	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2b612	cd384ee4	9bdc4ee4	fmul (emulated ESC dc)	fpu	4
+2b621	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2b626	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2b63b	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2b651	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2b66f	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2b692	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2b92f	cd39064c1d	9bdd064c1d	fld (emulated ESC dd)	fpu	5
+2b934	cd381ee4e4	9bdc1ee4e4	fcomp (emulated ESC dc)	fpu	5
+2b939	cd397efe	9bdd7efe	fnstsw (emulated ESC dd)	fpu	4
+2b93d	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2b945	cd3906e4e4	9bdd06e4e4	fld (emulated ESC dd)	fpu	5
+2b94a	cd341ef21c	9bd81ef21c	fcomp (emulated ESC d8)	fpu	5
+2b94f	cd397efe	9bdd7efe	fnstsw (emulated ESC dd)	fpu	4
+2b953	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2bb40	cd3506541d	9bd906541d	fld (emulated ESC d9)	fpu	5
+2bb45	cd380edce4	9bdc0edce4	fmul (emulated ESC dc)	fpu	5
+2bb4a	cd391edce4	9bdd1edce4	fstp (emulated ESC dd)	fpu	5
+2bb4f	cd3506541d	9bd906541d	fld (emulated ESC d9)	fpu	5
+2bb54	cd380ee4e4	9bdc0ee4e4	fmul (emulated ESC dc)	fpu	5
+2bb59	cd391ee4e4	9bdd1ee4e4	fstp (emulated ESC dd)	fpu	5
+2bb5e	cd3906e4e4	9bdd06e4e4	fld (emulated ESC dd)	fpu	5
+2bb63	cd380ee4e4	9bdc0ee4e4	fmul (emulated ESC dc)	fpu	5
+2bb68	cd3906dce4	9bdd06dce4	fld (emulated ESC dd)	fpu	5
+2bb6d	cd380edce4	9bdc0edce4	fmul (emulated ESC dc)	fpu	5
+2bb72	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+2bb75	cd341e581d	9bd81e581d	fcomp (emulated ESC d8)	fpu	5
+2bb7a	cd397efe	9bdd7efe	fnstsw (emulated ESC dd)	fpu	4
+2bb7e	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2c967	cd3b46d6	9bdf46d6	fild (emulated ESC df)	fpu	4
+2c96b	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+2c96e	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+2c971	cd397ed6	9bdd7ed6	fnstsw (emulated ESC dd)	fpu	4
+2c975	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2c985	cd3b46d6	9bdf46d6	fild (emulated ESC df)	fpu	4
+2c989	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+2c98c	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+2c98f	cd397ed6	9bdd7ed6	fnstsw (emulated ESC dd)	fpu	4
+2c993	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2c9a3	cd3906dce4	9bdd06dce4	fld (emulated ESC dd)	fpu	5
+2c9a8	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+2c9ab	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+2c9ae	cd397ed6	9bdd7ed6	fnstsw (emulated ESC dd)	fpu	4
+2c9b2	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2c9bf	cd3906dce4	9bdd06dce4	fld (emulated ESC dd)	fpu	5
+2c9c4	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+2c9c7	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+2c9ca	cd397ed6	9bdd7ed6	fnstsw (emulated ESC dd)	fpu	4
+2c9ce	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2c9e8	cd3b46d6	9bdf46d6	fild (emulated ESC df)	fpu	4
+2c9ec	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+2c9ef	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+2c9f2	cd397ed6	9bdd7ed6	fnstsw (emulated ESC dd)	fpu	4
+2c9f6	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2ca06	cd3b46d6	9bdf46d6	fild (emulated ESC df)	fpu	4
+2ca0a	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+2ca0d	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+2ca10	cd397ed6	9bdd7ed6	fnstsw (emulated ESC dd)	fpu	4
+2ca14	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2ca24	cd3906e4e4	9bdd06e4e4	fld (emulated ESC dd)	fpu	5
+2ca29	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+2ca2c	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+2ca2f	cd397ed6	9bdd7ed6	fnstsw (emulated ESC dd)	fpu	4
+2ca33	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2ca40	cd3906e4e4	9bdd06e4e4	fld (emulated ESC dd)	fpu	5
+2ca45	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+2ca48	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+2ca4b	cd397ed6	9bdd7ed6	fnstsw (emulated ESC dd)	fpu	4
+2ca4f	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2ca72	cd3b46d6	9bdf46d6	fild (emulated ESC df)	fpu	4
+2ca79	cd395ec4	9bdd5ec4	fstp (emulated ESC dd)	fpu	4
+2ca7d	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2ca82	cd3b46d6	9bdf46d6	fild (emulated ESC df)	fpu	4
+2ca89	cd395ebc	9bdd5ebc	fstp (emulated ESC dd)	fpu	4
+2ca8d	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2ca97	cd395ef8	9bdd5ef8	fstp (emulated ESC dd)	fpu	4
+2ca9b	cd3906dce4	9bdd06dce4	fld (emulated ESC dd)	fpu	5
+2caa3	cd395ec4	9bdd5ec4	fstp (emulated ESC dd)	fpu	4
+2caa7	cd3906e4e4	9bdd06e4e4	fld (emulated ESC dd)	fpu	5
+2caaf	cd395ebc	9bdd5ebc	fstp (emulated ESC dd)	fpu	4
+2cab3	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2cabd	cd395ef0	9bdd5ef0	fstp (emulated ESC dd)	fpu	4
+2cac1	cd3946f0	9bdd46f0	fld (emulated ESC dd)	fpu	4
+2cac5	cd3866f8	9bdc66f8	fsub (emulated ESC dc)	fpu	4
+2cac9	cd340e5c1d	9bd80e5c1d	fmul (emulated ESC d8)	fpu	5
+2cace	cd395ef8	9bdd5ef8	fstp (emulated ESC dd)	fpu	4
+2cad2	cd3946f8	9bdd46f8	fld (emulated ESC dd)	fpu	4
+2cad9	cd395ec4	9bdd5ec4	fstp (emulated ESC dd)	fpu	4
+2cadd	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2cae7	cd395ee8	9bdd5ee8	fstp (emulated ESC dd)	fpu	4
+2caeb	cd3946f8	9bdd46f8	fld (emulated ESC dd)	fpu	4
+2caf2	cd395ec4	9bdd5ec4	fstp (emulated ESC dd)	fpu	4
+2caf6	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2cb00	cd395ee0	9bdd5ee0	fstp (emulated ESC dd)	fpu	4
+2cb04	cd3906dce4	9bdd06dce4	fld (emulated ESC dd)	fpu	5
+2cb09	cd35e0	9bd9e0	fchs (emulated ESC d9)	fpu	3
+2cb0c	cd391edce4	9bdd1edce4	fstp (emulated ESC dd)	fpu	5
+2cb11	cd3906e4e4	9bdd06e4e4	fld (emulated ESC dd)	fpu	5
+2cb16	cd35e0	9bd9e0	fchs (emulated ESC d9)	fpu	3
+2cb19	cd391ee4e4	9bdd1ee4e4	fstp (emulated ESC dd)	fpu	5
+2cb1e	cd3946e8	9bdd46e8	fld (emulated ESC dd)	fpu	4
+2cb22	cd380edce4	9bdc0edce4	fmul (emulated ESC dc)	fpu	5
+2cb27	cd3946e0	9bdd46e0	fld (emulated ESC dd)	fpu	4
+2cb2b	cd380ee4e4	9bdc0ee4e4	fmul (emulated ESC dc)	fpu	5
+2cb30	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+2cb33	cd395ed8	9bdd5ed8	fstp (emulated ESC dd)	fpu	4
+2cb37	cd3946e8	9bdd46e8	fld (emulated ESC dd)	fpu	4
+2cb3b	cd380ee4e4	9bdc0ee4e4	fmul (emulated ESC dc)	fpu	5
+2cb40	cd3946e0	9bdd46e0	fld (emulated ESC dd)	fpu	4
+2cb44	cd380edce4	9bdc0edce4	fmul (emulated ESC dc)	fpu	5
+2cb49	cd3ae9	9bdee9	fsubp (emulated ESC de)	fpu	3
+2cb4c	cd391ee4e4	9bdd1ee4e4	fstp (emulated ESC dd)	fpu	5
+2cb51	cd3946d8	9bdd46d8	fld (emulated ESC dd)	fpu	4
+2cb55	cd391edce4	9bdd1edce4	fstp (emulated ESC dd)	fpu	5
+2cb5a	cd3906dce4	9bdd06dce4	fld (emulated ESC dd)	fpu	5
+2cb5f	cd380edce4	9bdc0edce4	fmul (emulated ESC dc)	fpu	5
+2cb64	cd3906e4e4	9bdd06e4e4	fld (emulated ESC dd)	fpu	5
+2cb69	cd380ee4e4	9bdc0ee4e4	fmul (emulated ESC dc)	fpu	5
+2cb6e	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+2cb74	cd395ec4	9bdd5ec4	fstp (emulated ESC dd)	fpu	4
+2cb78	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2cb82	cd3436c81c	9bd836c81c	fdiv (emulated ESC d8)	fpu	5
+2cb87	cd395ee8	9bdd5ee8	fstp (emulated ESC dd)	fpu	4
+2cb8b	cd3946e8	9bdd46e8	fld (emulated ESC dd)	fpu	4
+2cbb6	cd3906601d	9bdd06601d	fld (emulated ESC dd)	fpu	5
+2cbbb	cd380edce4	9bdc0edce4	fmul (emulated ESC dc)	fpu	5
+2cbc0	cd391edce4	9bdd1edce4	fstp (emulated ESC dd)	fpu	5
+2cbc5	cd3906601d	9bdd06601d	fld (emulated ESC dd)	fpu	5
+2cbca	cd380ee4e4	9bdc0ee4e4	fmul (emulated ESC dc)	fpu	5
+2cbcf	cd391ee4e4	9bdd1ee4e4	fstp (emulated ESC dd)	fpu	5
+2cbd4	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2cc19	cd3906dce4	9bdd06dce4	fld (emulated ESC dd)	fpu	5
+2cc1e	cd380edce4	9bdc0edce4	fmul (emulated ESC dc)	fpu	5
+2cc23	cd3906e4e4	9bdd06e4e4	fld (emulated ESC dd)	fpu	5
+2cc28	cd380ee4e4	9bdc0ee4e4	fmul (emulated ESC dc)	fpu	5
+2cc2d	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+2cc30	cd395ef8	9bdd5ef8	fstp (emulated ESC dd)	fpu	4
+2cc34	cd3946f8	9bdd46f8	fld (emulated ESC dd)	fpu	4
+2cc38	cd381e681d	9bdc1e681d	fcomp (emulated ESC dc)	fpu	5
+2cc3d	cd397ef2	9bdd7ef2	fnstsw (emulated ESC dd)	fpu	4
+2cc41	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2cc49	cd3946f8	9bdd46f8	fld (emulated ESC dd)	fpu	4
+2cc50	cd395ee6	9bdd5ee6	fstp (emulated ESC dd)	fpu	4
+2cc54	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2cc5e	cd395ef8	9bdd5ef8	fstp (emulated ESC dd)	fpu	4
+2cc62	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2cc74	cd3946f8	9bdd46f8	fld (emulated ESC dd)	fpu	4
+2cc78	cd380edce4	9bdc0edce4	fmul (emulated ESC dc)	fpu	5
+2cc7d	cd391edce4	9bdd1edce4	fstp (emulated ESC dd)	fpu	5
+2cc82	cd3946f8	9bdd46f8	fld (emulated ESC dd)	fpu	4
+2cc86	cd380ee4e4	9bdc0ee4e4	fmul (emulated ESC dc)	fpu	5
+2cc8b	cd391ee4e4	9bdd1ee4e4	fstp (emulated ESC dd)	fpu	5
+2cc90	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2cdc2	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2cdd1	cd3b46f8	9bdf46f8	fild (emulated ESC df)	fpu	4
+2cdd5	cd3ae9	9bdee9	fsubp (emulated ESC de)	fpu	3
+2cdf6	cd3b46f8	9bdf46f8	fild (emulated ESC df)	fpu	4
+2ce05	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2ce3f	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2ce44	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+2ce47	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+2ce4a	cd397ef8	9bdd7ef8	fnstsw (emulated ESC dd)	fpu	4
+2ce4e	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2ce68	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2ce73	cd3b46f8	9bdf46f8	fild (emulated ESC df)	fpu	4
+2ce77	cd343ef21c	9bd83ef21c	fdivr (emulated ESC d8)	fpu	5
+2ce7c	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+2ce8c	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2ce91	cd3406f21c	9bd806f21c	fadd (emulated ESC d8)	fpu	5
+2cea1	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2cea6	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2d972	cd3b46ea	9bdf46ea	fild (emulated ESC df)	fpu	4
+2d979	cd395ede	9bdd5ede	fstp (emulated ESC dd)	fpu	4
+2d97d	cd35065a1f	9bd9065a1f	fld (emulated ESC d9)	fpu	5
+2d985	cd395ed6	9bdd5ed6	fstp (emulated ESC dd)	fpu	4
+2d989	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2d9d5	cd3b46ea	9bdf46ea	fild (emulated ESC df)	fpu	4
+2d9dc	cd395ede	9bdd5ede	fstp (emulated ESC dd)	fpu	4
+2d9e0	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2d9ea	cd395ed6	9bdd5ed6	fstp (emulated ESC dd)	fpu	4
+2d9ee	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2da3b	cd3b46ea	9bdf46ea	fild (emulated ESC df)	fpu	4
+2da45	cd3b46ea	9bdf46ea	fild (emulated ESC df)	fpu	4
+2da49	cd3af9	9bdef9	fdivp (emulated ESC de)	fpu	3
+2da4c	cd395eec	9bdd5eec	fstp (emulated ESC dd)	fpu	4
+2da50	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2da5e	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2da62	cd35e8	9bd9e8	fld1 (emulated ESC d9)	fpu	3
+2da65	cd3866ec	9bdc66ec	fsub (emulated ESC dc)	fpu	4
+2da69	cd3ac9	9bdec9	fmulp (emulated ESC de)	fpu	3
+2da79	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2da7d	cd384eec	9bdc4eec	fmul (emulated ESC dc)	fpu	4
+2da81	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+2dabc	cd3b46ea	9bdf46ea	fild (emulated ESC df)	fpu	4
+2dac6	cd3b46ea	9bdf46ea	fild (emulated ESC df)	fpu	4
+2daca	cd3af9	9bdef9	fdivp (emulated ESC de)	fpu	3
+2dacd	cd395eec	9bdd5eec	fstp (emulated ESC dd)	fpu	4
+2dad1	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2dadf	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2dae3	cd35e8	9bd9e8	fld1 (emulated ESC d9)	fpu	3
+2dae6	cd3866ec	9bdc66ec	fsub (emulated ESC dc)	fpu	4
+2daea	cd3ac9	9bdec9	fmulp (emulated ESC de)	fpu	3
+2dafa	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2dafe	cd384eec	9bdc4eec	fmul (emulated ESC dc)	fpu	4
+2db02	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+2db4e	cd3b46ee	9bdf46ee	fild (emulated ESC df)	fpu	4
+2db55	cd395ee2	9bdd5ee2	fstp (emulated ESC dd)	fpu	4
+2db59	cd35065a1f	9bd9065a1f	fld (emulated ESC d9)	fpu	5
+2db61	cd395eda	9bdd5eda	fstp (emulated ESC dd)	fpu	4
+2db65	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2db6f	cd35e8	9bd9e8	fld1 (emulated ESC d9)	fpu	3
+2db72	cd3ae9	9bdee9	fsubp (emulated ESC de)	fpu	3
+2db8d	cd3b46ee	9bdf46ee	fild (emulated ESC df)	fpu	4
+2db91	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2db9a	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2dba8	cd3b46ee	9bdf46ee	fild (emulated ESC df)	fpu	4
+2dbac	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2dbb0	cd39460c	9bdd460c	fld (emulated ESC dd)	fpu	4
+2dbb7	cd395ee2	9bdd5ee2	fstp (emulated ESC dd)	fpu	4
+2dbbb	cd35065a1f	9bd9065a1f	fld (emulated ESC d9)	fpu	5
+2dbc3	cd395eda	9bdd5eda	fstp (emulated ESC dd)	fpu	4
+2dbc7	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2dbd1	cd35e8	9bd9e8	fld1 (emulated ESC d9)	fpu	3
+2dbd4	cd3af1	9bdef1	fdivrp (emulated ESC de)	fpu	3
+2dbd7	cd395ef8	9bdd5ef8	fstp (emulated ESC dd)	fpu	4
+2dbdb	cd394614	9bdd4614	fld (emulated ESC dd)	fpu	4
+2dbdf	cd384ef8	9bdc4ef8	fmul (emulated ESC dc)	fpu	4
+2dbe3	cd395ef0	9bdd5ef0	fstp (emulated ESC dd)	fpu	4
+2dbe7	cd3946f8	9bdd46f8	fld (emulated ESC dd)	fpu	4
+2dbee	cd395ee2	9bdd5ee2	fstp (emulated ESC dd)	fpu	4
+2dbf2	cd3946f0	9bdd46f0	fld (emulated ESC dd)	fpu	4
+2dbf9	cd395eda	9bdd5eda	fstp (emulated ESC dd)	fpu	4
+2dbff	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2dc44	cd3b46f6	9bdf46f6	fild (emulated ESC df)	fpu	4
+2dc48	cd34265e1f	9bd8265e1f	fsub (emulated ESC d8)	fpu	5
+2dc4d	cd34365e1f	9bd8365e1f	fdiv (emulated ESC d8)	fpu	5
+2dc52	cd384e0a	9bdc4e0a	fmul (emulated ESC dc)	fpu	4
+2dc61	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2dc71	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2dc75	cd34365a1f	9bd8365a1f	fdiv (emulated ESC d8)	fpu	5
+2dc7a	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+2dc88	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2dc8c	cd39460a	9bdd460a	fld (emulated ESC dd)	fpu	4
+2dc90	cd384e12	9bdc4e12	fmul (emulated ESC dc)	fpu	4
+2dc94	cd395ef8	9bdd5ef8	fstp (emulated ESC dd)	fpu	4
+2dc98	cd394612	9bdd4612	fld (emulated ESC dd)	fpu	4
+2dc9f	cd395eea	9bdd5eea	fstp (emulated ESC dd)	fpu	4
+2dca3	cd3946f8	9bdd46f8	fld (emulated ESC dd)	fpu	4
+2dcaa	cd395ee2	9bdd5ee2	fstp (emulated ESC dd)	fpu	4
+2dcb0	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2dcb9	cd394612	9bdd4612	fld (emulated ESC dd)	fpu	4
+2dcc0	cd395eea	9bdd5eea	fstp (emulated ESC dd)	fpu	4
+2dcc4	cd3946f8	9bdd46f8	fld (emulated ESC dd)	fpu	4
+2dccb	cd395ee2	9bdd5ee2	fstp (emulated ESC dd)	fpu	4
+2dccf	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2de0e	cd395ee2	9bdd5ee2	fstp (emulated ESC dd)	fpu	4
+2de12	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2de1c	cd395eee	9bdd5eee	fstp (emulated ESC dd)	fpu	4
+2de20	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2de25	cd3b46f6	9bdf46f6	fild (emulated ESC df)	fpu	4
+2de29	cd385eee	9bdc5eee	fcomp (emulated ESC dc)	fpu	4
+2de2d	cd397ef6	9bdd7ef6	fnstsw (emulated ESC dd)	fpu	4
+2de31	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2de3e	cd3b46f6	9bdf46f6	fild (emulated ESC df)	fpu	4
+2de42	cd3866ee	9bdc66ee	fsub (emulated ESC dc)	fpu	4
+2de46	cd340e801f	9bd80e801f	fmul (emulated ESC d8)	fpu	5
+2de4e	cd3b46f6	9bdf46f6	fild (emulated ESC df)	fpu	4
+2de52	cd3af9	9bdef9	fdivp (emulated ESC de)	fpu	3
+2e11a	cd3b46fa	9bdf46fa	fild (emulated ESC df)	fpu	4
+2e11e	cd380eda50	9bdc0eda50	fmul (emulated ESC dc)	fpu	5
+2e5e0	cd3906acce	9bdd06acce	fld (emulated ESC dd)	fpu	5
+2e5e5	cd340efc31	9bd80efc31	fmul (emulated ESC d8)	fpu	5
+2e5ea	cd391ef431	9bdd1ef431	fstp (emulated ESC dd)	fpu	5
+2e5ef	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2e5fd	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2e602	cd395ef6	9bdd5ef6	fstp (emulated ESC dd)	fpu	4
+2e606	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2e614	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2e619	cd395eee	9bdd5eee	fstp (emulated ESC dd)	fpu	4
+2e61d	cd3946f6	9bdd46f6	fld (emulated ESC dd)	fpu	4
+2e628	cd3946ee	9bdd46ee	fld (emulated ESC dd)	fpu	4
+2e64a	cd3b46ca	9bdf46ca	fild (emulated ESC df)	fpu	4
+2e64e	cd3866f6	9bdc66f6	fsub (emulated ESC dc)	fpu	4
+2e652	cd395ee6	9bdd5ee6	fstp (emulated ESC dd)	fpu	4
+2e656	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2e66b	cd3b46ca	9bdf46ca	fild (emulated ESC df)	fpu	4
+2e66f	cd3866ee	9bdc66ee	fsub (emulated ESC dc)	fpu	4
+2e673	cd395ede	9bdd5ede	fstp (emulated ESC dd)	fpu	4
+2e677	cd3946e6	9bdd46e6	fld (emulated ESC dd)	fpu	4
+2e67b	cd395ecc	9bdd5ecc	fstp (emulated ESC dd)	fpu	4
+2e67f	cd3946cc	9bdd46cc	fld (emulated ESC dd)	fpu	4
+2e683	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+2e686	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+2e689	cd397eca	9bdd7eca	fnstsw (emulated ESC dd)	fpu	4
+2e68d	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2e695	cd3946cc	9bdd46cc	fld (emulated ESC dd)	fpu	4
+2e699	cd35e0	9bd9e0	fchs (emulated ESC d9)	fpu	3
+2e69c	cd395ecc	9bdd5ecc	fstp (emulated ESC dd)	fpu	4
+2e6a0	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2e6a2	cd3946de	9bdd46de	fld (emulated ESC dd)	fpu	4
+2e6a6	cd35e0	9bd9e0	fchs (emulated ESC d9)	fpu	3
+2e6a9	cd385ecc	9bdc5ecc	fcomp (emulated ESC dc)	fpu	4
+2e6ad	cd397eca	9bdd7eca	fnstsw (emulated ESC dd)	fpu	4
+2e6b1	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2e6b9	cd3946de	9bdd46de	fld (emulated ESC dd)	fpu	4
+2e6bd	cd35e0	9bd9e0	fchs (emulated ESC d9)	fpu	3
+2e6c0	cd395ecc	9bdd5ecc	fstp (emulated ESC dd)	fpu	4
+2e6c4	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2e6c6	cd3946de	9bdd46de	fld (emulated ESC dd)	fpu	4
+2e6ca	cd385ecc	9bdc5ecc	fcomp (emulated ESC dc)	fpu	4
+2e6ce	cd397eca	9bdd7eca	fnstsw (emulated ESC dd)	fpu	4
+2e6d2	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2e6da	cd3946de	9bdd46de	fld (emulated ESC dd)	fpu	4
+2e6de	cd395ecc	9bdd5ecc	fstp (emulated ESC dd)	fpu	4
+2e6e2	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2e6e4	cd3946cc	9bdd46cc	fld (emulated ESC dd)	fpu	4
+2e6e8	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+2e6eb	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+2e6ee	cd397eca	9bdd7eca	fnstsw (emulated ESC dd)	fpu	4
+2e6f2	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2e6fd	cd3946cc	9bdd46cc	fld (emulated ESC dd)	fpu	4
+2e701	cd387ee6	9bdc7ee6	fdivr (emulated ESC dc)	fpu	4
+2e705	cd395ee6	9bdd5ee6	fstp (emulated ESC dd)	fpu	4
+2e709	cd3946cc	9bdd46cc	fld (emulated ESC dd)	fpu	4
+2e70d	cd387ede	9bdc7ede	fdivr (emulated ESC dc)	fpu	4
+2e711	cd395ede	9bdd5ede	fstp (emulated ESC dd)	fpu	4
+2e715	cd3946f6	9bdd46f6	fld (emulated ESC dd)	fpu	4
+2e719	cd3846e6	9bdc46e6	fadd (emulated ESC dc)	fpu	4
+2e725	cd3946ee	9bdd46ee	fld (emulated ESC dd)	fpu	4
+2e729	cd3846de	9bdc46de	fadd (emulated ESC dc)	fpu	4
+2e735	cd3946f6	9bdd46f6	fld (emulated ESC dd)	fpu	4
+2e746	cd3946ee	9bdd46ee	fld (emulated ESC dd)	fpu	4
+2e763	cd3946e6	9bdd46e6	fld (emulated ESC dd)	fpu	4
+2e767	cd3846f6	9bdc46f6	fadd (emulated ESC dc)	fpu	4
+2e76b	cd395ef6	9bdd5ef6	fstp (emulated ESC dd)	fpu	4
+2e76f	cd3946de	9bdd46de	fld (emulated ESC dd)	fpu	4
+2e773	cd3846ee	9bdc46ee	fadd (emulated ESC dc)	fpu	4
+2e777	cd395eee	9bdd5eee	fstp (emulated ESC dd)	fpu	4
+2e77b	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2e7de	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+2e7e1	cd395ede	9bdd5ede	fstp (emulated ESC dd)	fpu	4
+2e7e5	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2e7e9	cd39060032	9bdd060032	fld (emulated ESC dd)	fpu	5
+2e7ee	cd395ede	9bdd5ede	fstp (emulated ESC dd)	fpu	4
+2e7f2	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+2e7f5	cd395ee6	9bdd5ee6	fstp (emulated ESC dd)	fpu	4
+2e7f9	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2e8fc	cd3946e6	9bdd46e6	fld (emulated ESC dd)	fpu	4
+2e900	cd3846f6	9bdc46f6	fadd (emulated ESC dc)	fpu	4
+2e904	cd395ef6	9bdd5ef6	fstp (emulated ESC dd)	fpu	4
+2e908	cd3946de	9bdd46de	fld (emulated ESC dd)	fpu	4
+2e90c	cd3846ee	9bdc46ee	fadd (emulated ESC dc)	fpu	4
+2e910	cd395eee	9bdd5eee	fstp (emulated ESC dd)	fpu	4
+2e916	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2e93e	cd3b46ca	9bdf46ca	fild (emulated ESC df)	fpu	4
+2e942	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2e947	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2e95b	cd3b46ca	9bdf46ca	fild (emulated ESC df)	fpu	4
+2e95f	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2e964	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2e96c	cd3b46ca	9bdf46ca	fild (emulated ESC df)	fpu	4
+2e970	cd391edce4	9bdd1edce4	fstp (emulated ESC dd)	fpu	5
+2e975	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2e97d	cd3b46ca	9bdf46ca	fild (emulated ESC df)	fpu	4
+2e981	cd391ee4e4	9bdd1ee4e4	fstp (emulated ESC dd)	fpu	5
+2e986	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2ea68	cd35e8	9bd9e8	fld1 (emulated ESC d9)	fpu	3
+2ea6b	cd382ef431	9bdc2ef431	fsubr (emulated ESC dc)	fpu	5
+2ea70	cd391ef431	9bdd1ef431	fstp (emulated ESC dd)	fpu	5
+2ea75	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2ea77	cd3906f431	9bdd06f431	fld (emulated ESC dd)	fpu	5
+2ea7c	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+2ea7f	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+2ea82	cd397eca	9bdd7eca	fnstsw (emulated ESC dd)	fpu	4
+2ea86	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2eabf	cd3946f6	9bdd46f6	fld (emulated ESC dd)	fpu	4
+2eac3	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2eac8	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2ead6	cd3946ee	9bdd46ee	fld (emulated ESC dd)	fpu	4
+2eada	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2eadf	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2eb29	cd3b469c	9bdf469c	fild (emulated ESC df)	fpu	4
+2eb2d	cd34360832	9bd8360832	fdiv (emulated ESC d8)	fpu	5
+2eb32	cd395eb0	9bdd5eb0	fstp (emulated ESC dd)	fpu	4
+2eb36	cd39062a51	9bdd062a51	fld (emulated ESC dd)	fpu	5
+2eb3b	cd395eb8	9bdd5eb8	fstp (emulated ESC dd)	fpu	4
+2eb3f	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2eb61	cd3b469c	9bdf469c	fild (emulated ESC df)	fpu	4
+2eb65	cd380e0c32	9bdc0e0c32	fmul (emulated ESC dc)	fpu	5
+2eb6a	cd395ee8	9bdd5ee8	fstp (emulated ESC dd)	fpu	4
+2eb6e	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2eb70	cd3946e8	9bdd46e8	fld (emulated ESC dd)	fpu	4
+2eb77	cd395e90	9bdd5e90	fstp (emulated ESC dd)	fpu	4
+2eb7b	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2eb8f	cd3b469c	9bdf469c	fild (emulated ESC df)	fpu	4
+2eb93	cd3ac9	9bdec9	fmulp (emulated ESC de)	fpu	3
+2eba7	cd3b469c	9bdf469c	fild (emulated ESC df)	fpu	4
+2ebab	cd3ae1	9bdee1	fsubrp (emulated ESC de)	fpu	3
+2ebae	cd395ec8	9bdd5ec8	fstp (emulated ESC dd)	fpu	4
+2ebb2	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2ebbe	cd3b469c	9bdf469c	fild (emulated ESC df)	fpu	4
+2ebc2	cd380e0c32	9bdc0e0c32	fmul (emulated ESC dc)	fpu	5
+2ebca	cd395e90	9bdd5e90	fstp (emulated ESC dd)	fpu	4
+2ebce	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2ebe2	cd3b469c	9bdf469c	fild (emulated ESC df)	fpu	4
+2ebe6	cd3ac9	9bdec9	fmulp (emulated ESC de)	fpu	3
+2ec00	cd3b469c	9bdf469c	fild (emulated ESC df)	fpu	4
+2ec04	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+2ec07	cd395ed0	9bdd5ed0	fstp (emulated ESC dd)	fpu	4
+2ec0b	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2ec13	cd3b469c	9bdf469c	fild (emulated ESC df)	fpu	4
+2ec17	cd3866d0	9bdc66d0	fsub (emulated ESC dc)	fpu	4
+2ec1b	cd395ef8	9bdd5ef8	fstp (emulated ESC dd)	fpu	4
+2ec1f	cd3946f8	9bdd46f8	fld (emulated ESC dd)	fpu	4
+2ec23	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+2ec26	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+2ec29	cd397e9c	9bdd7e9c	fnstsw (emulated ESC dd)	fpu	4
+2ec2d	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2ec35	cd39060032	9bdd060032	fld (emulated ESC dd)	fpu	5
+2ec3a	cd384ef8	9bdc4ef8	fmul (emulated ESC dc)	fpu	4
+2ec3e	cd395ef8	9bdd5ef8	fstp (emulated ESC dd)	fpu	4
+2ec42	cd39060032	9bdd060032	fld (emulated ESC dd)	fpu	5
+2ec47	cd384eb0	9bdc4eb0	fmul (emulated ESC dc)	fpu	4
+2ec4b	cd395eb0	9bdd5eb0	fstp (emulated ESC dd)	fpu	4
+2ec4f	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2ec57	cd3b469c	9bdf469c	fild (emulated ESC df)	fpu	4
+2ec5b	cd386ec8	9bdc6ec8	fsubr (emulated ESC dc)	fpu	4
+2ec5f	cd395ef0	9bdd5ef0	fstp (emulated ESC dd)	fpu	4
+2ec63	cd39065a6e	9bdd065a6e	fld (emulated ESC dd)	fpu	5
+2ec68	cd387ef8	9bdc7ef8	fdivr (emulated ESC dc)	fpu	4
+2ec6c	cd395ef8	9bdd5ef8	fstp (emulated ESC dd)	fpu	4
+2ec70	cd3946b0	9bdd46b0	fld (emulated ESC dd)	fpu	4
+2ec74	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+2ec77	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+2ec7a	cd397e9c	9bdd7e9c	fnstsw (emulated ESC dd)	fpu	4
+2ec7e	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2ec89	cd3946f8	9bdd46f8	fld (emulated ESC dd)	fpu	4
+2ec8d	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+2ec90	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+2ec93	cd397e9c	9bdd7e9c	fnstsw (emulated ESC dd)	fpu	4
+2ec97	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2eca2	cd3946b0	9bdd46b0	fld (emulated ESC dd)	fpu	4
+2eca6	cd3876b8	9bdc76b8	fdiv (emulated ESC dc)	fpu	4
+2ecad	cd395e90	9bdd5e90	fstp (emulated ESC dd)	fpu	4
+2ecb1	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2ecbb	cd395ee0	9bdd5ee0	fstp (emulated ESC dd)	fpu	4
+2ecbf	cd3946f0	9bdd46f0	fld (emulated ESC dd)	fpu	4
+2ecc3	cd3876f8	9bdc76f8	fdiv (emulated ESC dc)	fpu	4
+2ecca	cd395e90	9bdd5e90	fstp (emulated ESC dd)	fpu	4
+2ecce	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2ecd8	cd3866e0	9bdc66e0	fsub (emulated ESC dc)	fpu	4
+2ecdc	cd395ea0	9bdd5ea0	fstp (emulated ESC dd)	fpu	4
+2ece0	cd3946f8	9bdd46f8	fld (emulated ESC dd)	fpu	4
+2ece4	cd384ef8	9bdc4ef8	fmul (emulated ESC dc)	fpu	4
+2ece8	cd3946f0	9bdd46f0	fld (emulated ESC dd)	fpu	4
+2ecec	cd384ef0	9bdc4ef0	fmul (emulated ESC dc)	fpu	4
+2ecf0	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+2ecf6	cd395e90	9bdd5e90	fstp (emulated ESC dd)	fpu	4
+2ecfa	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2ed04	cd395ea8	9bdd5ea8	fstp (emulated ESC dd)	fpu	4
+2ed08	cd3946b8	9bdd46b8	fld (emulated ESC dd)	fpu	4
+2ed0c	cd384eb8	9bdc4eb8	fmul (emulated ESC dc)	fpu	4
+2ed10	cd3946b0	9bdd46b0	fld (emulated ESC dd)	fpu	4
+2ed14	cd384eb0	9bdc4eb0	fmul (emulated ESC dc)	fpu	4
+2ed18	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+2ed1e	cd395e90	9bdd5e90	fstp (emulated ESC dd)	fpu	4
+2ed22	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2ed2c	cd395eb8	9bdd5eb8	fstp (emulated ESC dd)	fpu	4
+2ed30	cd3946e8	9bdd46e8	fld (emulated ESC dd)	fpu	4
+2ed34	cd3866e0	9bdc66e0	fsub (emulated ESC dc)	fpu	4
+2ed38	cd395ee8	9bdd5ee8	fstp (emulated ESC dd)	fpu	4
+2ed3c	cd3946a0	9bdd46a0	fld (emulated ESC dd)	fpu	4
+2ed43	cd395e90	9bdd5e90	fstp (emulated ESC dd)	fpu	4
+2ed47	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2ed51	cd384ea8	9bdc4ea8	fmul (emulated ESC dc)	fpu	4
+2ed55	cd395ef8	9bdd5ef8	fstp (emulated ESC dd)	fpu	4
+2ed59	cd3946a0	9bdd46a0	fld (emulated ESC dd)	fpu	4
+2ed60	cd395e90	9bdd5e90	fstp (emulated ESC dd)	fpu	4
+2ed64	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2ed6e	cd384ea8	9bdc4ea8	fmul (emulated ESC dc)	fpu	4
+2ed72	cd395ef0	9bdd5ef0	fstp (emulated ESC dd)	fpu	4
+2ed76	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2ed78	cd3946e8	9bdd46e8	fld (emulated ESC dd)	fpu	4
+2ed7f	cd395e90	9bdd5e90	fstp (emulated ESC dd)	fpu	4
+2ed83	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2ed8d	cd395ed8	9bdd5ed8	fstp (emulated ESC dd)	fpu	4
+2ed91	cd3946d8	9bdd46d8	fld (emulated ESC dd)	fpu	4
+2ed95	cd384ed8	9bdc4ed8	fmul (emulated ESC dc)	fpu	4
+2ed99	cd395ed8	9bdd5ed8	fstp (emulated ESC dd)	fpu	4
+2ed9d	cd3946e8	9bdd46e8	fld (emulated ESC dd)	fpu	4
+2eda4	cd395e90	9bdd5e90	fstp (emulated ESC dd)	fpu	4
+2eda8	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2edb2	cd384ef8	9bdc4ef8	fmul (emulated ESC dc)	fpu	4
+2edb6	cd3866f0	9bdc66f0	fsub (emulated ESC dc)	fpu	4
+2edba	cd35061432	9bd9061432	fld (emulated ESC d9)	fpu	5
+2edbf	cd384ed8	9bdc4ed8	fmul (emulated ESC dc)	fpu	4
+2edc3	cd3ac9	9bdec9	fmulp (emulated ESC de)	fpu	3
+2edc6	cd395ea8	9bdd5ea8	fstp (emulated ESC dd)	fpu	4
+2edca	cd3946a8	9bdd46a8	fld (emulated ESC dd)	fpu	4
+2edce	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+2edd1	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+2edd4	cd397e9c	9bdd7e9c	fnstsw (emulated ESC dd)	fpu	4
+2edd8	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2edf4	cd3946b8	9bdd46b8	fld (emulated ESC dd)	fpu	4
+2edf8	cd384ef8	9bdc4ef8	fmul (emulated ESC dc)	fpu	4
+2edfc	cd384ef8	9bdc4ef8	fmul (emulated ESC dc)	fpu	4
+2ee00	cd3876a8	9bdc76a8	fdiv (emulated ESC dc)	fpu	4
+2ee04	cd395ec0	9bdd5ec0	fstp (emulated ESC dd)	fpu	4
+2ee08	cd3946c0	9bdd46c0	fld (emulated ESC dd)	fpu	4
+2ee0c	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+2ee0f	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+2ee12	cd397e9c	9bdd7e9c	fnstsw (emulated ESC dd)	fpu	4
+2ee16	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2ee1e	cd39060032	9bdd060032	fld (emulated ESC dd)	fpu	5
+2ee23	cd384ec0	9bdc4ec0	fmul (emulated ESC dc)	fpu	4
+2ee27	cd395ec0	9bdd5ec0	fstp (emulated ESC dd)	fpu	4
+2ee2d	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2ee33	cd3946c0	9bdd46c0	fld (emulated ESC dd)	fpu	4
+2ee3a	cd395e90	9bdd5e90	fstp (emulated ESC dd)	fpu	4
+2ee3e	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2ee48	cd340e1832	9bd80e1832	fmul (emulated ESC d8)	fpu	5
+2ee4d	cd395ec0	9bdd5ec0	fstp (emulated ESC dd)	fpu	4
+2ee53	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2ee74	cd37469c	9bdb469c	fild (emulated ESC db)	fpu	4
+2ee78	cd385ec0	9bdc5ec0	fcomp (emulated ESC dc)	fpu	4
+2ee7c	cd397e9c	9bdd7e9c	fnstsw (emulated ESC dd)	fpu	4
+2ee80	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2ee8d	cd3946c0	9bdd46c0	fld (emulated ESC dd)	fpu	4
+2eeba	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2eebf	cd395ef0	9bdd5ef0	fstp (emulated ESC dd)	fpu	4
+2eec3	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2eed1	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2eed6	cd395ee8	9bdd5ee8	fstp (emulated ESC dd)	fpu	4
+2eeda	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2eeef	cd3b46ce	9bdf46ce	fild (emulated ESC df)	fpu	4
+2eef3	cd3866f0	9bdc66f0	fsub (emulated ESC dc)	fpu	4
+2eef7	cd395ee0	9bdd5ee0	fstp (emulated ESC dd)	fpu	4
+2eefb	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2ef10	cd3b46ce	9bdf46ce	fild (emulated ESC df)	fpu	4
+2ef14	cd386ee8	9bdc6ee8	fsubr (emulated ESC dc)	fpu	4
+2ef18	cd395ed8	9bdd5ed8	fstp (emulated ESC dd)	fpu	4
+2ef1c	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2ef31	cd3946e0	9bdd46e0	fld (emulated ESC dd)	fpu	4
+2ef35	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+2ef38	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+2ef3b	cd397ece	9bdd7ece	fnstsw (emulated ESC dd)	fpu	4
+2ef3f	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2ef5f	cd3946e0	9bdd46e0	fld (emulated ESC dd)	fpu	4
+2ef63	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+2ef66	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+2ef69	cd397ece	9bdd7ece	fnstsw (emulated ESC dd)	fpu	4
+2ef6d	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2ef9e	cd3946d8	9bdd46d8	fld (emulated ESC dd)	fpu	4
+2efa2	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+2efa5	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+2efa8	cd397ece	9bdd7ece	fnstsw (emulated ESC dd)	fpu	4
+2efac	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2efcc	cd3946d8	9bdd46d8	fld (emulated ESC dd)	fpu	4
+2efd0	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+2efd3	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+2efd6	cd397ece	9bdd7ece	fnstsw (emulated ESC dd)	fpu	4
+2efda	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2f014	cd3946e8	9bdd46e8	fld (emulated ESC dd)	fpu	4
+2f01e	cd3946f0	9bdd46f0	fld (emulated ESC dd)	fpu	4
+2f05a	cd3946e0	9bdd46e0	fld (emulated ESC dd)	fpu	4
+2f05e	cd384ee0	9bdc4ee0	fmul (emulated ESC dc)	fpu	4
+2f062	cd3946d8	9bdd46d8	fld (emulated ESC dd)	fpu	4
+2f066	cd384ed8	9bdc4ed8	fmul (emulated ESC dc)	fpu	4
+2f06a	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+2f06d	cd395ef8	9bdd5ef8	fstp (emulated ESC dd)	fpu	4
+2f071	cd3946f8	9bdd46f8	fld (emulated ESC dd)	fpu	4
+2f075	cd381e1c32	9bdc1e1c32	fcomp (emulated ESC dc)	fpu	5
+2f07a	cd397ece	9bdd7ece	fnstsw (emulated ESC dd)	fpu	4
+2f07e	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2f089	cd3946f8	9bdd46f8	fld (emulated ESC dd)	fpu	4
+2f090	cd395ec4	9bdd5ec4	fstp (emulated ESC dd)	fpu	4
+2f094	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2f09e	cd395ef8	9bdd5ef8	fstp (emulated ESC dd)	fpu	4
+2f0a2	cd3946f8	9bdd46f8	fld (emulated ESC dd)	fpu	4
+2f0a9	cd395ec4	9bdd5ec4	fstp (emulated ESC dd)	fpu	4
+2f0ad	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2f0b7	cd35062432	9bd9062432	fld (emulated ESC d9)	fpu	5
+2f0bc	cd380eacce	9bdc0eacce	fmul (emulated ESC dc)	fpu	5
+2f0c1	cd3af1	9bdef1	fdivrp (emulated ESC de)	fpu	3
+2f0c4	cd395ed0	9bdd5ed0	fstp (emulated ESC dd)	fpu	4
+2f0c8	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2f0d6	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2f0db	cd3946d0	9bdd46d0	fld (emulated ESC dd)	fpu	4
+2f0df	cd384ee0	9bdc4ee0	fmul (emulated ESC dc)	fpu	4
+2f0e3	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+2f0f2	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2f0f7	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2f105	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2f10a	cd3946d0	9bdd46d0	fld (emulated ESC dd)	fpu	4
+2f10e	cd384ed8	9bdc4ed8	fmul (emulated ESC dc)	fpu	4
+2f112	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+2f121	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2f126	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2f14e	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2f153	cd395ef0	9bdd5ef0	fstp (emulated ESC dd)	fpu	4
+2f157	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2f165	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2f16a	cd395ee8	9bdd5ee8	fstp (emulated ESC dd)	fpu	4
+2f16e	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2f183	cd3b46ce	9bdf46ce	fild (emulated ESC df)	fpu	4
+2f187	cd3866f0	9bdc66f0	fsub (emulated ESC dc)	fpu	4
+2f18b	cd395ee0	9bdd5ee0	fstp (emulated ESC dd)	fpu	4
+2f18f	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2f1a4	cd3b46ce	9bdf46ce	fild (emulated ESC df)	fpu	4
+2f1a8	cd386ee8	9bdc6ee8	fsubr (emulated ESC dc)	fpu	4
+2f1ac	cd395ed8	9bdd5ed8	fstp (emulated ESC dd)	fpu	4
+2f1b0	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2f1c5	cd3946e0	9bdd46e0	fld (emulated ESC dd)	fpu	4
+2f1c9	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+2f1cc	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+2f1cf	cd397ece	9bdd7ece	fnstsw (emulated ESC dd)	fpu	4
+2f1d3	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2f1f3	cd3946e0	9bdd46e0	fld (emulated ESC dd)	fpu	4
+2f1f7	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+2f1fa	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+2f1fd	cd397ece	9bdd7ece	fnstsw (emulated ESC dd)	fpu	4
+2f201	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2f232	cd3946d8	9bdd46d8	fld (emulated ESC dd)	fpu	4
+2f236	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+2f239	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+2f23c	cd397ece	9bdd7ece	fnstsw (emulated ESC dd)	fpu	4
+2f240	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2f260	cd3946d8	9bdd46d8	fld (emulated ESC dd)	fpu	4
+2f264	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+2f267	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+2f26a	cd397ece	9bdd7ece	fnstsw (emulated ESC dd)	fpu	4
+2f26e	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2f2a8	cd3946e8	9bdd46e8	fld (emulated ESC dd)	fpu	4
+2f2b2	cd3946f0	9bdd46f0	fld (emulated ESC dd)	fpu	4
+2f2ee	cd3946e0	9bdd46e0	fld (emulated ESC dd)	fpu	4
+2f2f2	cd384ee0	9bdc4ee0	fmul (emulated ESC dc)	fpu	4
+2f2f6	cd3946d8	9bdd46d8	fld (emulated ESC dd)	fpu	4
+2f2fa	cd384ed8	9bdc4ed8	fmul (emulated ESC dc)	fpu	4
+2f2fe	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+2f301	cd395ef8	9bdd5ef8	fstp (emulated ESC dd)	fpu	4
+2f305	cd3946f8	9bdd46f8	fld (emulated ESC dd)	fpu	4
+2f309	cd381e1c32	9bdc1e1c32	fcomp (emulated ESC dc)	fpu	5
+2f30e	cd397ece	9bdd7ece	fnstsw (emulated ESC dd)	fpu	4
+2f312	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2f31d	cd3946f8	9bdd46f8	fld (emulated ESC dd)	fpu	4
+2f324	cd395ec4	9bdd5ec4	fstp (emulated ESC dd)	fpu	4
+2f328	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2f332	cd395ef8	9bdd5ef8	fstp (emulated ESC dd)	fpu	4
+2f336	cd3946f8	9bdd46f8	fld (emulated ESC dd)	fpu	4
+2f33d	cd395ec4	9bdd5ec4	fstp (emulated ESC dd)	fpu	4
+2f341	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2f34b	cd383eacce	9bdc3eacce	fdivr (emulated ESC dc)	fpu	5
+2f350	cd340e2832	9bd80e2832	fmul (emulated ESC d8)	fpu	5
+2f355	cd395ed0	9bdd5ed0	fstp (emulated ESC dd)	fpu	4
+2f359	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2f367	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2f36c	cd3946d0	9bdd46d0	fld (emulated ESC dd)	fpu	4
+2f370	cd384ee0	9bdc4ee0	fmul (emulated ESC dc)	fpu	4
+2f374	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+2f383	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2f388	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2f396	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2f39b	cd3946d0	9bdd46d0	fld (emulated ESC dd)	fpu	4
+2f39f	cd384ed8	9bdc4ed8	fmul (emulated ESC dc)	fpu	4
+2f3a3	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+2f3b2	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+2f3b7	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2f410	cd3b46e0	9bdf46e0	fild (emulated ESC df)	fpu	4
+2f414	cd383e2e32	9bdc3e2e32	fdivr (emulated ESC dc)	fpu	5
+2f419	cd395ef8	9bdd5ef8	fstp (emulated ESC dd)	fpu	4
+2f41d	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2f425	cd3b46e0	9bdf46e0	fild (emulated ESC df)	fpu	4
+2f429	cd383e3632	9bdc3e3632	fdivr (emulated ESC dc)	fpu	5
+2f42e	cd395ee8	9bdd5ee8	fstp (emulated ESC dd)	fpu	4
+2f432	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2f434	cd3946f8	9bdd46f8	fld (emulated ESC dd)	fpu	4
+2f438	cd340e3e32	9bd80e3e32	fmul (emulated ESC d8)	fpu	5
+2f43d	cd395ef0	9bdd5ef0	fstp (emulated ESC dd)	fpu	4
+2f441	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2f45c	cd3b46e0	9bdf46e0	fild (emulated ESC df)	fpu	4
+2f460	cd3ac9	9bdec9	fmulp (emulated ESC de)	fpu	3
+2f463	cd340e4232	9bd80e4232	fmul (emulated ESC d8)	fpu	5
+2f46f	cd399fe0cf	9bdd9fe0cf	fstp (emulated ESC dd)	fpu	5
+2f474	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2f47b	cd384ef0	9bdc4ef0	fmul (emulated ESC dc)	fpu	4
+2f486	cd399f90cf	9bdd9f90cf	fstp (emulated ESC dd)	fpu	5
+2f48b	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2f494	cd398790cf	9bdd8790cf	fld (emulated ESC dd)	fpu	5
+2f499	cd385ef8	9bdc5ef8	fcomp (emulated ESC dc)	fpu	4
+2f49d	cd397ee0	9bdd7ee0	fnstsw (emulated ESC dd)	fpu	4
+2f4a1	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2f4b0	cd398790cf	9bdd8790cf	fld (emulated ESC dd)	fpu	5
+2f4b5	cd385ee8	9bdc5ee8	fcomp (emulated ESC dc)	fpu	4
+2f4b9	cd397ee0	9bdd7ee0	fnstsw (emulated ESC dd)	fpu	4
+2f4bd	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2f4d1	cd3b46e0	9bdf46e0	fild (emulated ESC df)	fpu	4
+2f4dc	cd399f30d0	9bdd9f30d0	fstp (emulated ESC dd)	fpu	5
+2f4e1	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2f4ea	cd3987e0cf	9bdd87e0cf	fld (emulated ESC dd)	fpu	5
+2f4ef	cd340e4632	9bd80e4632	fmul (emulated ESC d8)	fpu	5
+2f4f7	cd3b46e0	9bdf46e0	fild (emulated ESC df)	fpu	4
+2f4fb	cd3ae1	9bdee1	fsubrp (emulated ESC de)	fpu	3
+2f505	cd35063e32	9bd9063e32	fld (emulated ESC d9)	fpu	5
+2f50a	cd384ef0	9bdc4ef0	fmul (emulated ESC dc)	fpu	4
+2f50e	cd395ef0	9bdd5ef0	fstp (emulated ESC dd)	fpu	4
+2f512	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2f55f	cd3906e0cf	9bdd06e0cf	fld (emulated ESC dd)	fpu	5
+2f564	cd395ef2	9bdd5ef2	fstp (emulated ESC dd)	fpu	4
+2f56b	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2f574	cd3987e0cf	9bdd87e0cf	fld (emulated ESC dd)	fpu	5
+2f579	cd3846f2	9bdc46f2	fadd (emulated ESC dc)	fpu	4
+2f57d	cd395ef2	9bdd5ef2	fstp (emulated ESC dd)	fpu	4
+2f581	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2f596	cd3b46f0	9bdf46f0	fild (emulated ESC df)	fpu	4
+2f59a	cd35064632	9bd9064632	fld (emulated ESC d9)	fpu	5
+2f59f	cd384ef2	9bdc4ef2	fmul (emulated ESC dc)	fpu	4
+2f5a3	cd3ae9	9bdee9	fsubp (emulated ESC de)	fpu	3
+2f5ba	cd3b46f0	9bdf46f0	fild (emulated ESC df)	fpu	4
+2f5c4	cd3b46f0	9bdf46f0	fild (emulated ESC df)	fpu	4
+2f5c8	cd3846f2	9bdc46f2	fadd (emulated ESC dc)	fpu	4
+2f5cc	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+2f5f8	cd3b46f0	9bdf46f0	fild (emulated ESC df)	fpu	4
+2f5fc	cd395ef2	9bdd5ef2	fstp (emulated ESC dd)	fpu	4
+2f602	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2f60b	cd398790cf	9bdd8790cf	fld (emulated ESC dd)	fpu	5
+2f615	cd398730d0	9bdd8730d0	fld (emulated ESC dd)	fpu	5
+2f620	cd3b46f0	9bdf46f0	fild (emulated ESC df)	fpu	4
+2f624	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+2f627	cd3ac9	9bdec9	fmulp (emulated ESC de)	fpu	3
+2f62d	cd395ee4	9bdd5ee4	fstp (emulated ESC dd)	fpu	4
+2f631	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2f640	cd388fe0cf	9bdc8fe0cf	fmul (emulated ESC dc)	fpu	5
+2f645	cd3846f2	9bdc46f2	fadd (emulated ESC dc)	fpu	4
+2f649	cd395ef2	9bdd5ef2	fstp (emulated ESC dd)	fpu	4
+2f64d	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2f656	cd3946f2	9bdd46f2	fld (emulated ESC dd)	fpu	4
+2f68a	cd3b46f0	9bdf46f0	fild (emulated ESC df)	fpu	4
+2f68e	cd395ef2	9bdd5ef2	fstp (emulated ESC dd)	fpu	4
+2f694	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2f69d	cd398790cf	9bdd8790cf	fld (emulated ESC dd)	fpu	5
+2f6a7	cd398730d0	9bdd8730d0	fld (emulated ESC dd)	fpu	5
+2f6b2	cd3b46f0	9bdf46f0	fild (emulated ESC df)	fpu	4
+2f6b6	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+2f6b9	cd3ac9	9bdec9	fmulp (emulated ESC de)	fpu	3
+2f6bf	cd395ee4	9bdd5ee4	fstp (emulated ESC dd)	fpu	4
+2f6c3	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2f6d2	cd388fe0cf	9bdc8fe0cf	fmul (emulated ESC dc)	fpu	5
+2f6d7	cd3846f2	9bdc46f2	fadd (emulated ESC dc)	fpu	4
+2f6db	cd395ef2	9bdd5ef2	fstp (emulated ESC dd)	fpu	4
+2f6df	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2f6e8	cd3946f2	9bdd46f2	fld (emulated ESC dd)	fpu	4
+2fa27	cd3b46ee	9bdf46ee	fild (emulated ESC df)	fpu	4
+2fa2b	cd395ef8	9bdd5ef8	fstp (emulated ESC dd)	fpu	4
+2fa2f	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2fa3a	cd3b46ee	9bdf46ee	fild (emulated ESC df)	fpu	4
+2fa3e	cd395ef0	9bdd5ef0	fstp (emulated ESC dd)	fpu	4
+2fa42	cd3946f8	9bdd46f8	fld (emulated ESC dd)	fpu	4
+2fa46	cd384ef8	9bdc4ef8	fmul (emulated ESC dc)	fpu	4
+2fa4a	cd3946f0	9bdd46f0	fld (emulated ESC dd)	fpu	4
+2fa4e	cd384ef0	9bdc4ef0	fmul (emulated ESC dc)	fpu	4
+2fa52	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+2fa55	cd395ef8	9bdd5ef8	fstp (emulated ESC dd)	fpu	4
+2fa59	cd3946f8	9bdd46f8	fld (emulated ESC dd)	fpu	4
+2fa5d	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+2fa60	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+2fa63	cd397eee	9bdd7eee	fnstsw (emulated ESC dd)	fpu	4
+2fa67	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+2fa73	cd3946f8	9bdd46f8	fld (emulated ESC dd)	fpu	4
+2fa7a	cd395ee6	9bdd5ee6	fstp (emulated ESC dd)	fpu	4
+2fa7e	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+30346	cd3b46f8	9bdf46f8	fild (emulated ESC df)	fpu	4
+3034a	cd3ac9	9bdec9	fmulp (emulated ESC de)	fpu	3
+30808	cd3b8610ff	9bdf8610ff	fild (emulated ESC df)	fpu	5
+3080d	cd3ac9	9bdec9	fmulp (emulated ESC de)	fpu	3
+314d8	cd3b46f4	9bdf46f4	fild (emulated ESC df)	fpu	4
+314dc	cd3ac9	9bdec9	fmulp (emulated ESC de)	fpu	3
+31d02	cd35e8	9bd9e8	fld1 (emulated ESC d9)	fpu	3
+32a94	cd340e6c50	9bd80e6c50	fmul (emulated ESC d8)	fpu	5
+32a99	cd381e3251	9bdc1e3251	fcomp (emulated ESC dc)	fpu	5
+32a9e	cd397eea	9bdd7eea	fnstsw (emulated ESC dd)	fpu	4
+32aa2	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+331b6	cd3906ae50	9bdd06ae50	fld (emulated ESC dd)	fpu	5
+331bb	cd384606	9bdc4606	fadd (emulated ESC dc)	fpu	4
+331bf	cd395e06	9bdd5e06	fstp (emulated ESC dd)	fpu	4
+331c3	cd394606	9bdd4606	fld (emulated ESC dd)	fpu	4
+331ca	cd395edc	9bdd5edc	fstp (emulated ESC dd)	fpu	4
+331ce	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+331d8	cd340eb650	9bd80eb650	fmul (emulated ESC d8)	fpu	5
+331dd	cd395ef0	9bdd5ef0	fstp (emulated ESC dd)	fpu	4
+331e1	cd394606	9bdd4606	fld (emulated ESC dd)	fpu	4
+331e8	cd395edc	9bdd5edc	fstp (emulated ESC dd)	fpu	4
+331ec	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+331f6	cd340eb650	9bd80eb650	fmul (emulated ESC d8)	fpu	5
+331fb	cd395ef8	9bdd5ef8	fstp (emulated ESC dd)	fpu	4
+33201	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+33208	cd3b46ee	9bdf46ee	fild (emulated ESC df)	fpu	4
+3320c	cd380eba50	9bdc0eba50	fmul (emulated ESC dc)	fpu	5
+33211	cd3436c250	9bd836c250	fdiv (emulated ESC d8)	fpu	5
+33216	cd395ee6	9bdd5ee6	fstp (emulated ESC dd)	fpu	4
+3321a	cd3946e6	9bdd46e6	fld (emulated ESC dd)	fpu	4
+33221	cd395edc	9bdd5edc	fstp (emulated ESC dd)	fpu	4
+33225	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+3322f	cd395ee6	9bdd5ee6	fstp (emulated ESC dd)	fpu	4
+33233	cd3946e6	9bdd46e6	fld (emulated ESC dd)	fpu	4
+33237	cd384ef8	9bdc4ef8	fmul (emulated ESC dc)	fpu	4
+33248	cd3946e6	9bdd46e6	fld (emulated ESC dd)	fpu	4
+3324c	cd384ef0	9bdc4ef0	fmul (emulated ESC dc)	fpu	4
+336d4	cd39460c	9bdd460c	fld (emulated ESC dd)	fpu	4
+336db	cd395eec	9bdd5eec	fstp (emulated ESC dd)	fpu	4
+336df	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+336e9	cd340ec650	9bd80ec650	fmul (emulated ESC d8)	fpu	5
+336f1	cd3b46f8	9bdf46f8	fild (emulated ESC df)	fpu	4
+336f5	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+33700	cd39460c	9bdd460c	fld (emulated ESC dd)	fpu	4
+33707	cd395eec	9bdd5eec	fstp (emulated ESC dd)	fpu	4
+3370b	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+33715	cd340ec650	9bd80ec650	fmul (emulated ESC d8)	fpu	5
+3371d	cd3b46f8	9bdf46f8	fild (emulated ESC df)	fpu	4
+33721	cd3ae1	9bdee1	fsubrp (emulated ESC de)	fpu	3
+33764	cd39460c	9bdd460c	fld (emulated ESC dd)	fpu	4
+3376b	cd395eec	9bdd5eec	fstp (emulated ESC dd)	fpu	4
+3376f	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+33852	cd3b46ec	9bdf46ec	fild (emulated ESC df)	fpu	4
+33856	cd380eda50	9bdc0eda50	fmul (emulated ESC dc)	fpu	5
+33901	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+33906	cd3436d050	9bd836d050	fdiv (emulated ESC d8)	fpu	5
+3390b	cd395ef8	9bdd5ef8	fstp (emulated ESC dd)	fpu	4
+3390f	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+3391d	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+33922	cd395ef0	9bdd5ef0	fstp (emulated ESC dd)	fpu	4
+33926	cd3946f0	9bdd46f0	fld (emulated ESC dd)	fpu	4
+3392d	cd395edc	9bdd5edc	fstp (emulated ESC dd)	fpu	4
+33931	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+3393b	cd384ef8	9bdc4ef8	fmul (emulated ESC dc)	fpu	4
+33942	cd395edc	9bdd5edc	fstp (emulated ESC dd)	fpu	4
+33946	cd3946f0	9bdd46f0	fld (emulated ESC dd)	fpu	4
+3394d	cd395ed4	9bdd5ed4	fstp (emulated ESC dd)	fpu	4
+33951	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+3395b	cd384ef8	9bdc4ef8	fmul (emulated ESC dc)	fpu	4
+33962	cd395ed4	9bdd5ed4	fstp (emulated ESC dd)	fpu	4
+33966	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+339ed	cd3946f8	9bdd46f8	fld (emulated ESC dd)	fpu	4
+339f1	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+339fb	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+33a03	cd3946f0	9bdd46f0	fld (emulated ESC dd)	fpu	4
+33a07	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+33a0c	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+347c5	cd3b46d8	9bdf46d8	fild (emulated ESC df)	fpu	4
+347cc	cd395eb4	9bdd5eb4	fstp (emulated ESC dd)	fpu	4
+347d0	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+347e0	cd3b46d8	9bdf46d8	fild (emulated ESC df)	fpu	4
+347e7	cd395eac	9bdd5eac	fstp (emulated ESC dd)	fpu	4
+347eb	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+347f5	cd380e4852	9bdc0e4852	fmul (emulated ESC dc)	fpu	5
+34aa8	cd35e8	9bd9e8	fld1 (emulated ESC d9)	fpu	3
+34aab	cd391eda50	9bdd1eda50	fstp (emulated ESC dd)	fpu	5
+34ab0	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+34aca	cd35065052	9bd9065052	fld (emulated ESC d9)	fpu	5
+34ad1	cd35065452	9bd9065452	fld (emulated ESC d9)	fpu	5
+34ad6	cd391eda50	9bdd1eda50	fstp (emulated ESC dd)	fpu	5
+34adb	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+34af0	cd35065852	9bd9065852	fld (emulated ESC d9)	fpu	5
+34af7	cd35065c52	9bd9065c52	fld (emulated ESC d9)	fpu	5
+34afc	cd391eda50	9bdd1eda50	fstp (emulated ESC dd)	fpu	5
+34b01	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+34b56	cd3b46f6	9bdf46f6	fild (emulated ESC df)	fpu	4
+34b5a	cd380eda50	9bdc0eda50	fmul (emulated ESC dc)	fpu	5
+34e4f	cd39066852	9bdd066852	fld (emulated ESC dd)	fpu	5
+34e54	cd399f1a12	9bdd9f1a12	fstp (emulated ESC dd)	fpu	5
+34e5e	cd39066852	9bdd066852	fld (emulated ESC dd)	fpu	5
+34e63	cd399f2212	9bdd9f2212	fstp (emulated ESC dd)	fpu	5
+34e68	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+34f3c	cd3746f4	9bdb46f4	fild (emulated ESC db)	fpu	4
+34f51	cd3746f4	9bdb46f4	fild (emulated ESC db)	fpu	4
+34f55	cd380e6852	9bdc0e6852	fmul (emulated ESC dc)	fpu	5
+34f5a	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+34f5d	cd397ef4	9bdd7ef4	fnstsw (emulated ESC dd)	fpu	4
+34f61	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+351b3	cd39872212	9bdd872212	fld (emulated ESC dd)	fpu	5
+351b8	cd380e6052	9bdc0e6052	fmul (emulated ESC dc)	fpu	5
+351c9	cd3b46f4	9bdf46f4	fild (emulated ESC df)	fpu	4
+351cd	cd35e8	9bd9e8	fld1 (emulated ESC d9)	fpu	3
+351d0	cd38266052	9bdc266052	fsub (emulated ESC dc)	fpu	5
+351d5	cd3ac9	9bdec9	fmulp (emulated ESC de)	fpu	3
+351de	cd3b46f4	9bdf46f4	fild (emulated ESC df)	fpu	4
+351e2	cd3af9	9bdef9	fdivp (emulated ESC de)	fpu	3
+351e5	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+351ed	cd399f2212	9bdd9f2212	fstp (emulated ESC dd)	fpu	5
+351f7	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+35207	cd3746f4	9bdb46f4	fild (emulated ESC db)	fpu	4
+3521c	cd3746f4	9bdb46f4	fild (emulated ESC db)	fpu	4
+35220	cd3af9	9bdef9	fdivp (emulated ESC de)	fpu	3
+35223	cd395ef8	9bdd5ef8	fstp (emulated ESC dd)	fpu	4
+35227	cd3946f8	9bdd46f8	fld (emulated ESC dd)	fpu	4
+3522b	cd384ef8	9bdc4ef8	fmul (emulated ESC dc)	fpu	4
+3522f	cd35e8	9bd9e8	fld1 (emulated ESC d9)	fpu	3
+35232	cd38266052	9bdc266052	fsub (emulated ESC dc)	fpu	5
+35237	cd3ac9	9bdec9	fmulp (emulated ESC de)	fpu	3
+3523a	cd34369852	9bd8369852	fdiv (emulated ESC d8)	fpu	5
+3523f	cd395ef8	9bdd5ef8	fstp (emulated ESC dd)	fpu	4
+35248	cd39871a12	9bdd871a12	fld (emulated ESC dd)	fpu	5
+3524d	cd380e6052	9bdc0e6052	fmul (emulated ESC dc)	fpu	5
+35252	cd3846f8	9bdc46f8	fadd (emulated ESC dc)	fpu	4
+3525b	cd399f1a12	9bdd9f1a12	fstp (emulated ESC dd)	fpu	5
+35265	cd39872212	9bdd872212	fld (emulated ESC dd)	fpu	5
+3526f	cd38a71a12	9bdca71a12	fsub (emulated ESC dc)	fpu	5
+35274	cd380e9051	9bdc0e9051	fmul (emulated ESC dc)	fpu	5
+35279	cd35e8	9bd9e8	fld1 (emulated ESC d9)	fpu	3
+3527c	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+35292	cd3746f4	9bdb46f4	fild (emulated ESC db)	fpu	4
+35296	cd3ac9	9bdec9	fmulp (emulated ESC de)	fpu	3
+35d95	cd3b46fa	9bdf46fa	fild (emulated ESC df)	fpu	4
+35d99	cd380eda50	9bdc0eda50	fmul (emulated ESC dc)	fpu	5
+35e80	cd3b46fa	9bdf46fa	fild (emulated ESC df)	fpu	4
+35e84	cd395ef2	9bdd5ef2	fstp (emulated ESC dd)	fpu	4
+35e8d	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+35ea0	cd3b46fa	9bdf46fa	fild (emulated ESC df)	fpu	4
+35ea4	cd395eea	9bdd5eea	fstp (emulated ESC dd)	fpu	4
+35ea8	cd3946f2	9bdd46f2	fld (emulated ESC dd)	fpu	4
+35eac	cd384ef2	9bdc4ef2	fmul (emulated ESC dc)	fpu	4
+35eb0	cd3946ea	9bdd46ea	fld (emulated ESC dd)	fpu	4
+35eb4	cd384eea	9bdc4eea	fmul (emulated ESC dc)	fpu	4
+35eb8	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+35ebe	cd395edc	9bdd5edc	fstp (emulated ESC dd)	fpu	4
+35ec2	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+35ecc	cd395ef2	9bdd5ef2	fstp (emulated ESC dd)	fpu	4
+35ed0	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+35ed8	cd3b46fa	9bdf46fa	fild (emulated ESC df)	fpu	4
+35edc	cd385ef2	9bdc5ef2	fcomp (emulated ESC dc)	fpu	4
+35ee0	cd397efa	9bdd7efa	fnstsw (emulated ESC dd)	fpu	4
+35ee4	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+35ef2	cd3b46fa	9bdf46fa	fild (emulated ESC df)	fpu	4
+35ef6	cd3866f2	9bdc66f2	fsub (emulated ESC dc)	fpu	4
+35efa	cd340eaa52	9bd80eaa52	fmul (emulated ESC d8)	fpu	5
+35f05	cd3b46fa	9bdf46fa	fild (emulated ESC df)	fpu	4
+35f09	cd3af9	9bdef9	fdivp (emulated ESC de)	fpu	3
+35feb	cd3b46fc	9bdf46fc	fild (emulated ESC df)	fpu	4
+35fef	cd380eda50	9bdc0eda50	fmul (emulated ESC dc)	fpu	5
+3622a	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+36232	cd395eec	9bdd5eec	fstp (emulated ESC dd)	fpu	4
+3623b	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+36243	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+3624e	cd3b46f8	9bdf46f8	fild (emulated ESC df)	fpu	4
+36252	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+36258	cd395ee4	9bdd5ee4	fstp (emulated ESC dd)	fpu	4
+36260	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+3632a	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+3632d	cd395eca	9bdd5eca	fstp (emulated ESC dd)	fpu	4
+36333	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+363df	cd3984ae52	9bdd84ae52	fld (emulated ESC dd)	fpu	5
+363e4	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+363ed	cd3987ae52	9bdd87ae52	fld (emulated ESC dd)	fpu	5
+363f2	cd3846ca	9bdc46ca	fadd (emulated ESC dc)	fpu	4
+363f6	cd395eca	9bdd5eca	fstp (emulated ESC dd)	fpu	4
+36407	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+3640a	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+3640e	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+36419	cd3946ca	9bdd46ca	fld (emulated ESC dd)	fpu	4
+3641d	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+36420	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+36423	cd397ec8	9bdd7ec8	fnstsw (emulated ESC dd)	fpu	4
+36427	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+37455	cd395ed2	9bdd5ed2	fstp (emulated ESC dd)	fpu	4
+37459	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+37463	cd395ee2	9bdd5ee2	fstp (emulated ESC dd)	fpu	4
+37467	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+3746f	cd3946e2	9bdd46e2	fld (emulated ESC dd)	fpu	4
+37473	cd341e8256	9bd81e8256	fcomp (emulated ESC d8)	fpu	5
+37478	cd397eea	9bdd7eea	fnstsw (emulated ESC dd)	fpu	4
+3747c	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+37486	cd35068656	9bd9068656	fld (emulated ESC d9)	fpu	5
+3748b	cd3866e2	9bdc66e2	fsub (emulated ESC dc)	fpu	4
+374ab	cd3946e2	9bdd46e2	fld (emulated ESC dd)	fpu	4
+374af	cd341e8a56	9bd81e8a56	fcomp (emulated ESC d8)	fpu	5
+374b4	cd397eea	9bdd7eea	fnstsw (emulated ESC dd)	fpu	4
+374b8	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+374c2	cd35068e56	9bd9068e56	fld (emulated ESC d9)	fpu	5
+374c7	cd3866e2	9bdc66e2	fsub (emulated ESC dc)	fpu	4
+37c9d	cd395ee2	9bdd5ee2	fstp (emulated ESC dd)	fpu	4
+37ca1	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+37cab	cd395ef2	9bdd5ef2	fstp (emulated ESC dd)	fpu	4
+37caf	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+37cb4	cd3b46f0	9bdf46f0	fild (emulated ESC df)	fpu	4
+37cb8	cd385ef2	9bdc5ef2	fcomp (emulated ESC dc)	fpu	4
+37cbc	cd397ef0	9bdd7ef0	fnstsw (emulated ESC dd)	fpu	4
+37cc0	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+37ccb	cd3b46f0	9bdf46f0	fild (emulated ESC df)	fpu	4
+37ccf	cd3866f2	9bdc66f2	fsub (emulated ESC dc)	fpu	4
+37cd3	cd340e9256	9bd80e9256	fmul (emulated ESC d8)	fpu	5
+37cdb	cd3b46f0	9bdf46f0	fild (emulated ESC df)	fpu	4
+37cdf	cd3af9	9bdef9	fdivp (emulated ESC de)	fpu	3
+37efc	cd3b46f6	9bdf46f6	fild (emulated ESC df)	fpu	4
+37f00	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+37f03	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+37f06	cd397ef6	9bdd7ef6	fnstsw (emulated ESC dd)	fpu	4
+37f0a	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+37f1d	cd3b46f6	9bdf46f6	fild (emulated ESC df)	fpu	4
+37f21	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+37f24	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+37f27	cd397ef6	9bdd7ef6	fnstsw (emulated ESC dd)	fpu	4
+37f2b	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+37f59	cd3b46f6	9bdf46f6	fild (emulated ESC df)	fpu	4
+37f5d	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+37f60	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+37f63	cd397ef6	9bdd7ef6	fnstsw (emulated ESC dd)	fpu	4
+37f67	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+37f7a	cd3b46f6	9bdf46f6	fild (emulated ESC df)	fpu	4
+37f7e	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+37f81	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+37f84	cd397ef6	9bdd7ef6	fnstsw (emulated ESC dd)	fpu	4
+37f88	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+3819d	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+381a1	cd340e9656	9bd80e9656	fmul (emulated ESC d8)	fpu	5
+381b0	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+381b9	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+381c0	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+381c4	cd340e9656	9bd80e9656	fmul (emulated ESC d8)	fpu	5
+381d3	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+381dc	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+381ec	cd3b46ea	9bdf46ea	fild (emulated ESC df)	fpu	4
+381fa	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+38206	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+38216	cd3b46ea	9bdf46ea	fild (emulated ESC df)	fpu	4
+38224	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+3822d	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+38234	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+38238	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+3823b	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+3823e	cd397eea	9bdd7eea	fnstsw (emulated ESC dd)	fpu	4
+38242	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+3825a	cd35069a56	9bd9069a56	fld (emulated ESC d9)	fpu	5
+3825f	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+38268	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+3826f	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+38283	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+382a1	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+382a5	cd35e0	9bd9e0	fchs (emulated ESC d9)	fpu	3
+382b2	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+382b6	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+382fb	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+382ff	cd341e9a56	9bd81e9a56	fcomp (emulated ESC d8)	fpu	5
+38304	cd397eea	9bdd7eea	fnstsw (emulated ESC dd)	fpu	4
+38308	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+3831d	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+38321	cd34269e56	9bd8269e56	fsub (emulated ESC d8)	fpu	5
+38330	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+38339	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+38340	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+3834e	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+38352	cd3436a256	9bd836a256	fdiv (emulated ESC d8)	fpu	5
+38357	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+3835a	cd395ee2	9bdd5ee2	fstp (emulated ESC dd)	fpu	4
+38363	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+3836a	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+38378	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+3837c	cd3436a256	9bd836a256	fdiv (emulated ESC d8)	fpu	5
+38381	cd3ae9	9bdee9	fsubp (emulated ESC de)	fpu	3
+38384	cd395eda	9bdd5eda	fstp (emulated ESC dd)	fpu	4
+38388	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+3838f	cd3946e2	9bdd46e2	fld (emulated ESC dd)	fpu	4
+383a2	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+383b1	cd3946da	9bdd46da	fld (emulated ESC dd)	fpu	4
+383c4	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+383dc	cd3b46ea	9bdf46ea	fild (emulated ESC df)	fpu	4
+383e0	cd385eda	9bdc5eda	fcomp (emulated ESC dc)	fpu	4
+383e4	cd397eea	9bdd7eea	fnstsw (emulated ESC dd)	fpu	4
+383e8	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+383f6	cd3b46ea	9bdf46ea	fild (emulated ESC df)	fpu	4
+383fa	cd385eda	9bdc5eda	fcomp (emulated ESC dc)	fpu	4
+383fe	cd397eea	9bdd7eea	fnstsw (emulated ESC dd)	fpu	4
+38402	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+3840a	cd3906a656	9bdd06a656	fld (emulated ESC dd)	fpu	5
+3840f	cd395ee2	9bdd5ee2	fstp (emulated ESC dd)	fpu	4
+38413	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+3841e	cd3b46ea	9bdf46ea	fild (emulated ESC df)	fpu	4
+38422	cd385ee2	9bdc5ee2	fcomp (emulated ESC dc)	fpu	4
+38426	cd397eea	9bdd7eea	fnstsw (emulated ESC dd)	fpu	4
+3842a	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+38438	cd3b46ea	9bdf46ea	fild (emulated ESC df)	fpu	4
+3843c	cd385ee2	9bdc5ee2	fcomp (emulated ESC dc)	fpu	4
+38440	cd397eea	9bdd7eea	fnstsw (emulated ESC dd)	fpu	4
+38444	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+38453	cd3906a656	9bdd06a656	fld (emulated ESC dd)	fpu	5
+38458	cd395ee2	9bdd5ee2	fstp (emulated ESC dd)	fpu	4
+3845c	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+38466	cd3b46ea	9bdf46ea	fild (emulated ESC df)	fpu	4
+3846a	cd385ee2	9bdc5ee2	fcomp (emulated ESC dc)	fpu	4
+3846e	cd397eea	9bdd7eea	fnstsw (emulated ESC dd)	fpu	4
+38472	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+38480	cd3b46ea	9bdf46ea	fild (emulated ESC df)	fpu	4
+3848a	cd3b46ea	9bdf46ea	fild (emulated ESC df)	fpu	4
+3848e	cd3866e2	9bdc66e2	fsub (emulated ESC dc)	fpu	4
+38492	cd35e8	9bd9e8	fld1 (emulated ESC d9)	fpu	3
+38495	cd3ae9	9bdee9	fsubp (emulated ESC de)	fpu	3
+38498	cd3ae9	9bdee9	fsubp (emulated ESC de)	fpu	3
+384a3	cd3b46ea	9bdf46ea	fild (emulated ESC df)	fpu	4
+384ad	cd3b46ea	9bdf46ea	fild (emulated ESC df)	fpu	4
+384b1	cd386ee2	9bdc6ee2	fsubr (emulated ESC dc)	fpu	4
+384b5	cd35e8	9bd9e8	fld1 (emulated ESC d9)	fpu	3
+384b8	cd3ae9	9bdee9	fsubp (emulated ESC de)	fpu	3
+384bb	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+384be	cd395ee2	9bdd5ee2	fstp (emulated ESC dd)	fpu	4
+384c2	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+384c4	cd3946e2	9bdd46e2	fld (emulated ESC dd)	fpu	4
+384c8	cd381ea656	9bdc1ea656	fcomp (emulated ESC dc)	fpu	5
+384cd	cd397eea	9bdd7eea	fnstsw (emulated ESC dd)	fpu	4
+384d1	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+384d9	cd3946da	9bdd46da	fld (emulated ESC dd)	fpu	4
+384e3	cd3946e2	9bdd46e2	fld (emulated ESC dd)	fpu	4
+38506	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+38510	cd3b46ea	9bdf46ea	fild (emulated ESC df)	fpu	4
+38514	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+38517	cd397eea	9bdd7eea	fnstsw (emulated ESC dd)	fpu	4
+3851b	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+38530	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+3853a	cd3b46ea	9bdf46ea	fild (emulated ESC df)	fpu	4
+3853e	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+38541	cd397eea	9bdd7eea	fnstsw (emulated ESC dd)	fpu	4
+38545	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+38557	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+38561	cd3b46ea	9bdf46ea	fild (emulated ESC df)	fpu	4
+38565	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+38568	cd397eea	9bdd7eea	fnstsw (emulated ESC dd)	fpu	4
+3856c	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+3857e	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+38588	cd3b46ea	9bdf46ea	fild (emulated ESC df)	fpu	4
+3858c	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+3858f	cd397eea	9bdd7eea	fnstsw (emulated ESC dd)	fpu	4
+38593	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+385a5	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+385b9	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+385d5	cd35069a56	9bd9069a56	fld (emulated ESC d9)	fpu	5
+385da	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+385e2	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+385f8	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+3860c	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+38630	cd3946da	9bdd46da	fld (emulated ESC dd)	fpu	4
+3863a	cd3946e2	9bdd46e2	fld (emulated ESC dd)	fpu	4
+38655	cd3946e2	9bdd46e2	fld (emulated ESC dd)	fpu	4
+38659	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+38662	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+38669	cd3946da	9bdd46da	fld (emulated ESC dd)	fpu	4
+3866d	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+38671	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+3aa1f	cd3b46ce	9bdf46ce	fild (emulated ESC df)	fpu	4
+3aa36	cd3746ce	9bdb46ce	fild (emulated ESC db)	fpu	4
+3aa3a	cd3ac9	9bdec9	fmulp (emulated ESC de)	fpu	3
+3aa49	cd3b46ce	9bdf46ce	fild (emulated ESC df)	fpu	4
+3aa4d	cd3af9	9bdef9	fdivp (emulated ESC de)	fpu	3
+3aa50	cd380e2058	9bdc0e2058	fmul (emulated ESC dc)	fpu	5
+3af48	cd3b46f4	9bdf46f4	fild (emulated ESC df)	fpu	4
+3af4c	cd34363058	9bd8363058	fdiv (emulated ESC d8)	fpu	5
+3af51	cd395ef6	9bdd5ef6	fstp (emulated ESC dd)	fpu	4
+3af57	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+3af63	cd3b46f4	9bdf46f4	fild (emulated ESC df)	fpu	4
+3af67	cd384ef6	9bdc4ef6	fmul (emulated ESC dc)	fpu	4
+3af7b	cd3b46f4	9bdf46f4	fild (emulated ESC df)	fpu	4
+3af7f	cd384ef6	9bdc4ef6	fmul (emulated ESC dc)	fpu	4
+3af93	cd3b46f4	9bdf46f4	fild (emulated ESC df)	fpu	4
+3af97	cd384ef6	9bdc4ef6	fmul (emulated ESC dc)	fpu	4
+3b3ee	cd3b46fe	9bdf46fe	fild (emulated ESC df)	fpu	4
+3b401	cd3b46fe	9bdf46fe	fild (emulated ESC df)	fpu	4
+3b405	cd3af9	9bdef9	fdivp (emulated ESC de)	fpu	3
+3b408	cd340e3058	9bd80e3058	fmul (emulated ESC d8)	fpu	5
+3be92	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+3be97	cd3946ec	9bdd46ec	fld (emulated ESC dd)	fpu	4
+3be9b	cd340e6058	9bd80e6058	fmul (emulated ESC d8)	fpu	5
+3bea0	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+3bea6	cd395ee0	9bdd5ee0	fstp (emulated ESC dd)	fpu	4
+3beaf	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+3beb7	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+3bebc	cd3946f4	9bdd46f4	fld (emulated ESC dd)	fpu	4
+3bec0	cd340e6058	9bd80e6058	fmul (emulated ESC d8)	fpu	5
+3bec5	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+3becb	cd395ed8	9bdd5ed8	fstp (emulated ESC dd)	fpu	4
+3bed3	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+3c0e8	cd3746fc	9bdb46fc	fild (emulated ESC db)	fpu	4
+3c0ec	cd3436e05e	9bd836e05e	fdiv (emulated ESC d8)	fpu	5
+3c113	cd3b46f6	9bdf46f6	fild (emulated ESC df)	fpu	4
+3c117	cd3436e45e	9bd836e45e	fdiv (emulated ESC d8)	fpu	5
+3c11c	cd395ef8	9bdd5ef8	fstp (emulated ESC dd)	fpu	4
+3c120	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+3c127	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+3c12b	cd386ef8	9bdc6ef8	fsubr (emulated ESC dc)	fpu	4
+3c12f	cd395ef8	9bdd5ef8	fstp (emulated ESC dd)	fpu	4
+3c133	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+3c13a	cd3946f8	9bdd46f8	fld (emulated ESC dd)	fpu	4
+3c13e	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+3c141	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+3c144	cd397ef6	9bdd7ef6	fnstsw (emulated ESC dd)	fpu	4
+3c148	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+3c177	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+3c17a	cd395ef8	9bdd5ef8	fstp (emulated ESC dd)	fpu	4
+3c180	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+3c18e	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+3c192	cd3846f8	9bdc46f8	fadd (emulated ESC dc)	fpu	4
+3c196	cd395ef8	9bdd5ef8	fstp (emulated ESC dd)	fpu	4
+3c19a	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+3c1a1	cd3946f8	9bdd46f8	fld (emulated ESC dd)	fpu	4
+3c1a5	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+3c1a8	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+3c1ab	cd397ef6	9bdd7ef6	fnstsw (emulated ESC dd)	fpu	4
+3c1af	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+3c1b7	cd35e8	9bd9e8	fld1 (emulated ESC d9)	fpu	3
+3c1ba	cd3876f8	9bdc76f8	fdiv (emulated ESC dc)	fpu	4
+3c1be	cd395ef8	9bdd5ef8	fstp (emulated ESC dd)	fpu	4
+3c1c4	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+3c1d2	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+3c1d6	cd384ef8	9bdc4ef8	fmul (emulated ESC dc)	fpu	4
+3c1e4	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+3c1e8	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+3c1f8	cd35e8	9bd9e8	fld1 (emulated ESC d9)	fpu	3
+3c1fb	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+3c1ff	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+3c221	cd390608ec	9bdd0608ec	fld (emulated ESC dd)	fpu	5
+3c233	cd340ee85e	9bd80ee85e	fmul (emulated ESC d8)	fpu	5
+3c238	cd35e8	9bd9e8	fld1 (emulated ESC d9)	fpu	3
+3c23b	cd3ae9	9bdee9	fsubp (emulated ESC de)	fpu	3
+3c23e	cd395ef0	9bdd5ef0	fstp (emulated ESC dd)	fpu	4
+3c242	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+3c248	cd340ee85e	9bd80ee85e	fmul (emulated ESC d8)	fpu	5
+3c24d	cd35e8	9bd9e8	fld1 (emulated ESC d9)	fpu	3
+3c250	cd3ae9	9bdee9	fsubp (emulated ESC de)	fpu	3
+3c253	cd395ee8	9bdd5ee8	fstp (emulated ESC dd)	fpu	4
+3c257	cd3946f0	9bdd46f0	fld (emulated ESC dd)	fpu	4
+3c25b	cd384ef0	9bdc4ef0	fmul (emulated ESC dc)	fpu	4
+3c25f	cd3946e8	9bdd46e8	fld (emulated ESC dd)	fpu	4
+3c263	cd384ee8	9bdc4ee8	fmul (emulated ESC dc)	fpu	4
+3c267	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+3c26a	cd395ef8	9bdd5ef8	fstp (emulated ESC dd)	fpu	4
+3c26e	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+3c270	cd3946f8	9bdd46f8	fld (emulated ESC dd)	fpu	4
+3c274	cd35e8	9bd9e8	fld1 (emulated ESC d9)	fpu	3
+3c277	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+3c27a	cd397ede	9bdd7ede	fnstsw (emulated ESC dd)	fpu	4
+3c27e	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+3c286	cd3946f8	9bdd46f8	fld (emulated ESC dd)	fpu	4
+3c28d	cd395ed6	9bdd5ed6	fstp (emulated ESC dd)	fpu	4
+3c291	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+3c29b	cd380eec5e	9bdc0eec5e	fmul (emulated ESC dc)	fpu	5
+3c2a0	cd3876f8	9bdc76f8	fdiv (emulated ESC dc)	fpu	4
+3c2a7	cd395ed6	9bdd5ed6	fstp (emulated ESC dd)	fpu	4
+3c2ab	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+3c2b5	cd395ef8	9bdd5ef8	fstp (emulated ESC dd)	fpu	4
+3c2b9	cd3946f0	9bdd46f0	fld (emulated ESC dd)	fpu	4
+3c2bd	cd384ef8	9bdc4ef8	fmul (emulated ESC dc)	fpu	4
+3c2c1	cd395ee0	9bdd5ee0	fstp (emulated ESC dd)	fpu	4
+3c2c5	cd3946e8	9bdd46e8	fld (emulated ESC dd)	fpu	4
+3c2c9	cd384ef8	9bdc4ef8	fmul (emulated ESC dc)	fpu	4
+3c2cd	cd391e08ec	9bdd1e08ec	fstp (emulated ESC dd)	fpu	5
+3c2d2	cd3946e0	9bdd46e0	fld (emulated ESC dd)	fpu	4
+3c2d6	cd3436f45e	9bd836f45e	fdiv (emulated ESC d8)	fpu	5
+3c2db	cd3406f85e	9bd806f85e	fadd (emulated ESC d8)	fpu	5
+3c2e0	cd395ee0	9bdd5ee0	fstp (emulated ESC dd)	fpu	4
+3c2e4	cd390608ec	9bdd0608ec	fld (emulated ESC dd)	fpu	5
+3c2e9	cd3436f45e	9bd836f45e	fdiv (emulated ESC d8)	fpu	5
+3c2ee	cd3406f85e	9bd806f85e	fadd (emulated ESC d8)	fpu	5
+3c2f3	cd391e08ec	9bdd1e08ec	fstp (emulated ESC dd)	fpu	5
+3c2f8	cd3946e0	9bdd46e0	fld (emulated ESC dd)	fpu	4
+3c2fc	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+3c2ff	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+3c302	cd397ede	9bdd7ede	fnstsw (emulated ESC dd)	fpu	4
+3c306	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+3c30e	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+3c311	cd395ee0	9bdd5ee0	fstp (emulated ESC dd)	fpu	4
+3c315	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+3c319	cd3946e0	9bdd46e0	fld (emulated ESC dd)	fpu	4
+3c31d	cd35e8	9bd9e8	fld1 (emulated ESC d9)	fpu	3
+3c320	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+3c323	cd397ede	9bdd7ede	fnstsw (emulated ESC dd)	fpu	4
+3c327	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+3c32f	cd35e8	9bd9e8	fld1 (emulated ESC d9)	fpu	3
+3c332	cd395ee0	9bdd5ee0	fstp (emulated ESC dd)	fpu	4
+3c336	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+3c338	cd390608ec	9bdd0608ec	fld (emulated ESC dd)	fpu	5
+3c33d	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+3c340	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+3c343	cd397ede	9bdd7ede	fnstsw (emulated ESC dd)	fpu	4
+3c347	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+3c34f	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+3c352	cd391e08ec	9bdd1e08ec	fstp (emulated ESC dd)	fpu	5
+3c357	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+3c35b	cd390608ec	9bdd0608ec	fld (emulated ESC dd)	fpu	5
+3c360	cd35e8	9bd9e8	fld1 (emulated ESC d9)	fpu	3
+3c363	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+3c366	cd397ede	9bdd7ede	fnstsw (emulated ESC dd)	fpu	4
+3c36a	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+3c372	cd35e8	9bd9e8	fld1 (emulated ESC d9)	fpu	3
+3c375	cd391e08ec	9bdd1e08ec	fstp (emulated ESC dd)	fpu	5
+3c37a	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+3c37c	cd3946e0	9bdd46e0	fld (emulated ESC dd)	fpu	4
+3c397	cd3426f85e	9bd826f85e	fsub (emulated ESC d8)	fpu	5
+3c39c	cd395ef8	9bdd5ef8	fstp (emulated ESC dd)	fpu	4
+3c3a0	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+3c3a6	cd3426f85e	9bd826f85e	fsub (emulated ESC d8)	fpu	5
+3c3ab	cd395ef0	9bdd5ef0	fstp (emulated ESC dd)	fpu	4
+3c3af	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+3c3b5	cd3426f85e	9bd826f85e	fsub (emulated ESC d8)	fpu	5
+3c3ba	cd395ee8	9bdd5ee8	fstp (emulated ESC dd)	fpu	4
+3c3be	cd3946f8	9bdd46f8	fld (emulated ESC dd)	fpu	4
+3c3c2	cd384ef8	9bdc4ef8	fmul (emulated ESC dc)	fpu	4
+3c3c6	cd3946f0	9bdd46f0	fld (emulated ESC dd)	fpu	4
+3c3ca	cd384ef0	9bdc4ef0	fmul (emulated ESC dc)	fpu	4
+3c3ce	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+3c3d1	cd3946e8	9bdd46e8	fld (emulated ESC dd)	fpu	4
+3c3d5	cd384ee8	9bdc4ee8	fmul (emulated ESC dc)	fpu	4
+3c3d9	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+3c3dc	cd395ee8	9bdd5ee8	fstp (emulated ESC dd)	fpu	4
+3c3e0	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+3c3e2	cd3946e8	9bdd46e8	fld (emulated ESC dd)	fpu	4
+3c3e6	cd381efc5e	9bdc1efc5e	fcomp (emulated ESC dc)	fpu	5
+3c3eb	cd397ee6	9bdd7ee6	fnstsw (emulated ESC dd)	fpu	4
+3c3ef	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+3c3f7	cd3946f8	9bdd46f8	fld (emulated ESC dd)	fpu	4
+3c3fb	cd3876e8	9bdc76e8	fdiv (emulated ESC dc)	fpu	4
+3c402	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+3c406	cd3946f0	9bdd46f0	fld (emulated ESC dd)	fpu	4
+3c40a	cd3876e8	9bdc76e8	fdiv (emulated ESC dc)	fpu	4
+3c411	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+3c415	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+3c52e	cd3b46e8	9bdf46e8	fild (emulated ESC df)	fpu	4
+3c532	cd3ac9	9bdec9	fmulp (emulated ESC de)	fpu	3
+3f230	cd3906f060	9bdd06f060	fld (emulated ESC dd)	fpu	5
+3f235	cd395ef4	9bdd5ef4	fstp (emulated ESC dd)	fpu	4
+3f239	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+3f245	cd3b46f0	9bdf46f0	fild (emulated ESC df)	fpu	4
+3f249	cd384ef4	9bdc4ef4	fmul (emulated ESC dc)	fpu	4
+3f25d	cd3b46f0	9bdf46f0	fild (emulated ESC df)	fpu	4
+3f261	cd384ef4	9bdc4ef4	fmul (emulated ESC dc)	fpu	4
+3f275	cd3b46f0	9bdf46f0	fild (emulated ESC df)	fpu	4
+3f279	cd384ef4	9bdc4ef4	fmul (emulated ESC dc)	fpu	4
+3f792	cd3b46f8	9bdf46f8	fild (emulated ESC df)	fpu	4
+3f796	cd380eda50	9bdc0eda50	fmul (emulated ESC dc)	fpu	5
+3f93e	cd3b46e6	9bdf46e6	fild (emulated ESC df)	fpu	4
+3f942	cd380e0061	9bdc0e0061	fmul (emulated ESC dc)	fpu	5
+3f947	cd395ef8	9bdd5ef8	fstp (emulated ESC dd)	fpu	4
+3f94b	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+3f953	cd3b46e6	9bdf46e6	fild (emulated ESC df)	fpu	4
+3f957	cd380e0061	9bdc0e0061	fmul (emulated ESC dc)	fpu	5
+3f95c	cd395ef0	9bdd5ef0	fstp (emulated ESC dd)	fpu	4
+3f961	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+3f96c	cd3946f8	9bdd46f8	fld (emulated ESC dd)	fpu	4
+3f973	cd395ed2	9bdd5ed2	fstp (emulated ESC dd)	fpu	4
+3f977	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+3f988	cd3b46e6	9bdf46e6	fild (emulated ESC df)	fpu	4
+3f98c	cd3ac9	9bdec9	fmulp (emulated ESC de)	fpu	3
+3f995	cd3946f8	9bdd46f8	fld (emulated ESC dd)	fpu	4
+3f99c	cd395ed0	9bdd5ed0	fstp (emulated ESC dd)	fpu	4
+3f9a0	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+3f9ad	cd3b46e6	9bdf46e6	fild (emulated ESC df)	fpu	4
+3f9b1	cd3ac9	9bdec9	fmulp (emulated ESC de)	fpu	3
+3f9f3	cd3946f8	9bdd46f8	fld (emulated ESC dd)	fpu	4
+3f9fa	cd395ed2	9bdd5ed2	fstp (emulated ESC dd)	fpu	4
+3f9fe	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+3fa0f	cd3b46e6	9bdf46e6	fild (emulated ESC df)	fpu	4
+3fa13	cd3ac9	9bdec9	fmulp (emulated ESC de)	fpu	3
+3fa1c	cd3946f8	9bdd46f8	fld (emulated ESC dd)	fpu	4
+3fa23	cd395ed0	9bdd5ed0	fstp (emulated ESC dd)	fpu	4
+3fa27	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+3fa34	cd3b46e6	9bdf46e6	fild (emulated ESC df)	fpu	4
+3fa38	cd3ac9	9bdec9	fmulp (emulated ESC de)	fpu	3
+3fa73	cd39060861	9bdd060861	fld (emulated ESC dd)	fpu	5
+3fa78	cd3846f8	9bdc46f8	fadd (emulated ESC dc)	fpu	4
+3fa7c	cd395ef8	9bdd5ef8	fstp (emulated ESC dd)	fpu	4
+3fa80	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+3fa82	cd3946f8	9bdd46f8	fld (emulated ESC dd)	fpu	4
+3fa86	cd385ef0	9bdc5ef0	fcomp (emulated ESC dc)	fpu	4
+3fa8a	cd397ee6	9bdd7ee6	fnstsw (emulated ESC dd)	fpu	4
+3fa8e	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+3faa3	cd3946f0	9bdd46f0	fld (emulated ESC dd)	fpu	4
+3faaa	cd395ed2	9bdd5ed2	fstp (emulated ESC dd)	fpu	4
+3faae	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+3fabf	cd3b46e6	9bdf46e6	fild (emulated ESC df)	fpu	4
+3fac3	cd3ac9	9bdec9	fmulp (emulated ESC de)	fpu	3
+3facc	cd3946f0	9bdd46f0	fld (emulated ESC dd)	fpu	4
+3fad3	cd395ed0	9bdd5ed0	fstp (emulated ESC dd)	fpu	4
+3fad7	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+3fae4	cd3b46e6	9bdf46e6	fild (emulated ESC df)	fpu	4
+3fae8	cd3ac9	9bdec9	fmulp (emulated ESC de)	fpu	3
+3fc79	cd3906dce4	9bdd06dce4	fld (emulated ESC dd)	fpu	5
+3fc7e	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+3fc81	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+3fc84	cd397ef6	9bdd7ef6	fnstsw (emulated ESC dd)	fpu	4
+3fc88	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+3fdb5	cd35061861	9bd9061861	fld (emulated ESC d9)	fpu	5
+3fdbd	cd395ee0	9bdd5ee0	fstp (emulated ESC dd)	fpu	4
+3fdc1	cd35061861	9bd9061861	fld (emulated ESC d9)	fpu	5
+3fdc9	cd395ed8	9bdd5ed8	fstp (emulated ESC dd)	fpu	4
+3fdcd	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+3fe76	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+3fe91	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+3feb3	cd3906acce	9bdd06acce	fld (emulated ESC dd)	fpu	5
+3feb8	cd340e1c61	9bd80e1c61	fmul (emulated ESC d8)	fpu	5
+3febd	cd38061061	9bdc061061	fadd (emulated ESC dc)	fpu	5
+3fec2	cd391e1061	9bdd1e1061	fstp (emulated ESC dd)	fpu	5
+4005a	cd35e8	9bd9e8	fld1 (emulated ESC d9)	fpu	3
+4005d	cd382e1061	9bdc2e1061	fsubr (emulated ESC dc)	fpu	5
+40062	cd391e1061	9bdd1e1061	fstp (emulated ESC dd)	fpu	5
+40067	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+40069	cd39061061	9bdd061061	fld (emulated ESC dd)	fpu	5
+4006e	cd35e8	9bd9e8	fld1 (emulated ESC d9)	fpu	3
+40071	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+40074	cd397ef6	9bdd7ef6	fnstsw (emulated ESC dd)	fpu	4
+40078	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+40092	cd3b46f6	9bdf46f6	fild (emulated ESC df)	fpu	4
+40096	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+4009b	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+400ac	cd3b46f6	9bdf46f6	fild (emulated ESC df)	fpu	4
+400b0	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+400b5	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+409a5	cd3b46f4	9bdf46f4	fild (emulated ESC df)	fpu	4
+409a9	cd395ef8	9bdd5ef8	fstp (emulated ESC dd)	fpu	4
+409af	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+409de	cd3746f4	9bdb46f4	fild (emulated ESC db)	fpu	4
+409e2	cd3846f8	9bdc46f8	fadd (emulated ESC dc)	fpu	4
+409e6	cd395ef8	9bdd5ef8	fstp (emulated ESC dd)	fpu	4
+409f0	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+409fb	cd3b46f4	9bdf46f4	fild (emulated ESC df)	fpu	4
+409ff	cd3846f8	9bdc46f8	fadd (emulated ESC dc)	fpu	4
+40a03	cd395ef8	9bdd5ef8	fstp (emulated ESC dd)	fpu	4
+40a07	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+40a26	cd3b46f4	9bdf46f4	fild (emulated ESC df)	fpu	4
+40a2a	cd395ef8	9bdd5ef8	fstp (emulated ESC dd)	fpu	4
+40a2e	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+40a47	cd3b46f4	9bdf46f4	fild (emulated ESC df)	fpu	4
+40a4b	cd387ef8	9bdc7ef8	fdivr (emulated ESC dc)	fpu	4
+40f6b	cd39064461	9bdd064461	fld (emulated ESC dd)	fpu	5
+40f70	cd391e3c61	9bdd1e3c61	fstp (emulated ESC dd)	fpu	5
+40f75	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+40f99	cd3746fc	9bdb46fc	fild (emulated ESC db)	fpu	4
+40f9d	cd380e3c61	9bdc0e3c61	fmul (emulated ESC dc)	fpu	5
+40fb0	cd3b46fc	9bdf46fc	fild (emulated ESC df)	fpu	4
+40fb4	cd3af9	9bdef9	fdivp (emulated ESC de)	fpu	3
+411ac	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+411e2	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+413cc	cd35e8	9bd9e8	fld1 (emulated ESC d9)	fpu	3
+413d2	cd395ed8	9bdd5ed8	fstp (emulated ESC dd)	fpu	4
+413d6	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+413ec	cd3b46e8	9bdf46e8	fild (emulated ESC df)	fpu	4
+413f3	cd395ed0	9bdd5ed0	fstp (emulated ESC dd)	fpu	4
+413f7	cd35e8	9bd9e8	fld1 (emulated ESC d9)	fpu	3
+413fa	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+413ff	cd395ec8	9bdd5ec8	fstp (emulated ESC dd)	fpu	4
+41403	cd35e8	9bd9e8	fld1 (emulated ESC d9)	fpu	3
+41406	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+4140b	cd395ec0	9bdd5ec0	fstp (emulated ESC dd)	fpu	4
+41415	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+4170e	cd3b46ea	9bdf46ea	fild (emulated ESC df)	fpu	4
+41720	cd3b46ea	9bdf46ea	fild (emulated ESC df)	fpu	4
+41724	cd3ac9	9bdec9	fmulp (emulated ESC de)	fpu	3
+41731	cd3b46ea	9bdf46ea	fild (emulated ESC df)	fpu	4
+41735	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+41738	cd395eec	9bdd5eec	fstp (emulated ESC dd)	fpu	4
+4173c	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+41759	cd3b46ea	9bdf46ea	fild (emulated ESC df)	fpu	4
+4175d	cd387eec	9bdc7eec	fdivr (emulated ESC dc)	fpu	4
+41761	cd395eec	9bdd5eec	fstp (emulated ESC dd)	fpu	4
+41765	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+41798	cd3946ec	9bdd46ec	fld (emulated ESC dd)	fpu	4
+4179f	cd395ed6	9bdd5ed6	fstp (emulated ESC dd)	fpu	4
+417a3	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+417b3	cd3b46ea	9bdf46ea	fild (emulated ESC df)	fpu	4
+417ba	cd395ece	9bdd5ece	fstp (emulated ESC dd)	fpu	4
+417be	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+417c8	cd395ee2	9bdd5ee2	fstp (emulated ESC dd)	fpu	4
+417cc	cd3946e2	9bdd46e2	fld (emulated ESC dd)	fpu	4
+417d0	cd380e6461	9bdc0e6461	fmul (emulated ESC dc)	fpu	5
+4237a	cd3b46f0	9bdf46f0	fild (emulated ESC df)	fpu	4
+42381	cd395eba	9bdd5eba	fstp (emulated ESC dd)	fpu	4
+42385	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+4238d	cd3b46f0	9bdf46f0	fild (emulated ESC df)	fpu	4
+42394	cd395eb2	9bdd5eb2	fstp (emulated ESC dd)	fpu	4
+42398	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+423a2	cd380e1062	9bdc0e1062	fmul (emulated ESC dc)	fpu	5
+431be	cd39065a6e	9bdd065a6e	fld (emulated ESC dd)	fpu	5
+431c3	cd395ef6	9bdd5ef6	fstp (emulated ESC dd)	fpu	4
+431c7	cd3946f6	9bdd46f6	fld (emulated ESC dd)	fpu	4
+431cb	cd380e5062	9bdc0e5062	fmul (emulated ESC dc)	fpu	5
+431d3	cd395eca	9bdd5eca	fstp (emulated ESC dd)	fpu	4
+431d7	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+4321c	cd3946f6	9bdd46f6	fld (emulated ESC dd)	fpu	4
+43223	cd395eca	9bdd5eca	fstp (emulated ESC dd)	fpu	4
+43227	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+4325e	cd3b46e6	9bdf46e6	fild (emulated ESC df)	fpu	4
+43262	cd342e5862	9bd82e5862	fsubr (emulated ESC d8)	fpu	5
+43267	cd34365c62	9bd8365c62	fdiv (emulated ESC d8)	fpu	5
+4326c	cd395ede	9bdd5ede	fstp (emulated ESC dd)	fpu	4
+43270	cd35e8	9bd9e8	fld1 (emulated ESC d9)	fpu	3
+43273	cd3866de	9bdc66de	fsub (emulated ESC dc)	fpu	4
+43277	cd395ed6	9bdd5ed6	fstp (emulated ESC dd)	fpu	4
+4327b	cd3946d6	9bdd46d6	fld (emulated ESC dd)	fpu	4
+4327f	cd340e6062	9bd80e6062	fmul (emulated ESC d8)	fpu	5
+4328a	cd3946de	9bdd46de	fld (emulated ESC dd)	fpu	4
+4328e	cd340e6462	9bd80e6462	fmul (emulated ESC d8)	fpu	5
+43293	cd3946d6	9bdd46d6	fld (emulated ESC dd)	fpu	4
+43297	cd340e6062	9bd80e6062	fmul (emulated ESC d8)	fpu	5
+4329c	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+432a5	cd3946de	9bdd46de	fld (emulated ESC dd)	fpu	4
+432a9	cd340e6462	9bd80e6462	fmul (emulated ESC d8)	fpu	5
+432ae	cd3946d6	9bdd46d6	fld (emulated ESC dd)	fpu	4
+432b2	cd340e6462	9bd80e6462	fmul (emulated ESC d8)	fpu	5
+432b7	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+432d5	cd3b46e6	9bdf46e6	fild (emulated ESC df)	fpu	4
+432d9	cd342e5862	9bd82e5862	fsubr (emulated ESC d8)	fpu	5
+432de	cd34365c62	9bd8365c62	fdiv (emulated ESC d8)	fpu	5
+432e3	cd395ede	9bdd5ede	fstp (emulated ESC dd)	fpu	4
+432e7	cd35e8	9bd9e8	fld1 (emulated ESC d9)	fpu	3
+432ea	cd3866de	9bdc66de	fsub (emulated ESC dc)	fpu	4
+432ee	cd395ed6	9bdd5ed6	fstp (emulated ESC dd)	fpu	4
+432f2	cd3946de	9bdd46de	fld (emulated ESC dd)	fpu	4
+432f6	cd340e6062	9bd80e6062	fmul (emulated ESC d8)	fpu	5
+432fb	cd3946d6	9bdd46d6	fld (emulated ESC dd)	fpu	4
+432ff	cd340e6462	9bd80e6462	fmul (emulated ESC d8)	fpu	5
+43304	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+4330d	cd3946de	9bdd46de	fld (emulated ESC dd)	fpu	4
+43311	cd340e6062	9bd80e6062	fmul (emulated ESC d8)	fpu	5
+43316	cd3946d6	9bdd46d6	fld (emulated ESC dd)	fpu	4
+4331a	cd340e6862	9bd80e6862	fmul (emulated ESC d8)	fpu	5
+4331f	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+43328	cd3946de	9bdd46de	fld (emulated ESC dd)	fpu	4
+4332c	cd340e6462	9bd80e6462	fmul (emulated ESC d8)	fpu	5
+43331	cd3946d6	9bdd46d6	fld (emulated ESC dd)	fpu	4
+43335	cd340e6862	9bd80e6862	fmul (emulated ESC d8)	fpu	5
+4333a	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+4335e	cd3b46e6	9bdf46e6	fild (emulated ESC df)	fpu	4
+43362	cd342e5862	9bd82e5862	fsubr (emulated ESC d8)	fpu	5
+43367	cd34365c62	9bd8365c62	fdiv (emulated ESC d8)	fpu	5
+4336c	cd395ede	9bdd5ede	fstp (emulated ESC dd)	fpu	4
+43370	cd35e8	9bd9e8	fld1 (emulated ESC d9)	fpu	3
+43373	cd3866de	9bdc66de	fsub (emulated ESC dc)	fpu	4
+43377	cd395ed6	9bdd5ed6	fstp (emulated ESC dd)	fpu	4
+4337b	cd3946de	9bdd46de	fld (emulated ESC dd)	fpu	4
+4337f	cd340e6462	9bd80e6462	fmul (emulated ESC d8)	fpu	5
+43384	cd3946d6	9bdd46d6	fld (emulated ESC dd)	fpu	4
+43388	cd340e6c62	9bd80e6c62	fmul (emulated ESC d8)	fpu	5
+4338d	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+43396	cd3946de	9bdd46de	fld (emulated ESC dd)	fpu	4
+4339a	cd340e6862	9bd80e6862	fmul (emulated ESC d8)	fpu	5
+4339f	cd3946d6	9bdd46d6	fld (emulated ESC dd)	fpu	4
+433a3	cd340e5862	9bd80e5862	fmul (emulated ESC d8)	fpu	5
+433a8	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+433b1	cd3946de	9bdd46de	fld (emulated ESC dd)	fpu	4
+433b5	cd340e6862	9bd80e6862	fmul (emulated ESC d8)	fpu	5
+433ba	cd3946d6	9bdd46d6	fld (emulated ESC dd)	fpu	4
+433be	cd340e5862	9bd80e5862	fmul (emulated ESC d8)	fpu	5
+433c3	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+43492	cd3b46e6	9bdf46e6	fild (emulated ESC df)	fpu	4
+43496	cd34367062	9bd8367062	fdiv (emulated ESC d8)	fpu	5
+4349b	cd395eda	9bdd5eda	fstp (emulated ESC dd)	fpu	4
+4349f	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+434a7	cd3b46e6	9bdf46e6	fild (emulated ESC df)	fpu	4
+434ab	cd384eda	9bdc4eda	fmul (emulated ESC dc)	fpu	4
+434bb	cd3b46e6	9bdf46e6	fild (emulated ESC df)	fpu	4
+434bf	cd384eda	9bdc4eda	fmul (emulated ESC dc)	fpu	4
+434cf	cd3b46e6	9bdf46e6	fild (emulated ESC df)	fpu	4
+434d3	cd384eda	9bdc4eda	fmul (emulated ESC dc)	fpu	4
+43b27	cd39065a6e	9bdd065a6e	fld (emulated ESC dd)	fpu	5
+43b2c	cd395ef8	9bdd5ef8	fstp (emulated ESC dd)	fpu	4
+43b30	cd3946f8	9bdd46f8	fld (emulated ESC dd)	fpu	4
+43b34	cd380e5062	9bdc0e5062	fmul (emulated ESC dc)	fpu	5
+43b3c	cd395eec	9bdd5eec	fstp (emulated ESC dd)	fpu	4
+43b40	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+43b85	cd3946f8	9bdd46f8	fld (emulated ESC dd)	fpu	4
+43b8c	cd395eec	9bdd5eec	fstp (emulated ESC dd)	fpu	4
+43b90	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+43c63	cd3b46fe	9bdf46fe	fild (emulated ESC df)	fpu	4
+43c67	cd342e5862	9bd82e5862	fsubr (emulated ESC d8)	fpu	5
+43c6c	cd34365c62	9bd8365c62	fdiv (emulated ESC d8)	fpu	5
+43c71	cd395ef6	9bdd5ef6	fstp (emulated ESC dd)	fpu	4
+43c75	cd35e8	9bd9e8	fld1 (emulated ESC d9)	fpu	3
+43c78	cd3866f6	9bdc66f6	fsub (emulated ESC dc)	fpu	4
+43c7c	cd395eee	9bdd5eee	fstp (emulated ESC dd)	fpu	4
+43c80	cd3946ee	9bdd46ee	fld (emulated ESC dd)	fpu	4
+43c84	cd340e6062	9bd80e6062	fmul (emulated ESC d8)	fpu	5
+43c8f	cd3946f6	9bdd46f6	fld (emulated ESC dd)	fpu	4
+43c93	cd340e6462	9bd80e6462	fmul (emulated ESC d8)	fpu	5
+43c98	cd3946ee	9bdd46ee	fld (emulated ESC dd)	fpu	4
+43c9c	cd340e6062	9bd80e6062	fmul (emulated ESC d8)	fpu	5
+43ca1	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+43caa	cd3946f6	9bdd46f6	fld (emulated ESC dd)	fpu	4
+43cae	cd340e6462	9bd80e6462	fmul (emulated ESC d8)	fpu	5
+43cb3	cd3946ee	9bdd46ee	fld (emulated ESC dd)	fpu	4
+43cb7	cd340e6462	9bd80e6462	fmul (emulated ESC d8)	fpu	5
+43cbc	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+43cda	cd3b46fe	9bdf46fe	fild (emulated ESC df)	fpu	4
+43cde	cd342e5862	9bd82e5862	fsubr (emulated ESC d8)	fpu	5
+43ce3	cd34365c62	9bd8365c62	fdiv (emulated ESC d8)	fpu	5
+43ce8	cd395ef6	9bdd5ef6	fstp (emulated ESC dd)	fpu	4
+43cec	cd35e8	9bd9e8	fld1 (emulated ESC d9)	fpu	3
+43cef	cd3866f6	9bdc66f6	fsub (emulated ESC dc)	fpu	4
+43cf3	cd395eee	9bdd5eee	fstp (emulated ESC dd)	fpu	4
+43cf7	cd3946f6	9bdd46f6	fld (emulated ESC dd)	fpu	4
+43cfb	cd340e6062	9bd80e6062	fmul (emulated ESC d8)	fpu	5
+43d00	cd3946ee	9bdd46ee	fld (emulated ESC dd)	fpu	4
+43d04	cd340e6462	9bd80e6462	fmul (emulated ESC d8)	fpu	5
+43d09	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+43d12	cd3946f6	9bdd46f6	fld (emulated ESC dd)	fpu	4
+43d16	cd340e6062	9bd80e6062	fmul (emulated ESC d8)	fpu	5
+43d1b	cd3946ee	9bdd46ee	fld (emulated ESC dd)	fpu	4
+43d1f	cd340e6862	9bd80e6862	fmul (emulated ESC d8)	fpu	5
+43d24	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+43d2d	cd3946f6	9bdd46f6	fld (emulated ESC dd)	fpu	4
+43d31	cd340e6462	9bd80e6462	fmul (emulated ESC d8)	fpu	5
+43d36	cd3946ee	9bdd46ee	fld (emulated ESC dd)	fpu	4
+43d3a	cd340e6862	9bd80e6862	fmul (emulated ESC d8)	fpu	5
+43d3f	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+43d63	cd3b46fe	9bdf46fe	fild (emulated ESC df)	fpu	4
+43d67	cd342e5862	9bd82e5862	fsubr (emulated ESC d8)	fpu	5
+43d6c	cd34365c62	9bd8365c62	fdiv (emulated ESC d8)	fpu	5
+43d71	cd395ef6	9bdd5ef6	fstp (emulated ESC dd)	fpu	4
+43d75	cd35e8	9bd9e8	fld1 (emulated ESC d9)	fpu	3
+43d78	cd3866f6	9bdc66f6	fsub (emulated ESC dc)	fpu	4
+43d7c	cd395eee	9bdd5eee	fstp (emulated ESC dd)	fpu	4
+43d80	cd3946f6	9bdd46f6	fld (emulated ESC dd)	fpu	4
+43d84	cd340e6462	9bd80e6462	fmul (emulated ESC d8)	fpu	5
+43d89	cd3946ee	9bdd46ee	fld (emulated ESC dd)	fpu	4
+43d8d	cd340e6c62	9bd80e6c62	fmul (emulated ESC d8)	fpu	5
+43d92	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+43d9b	cd3946f6	9bdd46f6	fld (emulated ESC dd)	fpu	4
+43d9f	cd340e6862	9bd80e6862	fmul (emulated ESC d8)	fpu	5
+43da4	cd3946ee	9bdd46ee	fld (emulated ESC dd)	fpu	4
+43da8	cd340e5862	9bd80e5862	fmul (emulated ESC d8)	fpu	5
+43dad	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+43db6	cd3946f6	9bdd46f6	fld (emulated ESC dd)	fpu	4
+43dba	cd340e6862	9bd80e6862	fmul (emulated ESC d8)	fpu	5
+43dbf	cd3946ee	9bdd46ee	fld (emulated ESC dd)	fpu	4
+43dc3	cd340e5862	9bd80e5862	fmul (emulated ESC d8)	fpu	5
+43dc8	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+43f2e	cd3b46fa	9bdf46fa	fild (emulated ESC df)	fpu	4
+43f32	cd34367062	9bd8367062	fdiv (emulated ESC d8)	fpu	5
+43f37	cd395ef2	9bdd5ef2	fstp (emulated ESC dd)	fpu	4
+43f3b	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+43f43	cd3b46fa	9bdf46fa	fild (emulated ESC df)	fpu	4
+43f47	cd384ef2	9bdc4ef2	fmul (emulated ESC dc)	fpu	4
+43f57	cd3b46fa	9bdf46fa	fild (emulated ESC df)	fpu	4
+43f5b	cd384ef2	9bdc4ef2	fmul (emulated ESC dc)	fpu	4
+43f6b	cd3b46fa	9bdf46fa	fild (emulated ESC df)	fpu	4
+43f6f	cd384ef2	9bdc4ef2	fmul (emulated ESC dc)	fpu	4
+44755	cd3b46e4	9bdf46e4	fild (emulated ESC df)	fpu	4
+44759	cd395eee	9bdd5eee	fstp (emulated ESC dd)	fpu	4
+44760	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+4476b	cd3b46e4	9bdf46e4	fild (emulated ESC df)	fpu	4
+4476f	cd380e7462	9bdc0e7462	fmul (emulated ESC dc)	fpu	5
+44774	cd395ee6	9bdd5ee6	fstp (emulated ESC dd)	fpu	4
+44778	cd3946e6	9bdd46e6	fld (emulated ESC dd)	fpu	4
+4477f	cd395ed8	9bdd5ed8	fstp (emulated ESC dd)	fpu	4
+44783	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+4478d	cd384eee	9bdc4eee	fmul (emulated ESC dc)	fpu	4
+44799	cd3946e6	9bdd46e6	fld (emulated ESC dd)	fpu	4
+447a0	cd395ed8	9bdd5ed8	fstp (emulated ESC dd)	fpu	4
+447a4	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+447ae	cd384eee	9bdc4eee	fmul (emulated ESC dc)	fpu	4
+4494a	cd3b46e4	9bdf46e4	fild (emulated ESC df)	fpu	4
+4494e	cd395eee	9bdd5eee	fstp (emulated ESC dd)	fpu	4
+44955	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+44960	cd3b46e4	9bdf46e4	fild (emulated ESC df)	fpu	4
+44964	cd380e7462	9bdc0e7462	fmul (emulated ESC dc)	fpu	5
+44969	cd395ee6	9bdd5ee6	fstp (emulated ESC dd)	fpu	4
+4496d	cd3946e6	9bdd46e6	fld (emulated ESC dd)	fpu	4
+44974	cd395ece	9bdd5ece	fstp (emulated ESC dd)	fpu	4
+44978	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+44982	cd384eee	9bdc4eee	fmul (emulated ESC dc)	fpu	4
+4498e	cd3946e6	9bdd46e6	fld (emulated ESC dd)	fpu	4
+44995	cd395ece	9bdd5ece	fstp (emulated ESC dd)	fpu	4
+44999	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+449a3	cd384eee	9bdc4eee	fmul (emulated ESC dc)	fpu	4
+44a2a	cd395ece	9bdd5ece	fstp (emulated ESC dd)	fpu	4
+44a2e	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+44a38	cd395edc	9bdd5edc	fstp (emulated ESC dd)	fpu	4
+44a3c	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+44a41	cd3b46e4	9bdf46e4	fild (emulated ESC df)	fpu	4
+44a45	cd385edc	9bdc5edc	fcomp (emulated ESC dc)	fpu	4
+44a49	cd397ee4	9bdd7ee4	fnstsw (emulated ESC dd)	fpu	4
+44a4d	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+44a58	cd3b46e4	9bdf46e4	fild (emulated ESC df)	fpu	4
+44a5c	cd3866dc	9bdc66dc	fsub (emulated ESC dc)	fpu	4
+44a60	cd340e7c62	9bd80e7c62	fmul (emulated ESC d8)	fpu	5
+44a68	cd3b46e4	9bdf46e4	fild (emulated ESC df)	fpu	4
+44a6c	cd3af9	9bdef9	fdivp (emulated ESC de)	fpu	3
+44f85	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+44f90	cd3b46fa	9bdf46fa	fild (emulated ESC df)	fpu	4
+44f94	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+44f97	cd397efa	9bdd7efa	fnstsw (emulated ESC dd)	fpu	4
+44f9b	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+44faa	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+44fc1	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+44fcc	cd3b46fa	9bdf46fa	fild (emulated ESC df)	fpu	4
+44fd0	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+44fd3	cd397efa	9bdd7efa	fnstsw (emulated ESC dd)	fpu	4
+44fd7	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+44fe6	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+452ab	cd35063863	9bd9063863	fld (emulated ESC d9)	fpu	5
+452b3	cd395e90	9bdd5e90	fstp (emulated ESC dd)	fpu	4
+452b7	cd35063c63	9bd9063c63	fld (emulated ESC d9)	fpu	5
+452bf	cd395e88	9bdd5e88	fstp (emulated ESC dd)	fpu	4
+452c3	cd39064063	9bdd064063	fld (emulated ESC dd)	fpu	5
+452cb	cd395e80	9bdd5e80	fstp (emulated ESC dd)	fpu	4
+452cf	cd39062e6e	9bdd062e6e	fld (emulated ESC dd)	fpu	5
+452d7	cd399e78ff	9bdd9e78ff	fstp (emulated ESC dd)	fpu	5
+452e2	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+45308	cd35063c63	9bd9063c63	fld (emulated ESC d9)	fpu	5
+45310	cd395e90	9bdd5e90	fstp (emulated ESC dd)	fpu	4
+45314	cd35064863	9bd9064863	fld (emulated ESC d9)	fpu	5
+4531c	cd395e88	9bdd5e88	fstp (emulated ESC dd)	fpu	4
+45320	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+45323	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+45328	cd395e80	9bdd5e80	fstp (emulated ESC dd)	fpu	4
+4532c	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+45334	cd3b46f2	9bdf46f2	fild (emulated ESC df)	fpu	4
+4533b	cd399e78ff	9bdd9e78ff	fstp (emulated ESC dd)	fpu	5
+45346	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+4536c	cd35063c63	9bd9063c63	fld (emulated ESC d9)	fpu	5
+45374	cd395e90	9bdd5e90	fstp (emulated ESC dd)	fpu	4
+45378	cd35064c63	9bd9064c63	fld (emulated ESC d9)	fpu	5
+45380	cd395e88	9bdd5e88	fstp (emulated ESC dd)	fpu	4
+45384	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+45387	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+4538c	cd395e80	9bdd5e80	fstp (emulated ESC dd)	fpu	4
+45390	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+45398	cd3b46f2	9bdf46f2	fild (emulated ESC df)	fpu	4
+4539f	cd399e78ff	9bdd9e78ff	fstp (emulated ESC dd)	fpu	5
+453aa	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+453bf	cd39065063	9bdd065063	fld (emulated ESC dd)	fpu	5
+453c7	cd395e90	9bdd5e90	fstp (emulated ESC dd)	fpu	4
+453cb	cd39065863	9bdd065863	fld (emulated ESC dd)	fpu	5
+453d3	cd395e88	9bdd5e88	fstp (emulated ESC dd)	fpu	4
+453d7	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+453da	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+453df	cd395e80	9bdd5e80	fstp (emulated ESC dd)	fpu	4
+453e3	cd39069051	9bdd069051	fld (emulated ESC dd)	fpu	5
+453eb	cd399e78ff	9bdd9e78ff	fstp (emulated ESC dd)	fpu	5
+453f6	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+45414	cd35066063	9bd9066063	fld (emulated ESC d9)	fpu	5
+4541c	cd395e90	9bdd5e90	fstp (emulated ESC dd)	fpu	4
+45420	cd35066463	9bd9066463	fld (emulated ESC d9)	fpu	5
+45428	cd395e88	9bdd5e88	fstp (emulated ESC dd)	fpu	4
+4542c	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+4542f	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+45434	cd395e80	9bdd5e80	fstp (emulated ESC dd)	fpu	4
+45438	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+45447	cd3746f2	9bdb46f2	fild (emulated ESC db)	fpu	4
+4544e	cd399e78ff	9bdd9e78ff	fstp (emulated ESC dd)	fpu	5
+45459	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+45508	cd35e8	9bd9e8	fld1 (emulated ESC d9)	fpu	3
+4550e	cd395e90	9bdd5e90	fstp (emulated ESC dd)	fpu	4
+45512	cd35066863	9bd9066863	fld (emulated ESC d9)	fpu	5
+4551a	cd395e88	9bdd5e88	fstp (emulated ESC dd)	fpu	4
+4551e	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+45521	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+45526	cd395e80	9bdd5e80	fstp (emulated ESC dd)	fpu	4
+4552a	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+45532	cd3b46f2	9bdf46f2	fild (emulated ESC df)	fpu	4
+45539	cd399e78ff	9bdd9e78ff	fstp (emulated ESC dd)	fpu	5
+45544	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+45562	cd39064063	9bdd064063	fld (emulated ESC dd)	fpu	5
+4556a	cd395e90	9bdd5e90	fstp (emulated ESC dd)	fpu	4
+4556e	cd35066c63	9bd9066c63	fld (emulated ESC d9)	fpu	5
+45576	cd395e88	9bdd5e88	fstp (emulated ESC dd)	fpu	4
+4557a	cd39067063	9bdd067063	fld (emulated ESC dd)	fpu	5
+45582	cd395e80	9bdd5e80	fstp (emulated ESC dd)	fpu	4
+45586	cd39062a51	9bdd062a51	fld (emulated ESC dd)	fpu	5
+4558e	cd399e78ff	9bdd9e78ff	fstp (emulated ESC dd)	fpu	5
+45599	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+455bc	cd35063c63	9bd9063c63	fld (emulated ESC d9)	fpu	5
+455c4	cd395e90	9bdd5e90	fstp (emulated ESC dd)	fpu	4
+455c8	cd35067863	9bd9067863	fld (emulated ESC d9)	fpu	5
+455d0	cd395e88	9bdd5e88	fstp (emulated ESC dd)	fpu	4
+455d4	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+455d7	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+455dc	cd395e80	9bdd5e80	fstp (emulated ESC dd)	fpu	4
+455e0	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+455e8	cd3b46f2	9bdf46f2	fild (emulated ESC df)	fpu	4
+455ec	cd342e7863	9bd82e7863	fsubr (emulated ESC d8)	fpu	5
+455f4	cd399e78ff	9bdd9e78ff	fstp (emulated ESC dd)	fpu	5
+455ff	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+45650	cd35063c63	9bd9063c63	fld (emulated ESC d9)	fpu	5
+45658	cd395e90	9bdd5e90	fstp (emulated ESC dd)	fpu	4
+4565c	cd35067c63	9bd9067c63	fld (emulated ESC d9)	fpu	5
+45664	cd395e88	9bdd5e88	fstp (emulated ESC dd)	fpu	4
+45668	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+4566b	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+45670	cd395e80	9bdd5e80	fstp (emulated ESC dd)	fpu	4
+45674	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+4567c	cd3b46f2	9bdf46f2	fild (emulated ESC df)	fpu	4
+45683	cd399e78ff	9bdd9e78ff	fstp (emulated ESC dd)	fpu	5
+4568e	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+45716	cd35063c63	9bd9063c63	fld (emulated ESC d9)	fpu	5
+4571e	cd395e90	9bdd5e90	fstp (emulated ESC dd)	fpu	4
+45722	cd35064863	9bd9064863	fld (emulated ESC d9)	fpu	5
+4572a	cd395e88	9bdd5e88	fstp (emulated ESC dd)	fpu	4
+4572e	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+45731	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+45736	cd395e80	9bdd5e80	fstp (emulated ESC dd)	fpu	4
+4573a	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+45742	cd3b46f2	9bdf46f2	fild (emulated ESC df)	fpu	4
+45749	cd399e78ff	9bdd9e78ff	fstp (emulated ESC dd)	fpu	5
+45754	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+457ce	cd35068063	9bd9068063	fld (emulated ESC d9)	fpu	5
+457d6	cd395e90	9bdd5e90	fstp (emulated ESC dd)	fpu	4
+457da	cd35067863	9bd9067863	fld (emulated ESC d9)	fpu	5
+457e2	cd395e88	9bdd5e88	fstp (emulated ESC dd)	fpu	4
+457e6	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+457e9	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+457ee	cd395e80	9bdd5e80	fstp (emulated ESC dd)	fpu	4
+457f2	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+457fa	cd3b46f2	9bdf46f2	fild (emulated ESC df)	fpu	4
+45801	cd399e78ff	9bdd9e78ff	fstp (emulated ESC dd)	fpu	5
+4580c	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+45832	cd35068063	9bd9068063	fld (emulated ESC d9)	fpu	5
+4583a	cd395e90	9bdd5e90	fstp (emulated ESC dd)	fpu	4
+4583e	cd35067863	9bd9067863	fld (emulated ESC d9)	fpu	5
+45846	cd395e88	9bdd5e88	fstp (emulated ESC dd)	fpu	4
+4584a	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+4584d	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+45852	cd395e80	9bdd5e80	fstp (emulated ESC dd)	fpu	4
+45856	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+4585e	cd3b46f2	9bdf46f2	fild (emulated ESC df)	fpu	4
+45865	cd399e78ff	9bdd9e78ff	fstp (emulated ESC dd)	fpu	5
+45870	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+458ee	cd35068063	9bd9068063	fld (emulated ESC d9)	fpu	5
+458f6	cd395e90	9bdd5e90	fstp (emulated ESC dd)	fpu	4
+458fa	cd35067863	9bd9067863	fld (emulated ESC d9)	fpu	5
+45902	cd395e88	9bdd5e88	fstp (emulated ESC dd)	fpu	4
+45906	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+45909	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+4590e	cd395e80	9bdd5e80	fstp (emulated ESC dd)	fpu	4
+45912	cd39063251	9bdd063251	fld (emulated ESC dd)	fpu	5
+4591a	cd399e78ff	9bdd9e78ff	fstp (emulated ESC dd)	fpu	5
+45929	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+45a5e	cd35063c63	9bd9063c63	fld (emulated ESC d9)	fpu	5
+45a66	cd395e90	9bdd5e90	fstp (emulated ESC dd)	fpu	4
+45a6a	cd35067863	9bd9067863	fld (emulated ESC d9)	fpu	5
+45a72	cd395e88	9bdd5e88	fstp (emulated ESC dd)	fpu	4
+45a76	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+45a79	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+45a7e	cd395e80	9bdd5e80	fstp (emulated ESC dd)	fpu	4
+45a82	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+45a8a	cd3b46f2	9bdf46f2	fild (emulated ESC df)	fpu	4
+45a91	cd399e78ff	9bdd9e78ff	fstp (emulated ESC dd)	fpu	5
+45a9c	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+45b3b	cd35e8	9bd9e8	fld1 (emulated ESC d9)	fpu	3
+45b41	cd395e90	9bdd5e90	fstp (emulated ESC dd)	fpu	4
+45b45	cd3506a063	9bd906a063	fld (emulated ESC d9)	fpu	5
+45b4d	cd395e88	9bdd5e88	fstp (emulated ESC dd)	fpu	4
+45b51	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+45b54	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+45b59	cd395e80	9bdd5e80	fstp (emulated ESC dd)	fpu	4
+45b5d	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+45b65	cd3b46f2	9bdf46f2	fild (emulated ESC df)	fpu	4
+45b6c	cd399e78ff	9bdd9e78ff	fstp (emulated ESC dd)	fpu	5
+45b77	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+45e30	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+45e35	cd381e2e6e	9bdc1e2e6e	fcomp (emulated ESC dc)	fpu	5
+45e3a	cd397ef2	9bdd7ef2	fnstsw (emulated ESC dd)	fpu	4
+45e3e	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+45e4d	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+45e52	cd391e2e6e	9bdd1e2e6e	fstp (emulated ESC dd)	fpu	5
+45e5a	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+45e5c	cd39062e6e	9bdd062e6e	fld (emulated ESC dd)	fpu	5
+45e61	cd380e5a6e	9bdc0e5a6e	fmul (emulated ESC dc)	fpu	5
+45e66	cd391e366e	9bdd1e366e	fstp (emulated ESC dd)	fpu	5
+45e6b	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+45e74	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+45e7f	cd3b46f2	9bdf46f2	fild (emulated ESC df)	fpu	4
+45e83	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+45e86	cd397ef2	9bdd7ef2	fnstsw (emulated ESC dd)	fpu	4
+45e8a	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+45e99	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+45eb0	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+45ebb	cd3b46f2	9bdf46f2	fild (emulated ESC df)	fpu	4
+45ebf	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+45ec2	cd397ef2	9bdd7ef2	fnstsw (emulated ESC dd)	fpu	4
+45ec6	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+45ed5	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+45eef	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+45ef4	cd381e9051	9bdc1e9051	fcomp (emulated ESC dc)	fpu	5
+45ef9	cd397ef2	9bdd7ef2	fnstsw (emulated ESC dd)	fpu	4
+45efd	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+45f0c	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+45f11	cd391e9051	9bdd1e9051	fstp (emulated ESC dd)	fpu	5
+45f19	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+45f22	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+45f34	cd3746f2	9bdb46f2	fild (emulated ESC db)	fpu	4
+45f38	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+45f3b	cd397ef2	9bdd7ef2	fnstsw (emulated ESC dd)	fpu	4
+45f3f	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+45f4e	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+45fd2	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+45fdd	cd3b46f2	9bdf46f2	fild (emulated ESC df)	fpu	4
+45fe1	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+45fe4	cd397ef2	9bdd7ef2	fnstsw (emulated ESC dd)	fpu	4
+45fe8	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+45ff7	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+4600a	cd3b46f2	9bdf46f2	fild (emulated ESC df)	fpu	4
+4600e	cd34367c63	9bd8367c63	fdiv (emulated ESC d8)	fpu	5
+46013	cd35e8	9bd9e8	fld1 (emulated ESC d9)	fpu	3
+46016	cd3ae1	9bdee1	fsubrp (emulated ESC de)	fpu	3
+46019	cd391e7851	9bdd1e7851	fstp (emulated ESC dd)	fpu	5
+46021	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+4602a	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+4602f	cd381e2a51	9bdc1e2a51	fcomp (emulated ESC dc)	fpu	5
+46034	cd397ef2	9bdd7ef2	fnstsw (emulated ESC dd)	fpu	4
+46038	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+46047	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+4604c	cd391e2a51	9bdd1e2a51	fstp (emulated ESC dd)	fpu	5
+46054	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+4605d	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+46068	cd3b46f2	9bdf46f2	fild (emulated ESC df)	fpu	4
+4606c	cd342e7863	9bd82e7863	fsubr (emulated ESC d8)	fpu	5
+46071	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+46074	cd397ef2	9bdd7ef2	fnstsw (emulated ESC dd)	fpu	4
+46078	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+46087	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+4608c	cd342e7863	9bd82e7863	fsubr (emulated ESC d8)	fpu	5
+460c5	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+460d0	cd3b46f2	9bdf46f2	fild (emulated ESC df)	fpu	4
+460d4	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+460d7	cd397ef2	9bdd7ef2	fnstsw (emulated ESC dd)	fpu	4
+460db	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+460ea	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+46148	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+46153	cd3b46f2	9bdf46f2	fild (emulated ESC df)	fpu	4
+46157	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+4615a	cd397ef2	9bdd7ef2	fnstsw (emulated ESC dd)	fpu	4
+4615e	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+4616d	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+461c8	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+461d3	cd3b46f2	9bdf46f2	fild (emulated ESC df)	fpu	4
+461d7	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+461da	cd397ef2	9bdd7ef2	fnstsw (emulated ESC dd)	fpu	4
+461de	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+461ed	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+46204	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+4620f	cd3b46f2	9bdf46f2	fild (emulated ESC df)	fpu	4
+46213	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+46216	cd397ef2	9bdd7ef2	fnstsw (emulated ESC dd)	fpu	4
+4621a	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+46229	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+46284	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+46289	cd381e3251	9bdc1e3251	fcomp (emulated ESC dc)	fpu	5
+4628e	cd397ef2	9bdd7ef2	fnstsw (emulated ESC dd)	fpu	4
+46292	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+462a1	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+462a6	cd391e3251	9bdd1e3251	fstp (emulated ESC dd)	fpu	5
+462ae	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+46386	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+46391	cd3b46f2	9bdf46f2	fild (emulated ESC df)	fpu	4
+46395	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+46398	cd397ef2	9bdd7ef2	fnstsw (emulated ESC dd)	fpu	4
+4639c	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+463ab	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+4643f	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+4644a	cd3b46f2	9bdf46f2	fild (emulated ESC df)	fpu	4
+4644e	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+46451	cd397ef2	9bdd7ef2	fnstsw (emulated ESC dd)	fpu	4
+46455	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+46464	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+46815	cd35e8	9bd9e8	fld1 (emulated ESC d9)	fpu	3
+4681b	cd395e8a	9bdd5e8a	fstp (emulated ESC dd)	fpu	4
+4681f	cd35066c63	9bd9066c63	fld (emulated ESC d9)	fpu	5
+46827	cd395e82	9bdd5e82	fstp (emulated ESC dd)	fpu	4
+4682b	cd35068063	9bd9068063	fld (emulated ESC d9)	fpu	5
+46833	cd399e7aff	9bdd9e7aff	fstp (emulated ESC dd)	fpu	5
+46838	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+46840	cd3b46bc	9bdf46bc	fild (emulated ESC df)	fpu	4
+46847	cd399e72ff	9bdd9e72ff	fstp (emulated ESC dd)	fpu	5
+46852	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+4687d	cd35063c63	9bd9063c63	fld (emulated ESC d9)	fpu	5
+46885	cd395e8a	9bdd5e8a	fstp (emulated ESC dd)	fpu	4
+46889	cd35064c63	9bd9064c63	fld (emulated ESC d9)	fpu	5
+46891	cd395e82	9bdd5e82	fstp (emulated ESC dd)	fpu	4
+46895	cd35063c63	9bd9063c63	fld (emulated ESC d9)	fpu	5
+4689d	cd399e7aff	9bdd9e7aff	fstp (emulated ESC dd)	fpu	5
+468a2	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+468aa	cd3b46bc	9bdf46bc	fild (emulated ESC df)	fpu	4
+468b1	cd399e72ff	9bdd9e72ff	fstp (emulated ESC dd)	fpu	5
+468bc	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+49359	cd3b46f2	9bdf46f2	fild (emulated ESC df)	fpu	4
+4935d	cd380e9464	9bdc0e9464	fmul (emulated ESC dc)	fpu	5
+49362	cd395ef4	9bdd5ef4	fstp (emulated ESC dd)	fpu	4
+49366	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+4937d	cd3946f4	9bdd46f4	fld (emulated ESC dd)	fpu	4
+49384	cd395ee2	9bdd5ee2	fstp (emulated ESC dd)	fpu	4
+49388	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+49392	cd35e0	9bd9e0	fchs (emulated ESC d9)	fpu	3
+4939f	cd3b46f2	9bdf46f2	fild (emulated ESC df)	fpu	4
+493a3	cd3ac9	9bdec9	fmulp (emulated ESC de)	fpu	3
+493ac	cd3946f4	9bdd46f4	fld (emulated ESC dd)	fpu	4
+493b3	cd395ee0	9bdd5ee0	fstp (emulated ESC dd)	fpu	4
+493b7	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+493cd	cd3946f4	9bdd46f4	fld (emulated ESC dd)	fpu	4
+493d4	cd395ee2	9bdd5ee2	fstp (emulated ESC dd)	fpu	4
+493d8	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+493e2	cd35e0	9bd9e0	fchs (emulated ESC d9)	fpu	3
+493ef	cd3b46f2	9bdf46f2	fild (emulated ESC df)	fpu	4
+493f3	cd3ac9	9bdec9	fmulp (emulated ESC de)	fpu	3
+493fc	cd3946f4	9bdd46f4	fld (emulated ESC dd)	fpu	4
+49403	cd395ee0	9bdd5ee0	fstp (emulated ESC dd)	fpu	4
+49407	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+49411	cd35e0	9bd9e0	fchs (emulated ESC d9)	fpu	3
+4941e	cd3b46f2	9bdf46f2	fild (emulated ESC df)	fpu	4
+49422	cd3ac9	9bdec9	fmulp (emulated ESC de)	fpu	3
+49d5e	cd3906cc67	9bdd06cc67	fld (emulated ESC dd)	fpu	5
+49d63	cd395ef4	9bdd5ef4	fstp (emulated ESC dd)	fpu	4
+49d67	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+49db7	cd3946f4	9bdd46f4	fld (emulated ESC dd)	fpu	4
+49dbe	cd395ee2	9bdd5ee2	fstp (emulated ESC dd)	fpu	4
+49dc2	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+49dd6	cd3b46ee	9bdf46ee	fild (emulated ESC df)	fpu	4
+49dda	cd3ac9	9bdec9	fmulp (emulated ESC de)	fpu	3
+49de9	cd3b46ee	9bdf46ee	fild (emulated ESC df)	fpu	4
+49ded	cd3ae1	9bdee1	fsubrp (emulated ESC de)	fpu	3
+49df8	cd3946f4	9bdd46f4	fld (emulated ESC dd)	fpu	4
+49dff	cd395ee2	9bdd5ee2	fstp (emulated ESC dd)	fpu	4
+49e03	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+49e17	cd3b46ee	9bdf46ee	fild (emulated ESC df)	fpu	4
+49e1b	cd3ac9	9bdec9	fmulp (emulated ESC de)	fpu	3
+49e2a	cd3b46ee	9bdf46ee	fild (emulated ESC df)	fpu	4
+49e2e	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+4b859	cd3b46f6	9bdf46f6	fild (emulated ESC df)	fpu	4
+4b85d	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+4b860	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+4b863	cd397ef6	9bdd7ef6	fnstsw (emulated ESC dd)	fpu	4
+4b867	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+4b882	cd3b46f6	9bdf46f6	fild (emulated ESC df)	fpu	4
+4b886	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+4b889	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+4b88c	cd397ef6	9bdd7ef6	fnstsw (emulated ESC dd)	fpu	4
+4b890	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+4b8b1	cd3b46f6	9bdf46f6	fild (emulated ESC df)	fpu	4
+4b8b5	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+4b8b8	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+4b8bb	cd397ef6	9bdd7ef6	fnstsw (emulated ESC dd)	fpu	4
+4b8bf	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+4b8dd	cd3b46f6	9bdf46f6	fild (emulated ESC df)	fpu	4
+4b8e1	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+4b8e4	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+4b8e7	cd397ef6	9bdd7ef6	fnstsw (emulated ESC dd)	fpu	4
+4b8eb	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+4badb	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+4bae0	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+4bae3	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+4bae6	cd397efe	9bdd7efe	fnstsw (emulated ESC dd)	fpu	4
+4baea	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+4bb51	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+4bb63	cd3b46fe	9bdf46fe	fild (emulated ESC df)	fpu	4
+4bb67	cd3ae9	9bdee9	fsubp (emulated ESC de)	fpu	3
+4bb89	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+4bb9b	cd3b46fe	9bdf46fe	fild (emulated ESC df)	fpu	4
+4bb9f	cd3ae9	9bdee9	fsubp (emulated ESC de)	fpu	3
+4bd0b	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+4bd10	cd35ee	9bd9ee	fldz (emulated ESC d9)	fpu	3
+4bd13	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+4bd16	cd397efe	9bdd7efe	fnstsw (emulated ESC dd)	fpu	4
+4bd1a	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+4befd	cd3b46fa	9bdf46fa	fild (emulated ESC df)	fpu	4
+4bf01	cd395ede	9bdd5ede	fstp (emulated ESC dd)	fpu	4
+4bf05	cd3946de	9bdd46de	fld (emulated ESC dd)	fpu	4
+4bf09	cd380e1468	9bdc0e1468	fmul (emulated ESC dc)	fpu	5
+4bf0e	cd395ef2	9bdd5ef2	fstp (emulated ESC dd)	fpu	4
+4bf14	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+4bf1f	cd3b46fa	9bdf46fa	fild (emulated ESC df)	fpu	4
+4bf23	cd395eea	9bdd5eea	fstp (emulated ESC dd)	fpu	4
+4bf27	cd3946f2	9bdd46f2	fld (emulated ESC dd)	fpu	4
+4bf2e	cd395e82	9bdd5e82	fstp (emulated ESC dd)	fpu	4
+4bf32	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+4bf3c	cd384eea	9bdc4eea	fmul (emulated ESC dc)	fpu	4
+4bf48	cd3946f2	9bdd46f2	fld (emulated ESC dd)	fpu	4
+4bf4f	cd395e82	9bdd5e82	fstp (emulated ESC dd)	fpu	4
+4bf53	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+4bf5d	cd384eea	9bdc4eea	fmul (emulated ESC dc)	fpu	4
+4c776	cd3746f4	9bdb46f4	fild (emulated ESC db)	fpu	4
+4c785	cd3746f4	9bdb46f4	fild (emulated ESC db)	fpu	4
+4c789	cd3af9	9bdef9	fdivp (emulated ESC de)	fpu	3
+4c79d	cd3746f4	9bdb46f4	fild (emulated ESC db)	fpu	4
+4c7ac	cd3746f4	9bdb46f4	fild (emulated ESC db)	fpu	4
+4c7b0	cd3af9	9bdef9	fdivp (emulated ESC de)	fpu	3
+4c7bd	cd3b46f4	9bdf46f4	fild (emulated ESC df)	fpu	4
+4c7c4	cd3b46f4	9bdf46f4	fild (emulated ESC df)	fpu	4
+4c7c8	cd3ac9	9bdec9	fmulp (emulated ESC de)	fpu	3
+4c7ce	cd3b46f4	9bdf46f4	fild (emulated ESC df)	fpu	4
+4c7d5	cd3b46f4	9bdf46f4	fild (emulated ESC df)	fpu	4
+4c7d9	cd3ac9	9bdec9	fmulp (emulated ESC de)	fpu	3
+4c7dc	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+4c7df	cd395ef8	9bdd5ef8	fstp (emulated ESC dd)	fpu	4
+4c7e3	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+4c832	cd395eec	9bdd5eec	fstp (emulated ESC dd)	fpu	4
+4c836	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+4c838	cd3946ec	9bdd46ec	fld (emulated ESC dd)	fpu	4
+4c83c	cd385ef8	9bdc5ef8	fcomp (emulated ESC dc)	fpu	4
+4c840	cd397ef4	9bdd7ef4	fnstsw (emulated ESC dd)	fpu	4
+4c844	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+4c84c	cd3946ec	9bdd46ec	fld (emulated ESC dd)	fpu	4
+4c852	cd3946f8	9bdd46f8	fld (emulated ESC dd)	fpu	4
+4d4e5	cd395ee4	9bdd5ee4	fstp (emulated ESC dd)	fpu	4
+4d4e9	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+4d4f3	cd395ef2	9bdd5ef2	fstp (emulated ESC dd)	fpu	4
+4d4f7	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+4d4fc	cd3b46fa	9bdf46fa	fild (emulated ESC df)	fpu	4
+4d500	cd385ef2	9bdc5ef2	fcomp (emulated ESC dc)	fpu	4
+4d504	cd397efa	9bdd7efa	fnstsw (emulated ESC dd)	fpu	4
+4d508	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+4d513	cd3b46fa	9bdf46fa	fild (emulated ESC df)	fpu	4
+4d517	cd3866f2	9bdc66f2	fsub (emulated ESC dc)	fpu	4
+4d51b	cd340e3c68	9bd80e3c68	fmul (emulated ESC d8)	fpu	5
+4d523	cd3b46fa	9bdf46fa	fild (emulated ESC df)	fpu	4
+4d527	cd3af9	9bdef9	fdivp (emulated ESC de)	fpu	3
+4dcdd	cd394606	9bdd4606	fld (emulated ESC dd)	fpu	4
+4dce1	cd391e5a6e	9bdd1e5a6e	fstp (emulated ESC dd)	fpu	5
+4dce6	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+4dcf4	cd394606	9bdd4606	fld (emulated ESC dd)	fpu	4
+4dcfb	cd395ef6	9bdd5ef6	fstp (emulated ESC dd)	fpu	4
+4dcff	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+4dd09	cd395e06	9bdd5e06	fstp (emulated ESC dd)	fpu	4
+4dd0d	cd394606	9bdd4606	fld (emulated ESC dd)	fpu	4
+4dd11	cd35e8	9bd9e8	fld1 (emulated ESC d9)	fpu	3
+4dd14	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+4dd17	cd397efe	9bdd7efe	fnstsw (emulated ESC dd)	fpu	4
+4dd1b	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+4dd23	cd394606	9bdd4606	fld (emulated ESC dd)	fpu	4
+4dd27	cd35e8	9bd9e8	fld1 (emulated ESC d9)	fpu	3
+4dd2a	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+4dd2d	cd397efe	9bdd7efe	fnstsw (emulated ESC dd)	fpu	4
+4dd31	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+4dd39	cd3506626b	9bd906626b	fld (emulated ESC d9)	fpu	5
+4dd3e	cd387606	9bdc7606	fdiv (emulated ESC dc)	fpu	4
+4dd4c	cd3506626b	9bd906626b	fld (emulated ESC d9)	fpu	5
+4dd51	cd384e06	9bdc4e06	fmul (emulated ESC dc)	fpu	4
+4de57	cd3746fc	9bdb46fc	fild (emulated ESC db)	fpu	4
+4de66	cd3746fc	9bdb46fc	fild (emulated ESC db)	fpu	4
+4de6a	cd3af9	9bdef9	fdivp (emulated ESC de)	fpu	3
+4de7e	cd3746fc	9bdb46fc	fild (emulated ESC db)	fpu	4
+4de8d	cd3746fc	9bdb46fc	fild (emulated ESC db)	fpu	4
+4de91	cd3af9	9bdef9	fdivp (emulated ESC de)	fpu	3
+4de9e	cd3b46fc	9bdf46fc	fild (emulated ESC df)	fpu	4
+4dea5	cd3b46fc	9bdf46fc	fild (emulated ESC df)	fpu	4
+4dea9	cd3ac9	9bdec9	fmulp (emulated ESC de)	fpu	3
+4deaf	cd3b46fc	9bdf46fc	fild (emulated ESC df)	fpu	4
+4deb6	cd3b46fc	9bdf46fc	fild (emulated ESC df)	fpu	4
+4deba	cd3ac9	9bdec9	fmulp (emulated ESC de)	fpu	3
+4debd	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+4eb0c	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+4eb14	cd395ef2	9bdd5ef2	fstp (emulated ESC dd)	fpu	4
+4eb18	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+4eb3b	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+4eb40	cd381ed86e	9bdc1ed86e	fcomp (emulated ESC dc)	fpu	5
+4eb45	cd397efa	9bdd7efa	fnstsw (emulated ESC dd)	fpu	4
+4eb49	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+4eb84	cd39062e6e	9bdd062e6e	fld (emulated ESC dd)	fpu	5
+4eb89	cd380e5a6e	9bdc0e5a6e	fmul (emulated ESC dc)	fpu	5
+4eb8e	cd391e366e	9bdd1e366e	fstp (emulated ESC dd)	fpu	5
+4eb93	cd3906466e	9bdd06466e	fld (emulated ESC dd)	fpu	5
+4eb98	cd380e5a6e	9bdc0e5a6e	fmul (emulated ESC dc)	fpu	5
+4eb9d	cd391e4e6e	9bdd1e4e6e	fstp (emulated ESC dd)	fpu	5
+4eba2	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+4f206	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+4f238	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+4f240	cd395ef6	9bdd5ef6	fstp (emulated ESC dd)	fpu	4
+4f249	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+4f963	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+4f96b	cd3b46e8	9bdf46e8	fild (emulated ESC df)	fpu	4
+4f96f	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+4f972	cd397ee8	9bdd7ee8	fnstsw (emulated ESC dd)	fpu	4
+4f976	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+4fd56	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+4fd69	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+4fd7c	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+4fd86	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+4fd91	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+4fda4	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+4fda9	cd397ee8	9bdd7ee8	fnstsw (emulated ESC dd)	fpu	4
+4fdad	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+4fdc3	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+4fdd6	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+4fddb	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+4fe94	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+4fea7	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+4feba	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+4fec4	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+4fecf	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+4fee2	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+4fee7	cd397ee8	9bdd7ee8	fnstsw (emulated ESC dd)	fpu	4
+4feeb	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+4ff01	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+4ff14	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+4ff19	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+501dd	cd3b46e8	9bdf46e8	fild (emulated ESC df)	fpu	4
+501ef	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+501f4	cd397ee8	9bdd7ee8	fnstsw (emulated ESC dd)	fpu	4
+501f8	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+50309	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+5030e	cd35e8	9bd9e8	fld1 (emulated ESC d9)	fpu	3
+50311	cd3ae9	9bdee9	fsubp (emulated ESC de)	fpu	3
+515e1	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+515ec	cd3b46f8	9bdf46f8	fild (emulated ESC df)	fpu	4
+515f0	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+515f3	cd397ef8	9bdd7ef8	fnstsw (emulated ESC dd)	fpu	4
+515f7	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+51f11	cd394616	9bdd4616	fld (emulated ESC dd)	fpu	4
+51f15	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+51f1a	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+51f2f	cd394626	9bdd4626	fld (emulated ESC dd)	fpu	4
+51f33	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+51f38	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+51f4d	cd39461e	9bdd461e	fld (emulated ESC dd)	fpu	4
+51f51	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+51f56	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+51f6b	cd39462e	9bdd462e	fld (emulated ESC dd)	fpu	4
+51f6f	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+51f74	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+51ff0	cd394626	9bdd4626	fld (emulated ESC dd)	fpu	4
+52013	cd394626	9bdd4626	fld (emulated ESC dd)	fpu	4
+5201a	cd395ef4	9bdd5ef4	fstp (emulated ESC dd)	fpu	4
+52027	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+5266c	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+52674	cd3b46fc	9bdf46fc	fild (emulated ESC df)	fpu	4
+52678	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+5267b	cd397efc	9bdd7efc	fnstsw (emulated ESC dd)	fpu	4
+5267f	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+52747	cd3b46fe	9bdf46fe	fild (emulated ESC df)	fpu	4
+5274b	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+52750	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+52d38	cd3b46f6	9bdf46f6	fild (emulated ESC df)	fpu	4
+52d3c	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+52d41	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+53080	cd3b46fe	9bdf46fe	fild (emulated ESC df)	fpu	4
+53084	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+53089	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+5332c	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+53337	cd3b46f6	9bdf46f6	fild (emulated ESC df)	fpu	4
+5333b	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+533a5	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+53484	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+5348c	cd3b46fe	9bdf46fe	fild (emulated ESC df)	fpu	4
+53490	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+53493	cd397efe	9bdd7efe	fnstsw (emulated ESC dd)	fpu	4
+53497	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+534c6	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+534ce	cd3b46fe	9bdf46fe	fild (emulated ESC df)	fpu	4
+534d2	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+534f8	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+53503	cd3b46fe	9bdf46fe	fild (emulated ESC df)	fpu	4
+53507	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+5350a	cd397efe	9bdd7efe	fnstsw (emulated ESC dd)	fpu	4
+5350e	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+5391b	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+53923	cd3b46fe	9bdf46fe	fild (emulated ESC df)	fpu	4
+53927	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+5392a	cd397efe	9bdd7efe	fnstsw (emulated ESC dd)	fpu	4
+5392e	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+5397a	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+53982	cd3b46fe	9bdf46fe	fild (emulated ESC df)	fpu	4
+53986	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+53989	cd397efe	9bdd7efe	fnstsw (emulated ESC dd)	fpu	4
+5398d	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+53b93	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+53b9b	cd3b46fe	9bdf46fe	fild (emulated ESC df)	fpu	4
+53b9f	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+53ba2	cd397efe	9bdd7efe	fnstsw (emulated ESC dd)	fpu	4
+53ba6	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+53bf8	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+53c00	cd3b46fe	9bdf46fe	fild (emulated ESC df)	fpu	4
+53c04	cd3ad9	9bded9	fcompp (emulated ESC de)	fpu	3
+53c07	cd397efe	9bdd7efe	fnstsw (emulated ESC dd)	fpu	4
+53c0b	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+54b7d	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+54b90	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+54ba3	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+54bad	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+54bb8	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+54bcb	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+54bd0	cd397efc	9bdd7efc	fnstsw (emulated ESC dd)	fpu	4
+54bd4	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+54bea	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+54bfd	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+54c02	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+54cbb	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+54cce	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+54ce1	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+54ceb	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+54cf6	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+54d09	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+54d0e	cd397efc	9bdd7efc	fnstsw (emulated ESC dd)	fpu	4
+54d12	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+54d28	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+54d3b	cd3c	9b90	FWAIT;NOP (emu-ctrl 3c)	ctrl	2
+54d40	cd3d	9b90	FWAIT;NOP (emu-ctrl 3d)	ctrl	2
+550ce	cd3b46fa	9bdf46fa	fild (emulated ESC df)	fpu	4
+550d8	cd3b46fa	9bdf46fa	fild (emulated ESC df)	fpu	4
+550dc	cd380e4e6e	9bdc0e4e6e	fmul (emulated ESC dc)	fpu	5
+550e1	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+550f2	cd3b46fa	9bdf46fa	fild (emulated ESC df)	fpu	4
+550fc	cd3b46fa	9bdf46fa	fild (emulated ESC df)	fpu	4
+55100	cd380e466e	9bdc0e466e	fmul (emulated ESC dc)	fpu	5
+5511f	cd3b46fa	9bdf46fa	fild (emulated ESC df)	fpu	4
+55129	cd3b46fa	9bdf46fa	fild (emulated ESC df)	fpu	4
+5512d	cd380e366e	9bdc0e366e	fmul (emulated ESC dc)	fpu	5
+55132	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+55143	cd3b46fa	9bdf46fa	fild (emulated ESC df)	fpu	4
+5514d	cd3b46fa	9bdf46fa	fild (emulated ESC df)	fpu	4
+55151	cd380e2e6e	9bdc0e2e6e	fmul (emulated ESC dc)	fpu	5
+55156	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+552ab	cd3b46fa	9bdf46fa	fild (emulated ESC df)	fpu	4
+552b5	cd3b46fa	9bdf46fa	fild (emulated ESC df)	fpu	4
+552b9	cd380e4e6e	9bdc0e4e6e	fmul (emulated ESC dc)	fpu	5
+552be	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+552cf	cd3b46fa	9bdf46fa	fild (emulated ESC df)	fpu	4
+552d9	cd3b46fa	9bdf46fa	fild (emulated ESC df)	fpu	4
+552dd	cd380e466e	9bdc0e466e	fmul (emulated ESC dc)	fpu	5
+552e2	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+55307	cd3b46fa	9bdf46fa	fild (emulated ESC df)	fpu	4
+55311	cd3b46fa	9bdf46fa	fild (emulated ESC df)	fpu	4
+55315	cd380e366e	9bdc0e366e	fmul (emulated ESC dc)	fpu	5
+5531a	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+5532b	cd3b46fa	9bdf46fa	fild (emulated ESC df)	fpu	4
+55335	cd3b46fa	9bdf46fa	fild (emulated ESC df)	fpu	4
+55339	cd380e2e6e	9bdc0e2e6e	fmul (emulated ESC dc)	fpu	5
+5533e	cd3ac1	9bdec1	faddp (emulated ESC de)	fpu	3
+5ba10	cd37e2	9bdbe2	fnclex (emulated ESC db)	fpu	3

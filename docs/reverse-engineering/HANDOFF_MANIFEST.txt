@@ -1,0 +1,53 @@
+# Handoff manifest
+
+Generated: 20261209-063957
+Source: /home/pva/ReverseEngineeringLab/projects/ScorchedEarth/agent
+Private snapshot: /home/pva/ReverseEngineeringLab/projects/ScorchedEarth-linux/.research-private/agent-20261209-063957
+
+## Git branch
+integration/agents-dec-2026
+
+## Source agent size
+56M	/home/pva/ReverseEngineeringLab/projects/ScorchedEarth/agent
+
+## Copied documentation
+CLAUDE_TASK_SPEC.md	18176 bytes
+data/database/ai_personas.tsv	2573 bytes
+data/database/blocks.tsv	7873 bytes
+data/database/calls.tsv	402970 bytes
+data/database/classifications.tsv	4441 bytes
+data/database/data_defined.tsv	677875 bytes
+data/database/equipment_behaviour.tsv	2720 bytes
+data/database/equipment_index.tsv	2509 bytes
+data/database/evidence.tsv	6980 bytes
+data/database/findings.tsv	21518 bytes
+data/database/fp_funcs.tsv	3393 bytes
+data/database/fp_globals.tsv	19651 bytes
+data/database/function_features.tsv	178909 bytes
+data/database/functions.tsv	159648 bytes
+data/database/interrupts.tsv	4622 bytes
+data/database/investigated.tsv	43 bytes
+data/database/metrics.tsv	41649 bytes
+data/database/pseudo_calls.tsv	121161 bytes
+data/database/pseudo_files.tsv	54660 bytes
+data/database/pseudo_globals.tsv	183088 bytes
+data/database/pseudo_strings.tsv	27814 bytes
+data/database/raw_strings.tsv	86052 bytes
+data/database/refs.tsv	1850734 bytes
+data/database/sqlite_sequence.tsv	62 bytes
+data/database/string_links.tsv	29018 bytes
+data/database/strings.tsv	39790 bytes
+data/database/symbols.tsv	670782 bytes
+data/database/TABLES.txt	734 bytes
+data/database/weapon_behavior.tsv	7261 bytes
+data/database/weapon_table.tsv	3165 bytes
+HANDOFF_MANIFEST.txt	390 bytes
+README.md	3192 bytes
+source-reports/AI.md	6169 bytes
+source-reports/DAMAGE_SHIELDS.md	2206 bytes
+source-reports/FIRE_CONTROL.md	5926 bytes
+source-reports/INFRASTRUCTURE.md	3296 bytes
+source-reports/PHYSICS_PROJECTILES.md	4321 bytes
+source-reports/summary-fpu.txt	350 bytes
+source-reports/summary-original.txt	366 bytes
+source-reports/WEAPONS.md	6975 bytes

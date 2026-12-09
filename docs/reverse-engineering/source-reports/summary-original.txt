@@ -1,0 +1,12 @@
+Scorched Earth static analysis summary
+PROGRAM: SCORCH.EXE
+EXECUTABLE_PATH: /home/pva/ReverseEngineeringLab/projects/ScorchedEarth/original/extracted/Scorched Earth/SCORCH.EXE
+LANGUAGE: x86:LE:16:Real Mode
+IMAGE_BASE_FILE_OFFSET: 6a00
+NUM_FUNCTIONS: 1218
+NUM_BLOCKS: 2
+NUM_SYMBOLS: 3502
+TOTAL_REFS: 39435
+TOTAL_CALLS: 4822
+NUM_STRINGS(>=6): 839
+NUM_INTERRUPTS: 1192

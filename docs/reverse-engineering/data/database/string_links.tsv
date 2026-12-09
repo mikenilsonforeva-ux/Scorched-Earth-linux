@@ -1,0 +1,339 @@
+func_entry	func_name	addr	value	symbol	origin
+1000:0000	entry	5f38:6eab	\nUnable to initialize graphics mode: %s.\n	s_Unable_to_initialize_graphics_mo_5f38_6eab	decomp
+1000:0000	entry	5f38:2d8a	~Calibrate Joystick	s__Calibrate_Joystick_5f38_2d8a	decomp
+1000:007a	FUN_1000_007a	5f38:2d8a	~Calibrate Joystick	s__Calibrate_Joystick_5f38_2d8a	decomp
+1000:033a	FUN_1000_033a	5f38:5b6f	Not with dreams but with blood and iron,	s_Not_with_dreams_but_with_blood_a_5f38_5b6f	decomp
+1000:033a	FUN_1000_033a	5f38:5bc5	No one can guarantee success in war, but only deserve it.	s_No_one_can_guarantee_success_in_w_5f38_5bc5	decomp
+1000:033a	FUN_1000_033a	5f38:26d0	Poolshark	s_Poolshark_5f38_26d0	decomp
+1000:05ef	FUN_1000_05ef	5f38:302d	Center joystick and press	s_Center_joystick_and_press_5f38_302d	decomp
+1000:0e23	FUN_1000_0e23	5f38:bf31	Floating point error: %s.	s_Floating_point_error___s__5f38_bf31	decomp
+1000:1323	FUN_1000_1323	5f38:c00e	%s: %s error	s__s___s_error_5f38_c00e	decomp
+1000:150b	FUN_1000_150b	5f38:c040	Abnormal program termination	s_Abnormal_program_termination_5f38_c040	decomp
+1000:1bc1	FUN_1000_1bc1	5f38:1ca5	?BogoMips: %ld %ld	s__BogoMips___ld__ld_5f38_1ca5	decomp
+1000:1bc1	FUN_1000_1bc1	5f38:1db5	** %d firewall%s triggered!	s_____d_firewall_s_triggered__5f38_1db5	decomp
+1000:222e	FUN_1000_222e	5f38:247b	Hot Napalm	s_Hot_Napalm_5f38_247b	decomp
+1000:3102	FUN_1000_3102	5f38:4	NULL CHECK	s_NULL_CHECK_5f38_0004	decomp
+1000:3165	FUN_1000_3165	5f38:4	NULL CHECK	s_NULL_CHECK_5f38_0004	decomp
+1000:31d6	FUN_1000_31d6	5f38:4	NULL CHECK	s_NULL_CHECK_5f38_0004	decomp
+1000:31ff	FUN_1000_31ff	5f38:4	NULL CHECK	s_NULL_CHECK_5f38_0004	decomp
+1000:3340	FUN_1000_3340	5f38:4	NULL CHECK	s_NULL_CHECK_5f38_0004	decomp
+1000:334a	FUN_1000_334a	5f38:4	NULL CHECK	s_NULL_CHECK_5f38_0004	decomp
+1000:33c7	FUN_1000_33c7	5f38:4	NULL CHECK	s_NULL_CHECK_5f38_0004	decomp
+1000:3443	FUN_1000_3443	5f38:4	NULL CHECK	s_NULL_CHECK_5f38_0004	decomp
+1000:3d28	FUN_1000_3d28	5f38:59fc	Sevigne	s_Sevigne_5f38_59fc	decomp
+1000:43af	FUN_1000_43af	5f38:5fe6	bad case in find_mtn_file	s_bad_case_in_find_mtn_file_5f38_5fe6	decomp
+1000:4e1f	FUN_1000_4e1f	5f38:2cfa	Losers-First	s_Losers_First_5f38_2cfa	decomp
+1000:5021	FUN_1000_5021	5f38:c8af	Unknown error	s_Unknown_error_5f38_c8af	decomp
+1000:55ee	FUN_1000_55ee	5f38:6030	%d tank%s	s__d_tank_s_5f38_6030	decomp
+1aa8:003b	FUN_1aa8_003b	5f38:2709	Sentient?	s_Sentient__5f38_2709	decomp
+1d84:0280	FUN_1d84_0280	5f38:1d7c	FIREWALL_FATAL	s_FIREWALL_FATAL_5f38_1d7c	decomp
+1d84:02a4	FUN_1d84_02a4	5f38:1d7c	FIREWALL_FATAL	s_FIREWALL_FATAL_5f38_1d7c	decomp
+1dbc:0002	FUN_1dbc_0002	5f38:1db5	** %d firewall%s triggered!	s_____d_firewall_s_triggered__5f38_1db5	decomp
+1dbc:00cd	FUN_1dbc_00cd	5f38:1db5	** %d firewall%s triggered!	s_____d_firewall_s_triggered__5f38_1db5	decomp
+1dbc:0105	FUN_1dbc_0105	5f38:1db5	** %d firewall%s triggered!	s_____d_firewall_s_triggered__5f38_1db5	decomp
+1dbc:01ca	FUN_1dbc_01ca	5f38:1db5	** %d firewall%s triggered!	s_____d_firewall_s_triggered__5f38_1db5	decomp
+1dbc:0306	FUN_1dbc_0306	5f38:1db5	** %d firewall%s triggered!	s_____d_firewall_s_triggered__5f38_1db5	decomp
+1dbc:0364	FUN_1dbc_0364	5f38:1db5	** %d firewall%s triggered!	s_____d_firewall_s_triggered__5f38_1db5	decomp
+1dbc:05f0	FUN_1dbc_05f0	5f38:1db5	** %d firewall%s triggered!	s_____d_firewall_s_triggered__5f38_1db5	decomp
+1dbc:069c	FUN_1dbc_069c	5f38:1db5	** %d firewall%s triggered!	s_____d_firewall_s_triggered__5f38_1db5	decomp
+1dbc:0704	FUN_1dbc_0704	5f38:1db5	** %d firewall%s triggered!	s_____d_firewall_s_triggered__5f38_1db5	decomp
+1dbc:0874	FUN_1dbc_0874	5f38:1db5	** %d firewall%s triggered!	s_____d_firewall_s_triggered__5f38_1db5	decomp
+1dbc:0a38	FUN_1dbc_0a38	5f38:1db5	** %d firewall%s triggered!	s_____d_firewall_s_triggered__5f38_1db5	decomp
+1dbc:0a7b	FUN_1dbc_0a7b	5f38:1db5	** %d firewall%s triggered!	s_____d_firewall_s_triggered__5f38_1db5	decomp
+1dbc:0a7b	FUN_1dbc_0a7b	5f38:54e6	Ronald	s_Ronald_5f38_54e6	decomp
+1dbc:0d15	FUN_1dbc_0d15	5f38:1db5	** %d firewall%s triggered!	s_____d_firewall_s_triggered__5f38_1db5	decomp
+1dbc:0f12	FUN_1dbc_0f12	5f38:1db5	** %d firewall%s triggered!	s_____d_firewall_s_triggered__5f38_1db5	decomp
+1dbc:124d	FUN_1dbc_124d	5f38:1db5	** %d firewall%s triggered!	s_____d_firewall_s_triggered__5f38_1db5	decomp
+1dbc:1521	FUN_1dbc_1521	5f38:1db5	** %d firewall%s triggered!	s_____d_firewall_s_triggered__5f38_1db5	decomp
+1dbc:1536	FUN_1dbc_1536	5f38:1db5	** %d firewall%s triggered!	s_____d_firewall_s_triggered__5f38_1db5	decomp
+1dbc:1536	FUN_1dbc_1536	5f38:5c85	We cannot live by power, and a culture that seeks to live	s_We_cannot_live_by_power__and_a_c_5f38_5c85	decomp
+1dbc:18f2	FUN_1dbc_18f2	5f38:1db5	** %d firewall%s triggered!	s_____d_firewall_s_triggered__5f38_1db5	decomp
+1dbc:19e1	FUN_1dbc_19e1	5f38:1db5	** %d firewall%s triggered!	s_____d_firewall_s_triggered__5f38_1db5	decomp
+1dbc:1aa8	FUN_1dbc_1aa8	5f38:1db5	** %d firewall%s triggered!	s_____d_firewall_s_triggered__5f38_1db5	decomp
+1dbc:1f3d	FUN_1dbc_1f3d	5f38:1db5	** %d firewall%s triggered!	s_____d_firewall_s_triggered__5f38_1db5	decomp
+1dbc:1f9e	FUN_1dbc_1f9e	5f38:1db5	** %d firewall%s triggered!	s_____d_firewall_s_triggered__5f38_1db5	decomp
+1dbc:20d0	FUN_1dbc_20d0	5f38:1db5	** %d firewall%s triggered!	s_____d_firewall_s_triggered__5f38_1db5	decomp
+1dbc:2266	FUN_1dbc_2266	5f38:1db5	** %d firewall%s triggered!	s_____d_firewall_s_triggered__5f38_1db5	decomp
+1dbc:23f0	FUN_1dbc_23f0	5f38:1db5	** %d firewall%s triggered!	s_____d_firewall_s_triggered__5f38_1db5	decomp
+1dbc:277a	FUN_1dbc_277a	5f38:1db5	** %d firewall%s triggered!	s_____d_firewall_s_triggered__5f38_1db5	decomp
+1dbc:2aee	FUN_1dbc_2aee	5f38:1db5	** %d firewall%s triggered!	s_____d_firewall_s_triggered__5f38_1db5	decomp
+1dbc:2caa	FUN_1dbc_2caa	5f38:1db5	** %d firewall%s triggered!	s_____d_firewall_s_triggered__5f38_1db5	decomp
+21b5:0003	FUN_21b5_0003	5f38:31e5	(of %d)	s__of__d__5f38_31e5	decomp
+246a:000b	FUN_246a_000b	5f38:2467	Death's Head	s_Death_s_Head_5f38_2467	decomp
+246a:0055	FUN_246a_0055	5f38:2467	Death's Head	s_Death_s_Head_5f38_2467	decomp
+246a:009f	FUN_246a_009f	5f38:2467	Death's Head	s_Death_s_Head_5f38_2467	decomp
+246a:00d4	FUN_246a_00d4	5f38:2467	Death's Head	s_Death_s_Head_5f38_2467	decomp
+246a:0470	FUN_246a_0470	5f38:2467	Death's Head	s_Death_s_Head_5f38_2467	decomp
+246a:049d	FUN_246a_049d	5f38:2467	Death's Head	s_Death_s_Head_5f38_2467	decomp
+246a:05b4	FUN_246a_05b4	5f38:2467	Death's Head	s_Death_s_Head_5f38_2467	decomp
+24c8:000a	FUN_24c8_000a	5f38:24c7	Riot Charge	s_Riot_Charge_5f38_24c7	decomp
+24c8:018a	FUN_24c8_018a	5f38:24c7	Riot Charge	s_Riot_Charge_5f38_24c7	decomp
+24c8:03e3	FUN_24c8_03e3	5f38:24c7	Riot Charge	s_Riot_Charge_5f38_24c7	decomp
+24c8:0501	FUN_24c8_0501	5f38:24c7	Riot Charge	s_Riot_Charge_5f38_24c7	decomp
+251b:0120	FUN_251b_0120	5f38:2518	Baby Sandhog	s_Baby_Sandhog_5f38_2518	decomp
+251b:014d	FUN_251b_014d	5f38:2518	Baby Sandhog	s_Baby_Sandhog_5f38_2518	decomp
+251b:02a7	FUN_251b_02a7	5f38:2518	Baby Sandhog	s_Baby_Sandhog_5f38_2518	decomp
+251b:0307	FUN_251b_0307	5f38:2518	Baby Sandhog	s_Baby_Sandhog_5f38_2518	decomp
+251b:03f1	FUN_251b_03f1	5f38:2518	Baby Sandhog	s_Baby_Sandhog_5f38_2518	decomp
+251b:05f8	FUN_251b_05f8	5f38:2518	Baby Sandhog	s_Baby_Sandhog_5f38_2518	decomp
+251b:0665	FUN_251b_0665	5f38:2518	Baby Sandhog	s_Baby_Sandhog_5f38_2518	decomp
+262c:000c	FUN_262c_000c	5f38:2620	Teleport Shield	s_Teleport_Shield_5f38_2620	decomp
+262c:0078	FUN_262c_0078	5f38:2620	Teleport Shield	s_Teleport_Shield_5f38_2620	decomp
+262c:0104	FUN_262c_0104	5f38:2620	Teleport Shield	s_Teleport_Shield_5f38_2620	decomp
+262c:013e	FUN_262c_013e	5f38:2620	Teleport Shield	s_Teleport_Shield_5f38_2620	decomp
+262c:0238	FUN_262c_0238	5f38:2620	Teleport Shield	s_Teleport_Shield_5f38_2620	decomp
+262c:029f	FUN_262c_029f	5f38:2620	Teleport Shield	s_Teleport_Shield_5f38_2620	decomp
+265a:0005	FUN_265a_0005	5f38:2659	Super Mag	s_Super_Mag_5f38_2659	decomp
+265a:0027	FUN_265a_0027	5f38:2659	Super Mag	s_Super_Mag_5f38_2659	decomp
+265a:00fb	FUN_265a_00fb	5f38:2659	Super Mag	s_Super_Mag_5f38_2659	decomp
+2676:0003	FUN_2676_0003	5f38:2674	Auto Defense	s_Auto_Defense_5f38_2674	decomp
+2676:0025	FUN_2676_0025	5f38:2674	Auto Defense	s_Auto_Defense_5f38_2674	decomp
+2676:0119	FUN_2676_0119	5f38:2674	Auto Defense	s_Auto_Defense_5f38_2674	decomp
+2676:0143	FUN_2676_0143	5f38:2674	Auto Defense	s_Auto_Defense_5f38_2674	decomp
+2676:015c	FUN_2676_015c	5f38:2674	Auto Defense	s_Auto_Defense_5f38_2674	decomp
+269a:0001	FUN_269a_0001	5f38:268b	Contact Trigger	s_Contact_Trigger_5f38_268b	decomp
+26b3:0002	FUN_26b3_0002	5f38:26aa	The Mother of All Games	s_The_Mother_of_All_Games_5f38_26aa	decomp
+26b3:004b	FUN_26b3_004b	5f38:26aa	The Mother of All Games	s_The_Mother_of_All_Games_5f38_26aa	decomp
+26b3:004b	FUN_26b3_004b	5f38:1bba	equip.cpp	s_equip_cpp_5f38_1bba	decomp
+26b3:004b	FUN_26b3_004b	5f38:1bc4	Failed to identify item	s_Failed_to_identify_item_5f38_1bc4	decomp
+26b3:00a4	FUN_26b3_00a4	5f38:26aa	The Mother of All Games	s_The_Mother_of_All_Games_5f38_26aa	decomp
+26b3:03d5	FUN_26b3_03d5	5f38:26aa	The Mother of All Games	s_The_Mother_of_All_Games_5f38_26aa	decomp
+271b:0427	FUN_271b_0427	5f38:271a	S~hooter	s_S_hooter_5f38_271a	decomp
+271b:04a3	FUN_271b_04a3	5f38:271a	S~hooter	s_S_hooter_5f38_271a	decomp
+271b:050e	FUN_271b_050e	5f38:271a	S~hooter	s_S_hooter_5f38_271a	decomp
+271b:0543	FUN_271b_0543	5f38:271a	S~hooter	s_S_hooter_5f38_271a	decomp
+271b:0543	FUN_271b_0543	5f38:5568	Saddam	s_Saddam_5f38_5568	decomp
+271b:0543	FUN_271b_0543	5f38:556f	Atilla	s_Atilla_5f38_556f	decomp
+271b:0543	FUN_271b_0543	5f38:31e5	(of %d)	s__of__d__5f38_31e5	decomp
+271b:0733	FUN_271b_0733	5f38:271a	S~hooter	s_S_hooter_5f38_271a	decomp
+271b:081b	FUN_271b_081b	5f38:271a	S~hooter	s_S_hooter_5f38_271a	decomp
+271b:0884	FUN_271b_0884	5f38:271a	S~hooter	s_S_hooter_5f38_271a	decomp
+27a8:004f	FUN_27a8_004f	5f38:27a8	Spring	s_Spring_5f38_27a8	decomp
+27a8:00bc	FUN_27a8_00bc	5f38:27a8	Spring	s_Spring_5f38_27a8	decomp
+27a8:00f2	FUN_27a8_00f2	5f38:27a8	Spring	s_Spring_5f38_27a8	decomp
+27a8:013a	FUN_27a8_013a	5f38:27a8	Spring	s_Spring_5f38_27a8	decomp
+27a8:0169	FUN_27a8_0169	5f38:27a8	Spring	s_Spring_5f38_27a8	decomp
+27a8:019f	FUN_27a8_019f	5f38:27a8	Spring	s_Spring_5f38_27a8	decomp
+27a8:01c5	FUN_27a8_01c5	5f38:27a8	Spring	s_Spring_5f38_27a8	decomp
+27a8:01e9	FUN_27a8_01e9	5f38:27a8	Spring	s_Spring_5f38_27a8	decomp
+27a8:023e	FUN_27a8_023e	5f38:27a8	Spring	s_Spring_5f38_27a8	decomp
+27a8:067f	FUN_27a8_067f	5f38:27a8	Spring	s_Spring_5f38_27a8	decomp
+27a8:0930	FUN_27a8_0930	5f38:27a8	Spring	s_Spring_5f38_27a8	decomp
+27a8:0930	FUN_27a8_0930	5f38:1c2c	%s: %d	s__s___d_5f38_1c2c	decomp
+27a8:0930	FUN_27a8_0930	5f38:1c35	%s: %d	s__s___d_5f38_1c35	decomp
+27a8:0e45	FUN_27a8_0e45	5f38:27a8	Spring	s_Spring_5f38_27a8	decomp
+27a8:0eb7	FUN_27a8_0eb7	5f38:27a8	Spring	s_Spring_5f38_27a8	decomp
+27a8:0eb7	FUN_27a8_0eb7	5f38:1c47	extras.cpp	s_extras_cpp_5f38_1c47	decomp
+27a8:1131	FUN_27a8_1131	5f38:27a8	Spring	s_Spring_5f38_27a8	decomp
+27a8:11d5	FUN_27a8_11d5	5f38:27a8	Spring	s_Spring_5f38_27a8	decomp
+27a8:13dd	FUN_27a8_13dd	5f38:27a8	Spring	s_Spring_5f38_27a8	decomp
+27a8:13dd	FUN_27a8_13dd	5f38:54e6	Ronald	s_Ronald_5f38_54e6	decomp
+2917:000b	FUN_2917_000b	5f38:290e	~Hardware Delay:	s__Hardware_Delay__5f38_290e	decomp
+2917:019a	FUN_2917_019a	5f38:290e	~Hardware Delay:	s__Hardware_Delay__5f38_290e	decomp
+2917:0201	FUN_2917_0201	5f38:290e	~Hardware Delay:	s__Hardware_Delay__5f38_290e	decomp
+2917:026b	FUN_2917_026b	5f38:290e	~Hardware Delay:	s__Hardware_Delay__5f38_290e	decomp
+2917:0319	FUN_2917_0319	5f38:290e	~Hardware Delay:	s__Hardware_Delay__5f38_290e	decomp
+2917:041d	FUN_2917_041d	5f38:290e	~Hardware Delay:	s__Hardware_Delay__5f38_290e	decomp
+2917:046c	FUN_2917_046c	5f38:290e	~Hardware Delay:	s__Hardware_Delay__5f38_290e	decomp
+2917:04f1	FUN_2917_04f1	5f38:290e	~Hardware Delay:	s__Hardware_Delay__5f38_290e	decomp
+2917:054a	FUN_2917_054a	5f38:290e	~Hardware Delay:	s__Hardware_Delay__5f38_290e	decomp
+2975:0008	FUN_2975_0008	5f38:296a	~Bumpiness:	s__Bumpiness__5f38_296a	decomp
+2975:01a6	FUN_2975_01a6	5f38:296a	~Bumpiness:	s__Bumpiness__5f38_296a	decomp
+2975:0318	FUN_2975_0318	5f38:296a	~Bumpiness:	s__Bumpiness__5f38_296a	decomp
+2975:048c	FUN_2975_048c	5f38:296a	~Bumpiness:	s__Bumpiness__5f38_296a	decomp
+2a1e:0007	FUN_2a1e_0007	5f38:2a17	~Attack File:	s__Attack_File__5f38_2a17	decomp
+2a1e:0059	FUN_2a1e_0059	5f38:2a17	~Attack File:	s__Attack_File__5f38_2a17	decomp
+2a1e:0107	FUN_2a1e_0107	5f38:2a17	~Attack File:	s__Attack_File__5f38_2a17	decomp
+2a4a:000d	FUN_2a4a_000d	5f38:2a3c	~Impact Damage	s__Impact_Damage_5f38_2a3c	decomp
+2a4a:000d	FUN_2a4a_000d	5f38:2a30	Tanks ~Fall	s_Tanks__Fall_5f38_2a30	decomp
+2a4a:002d	FUN_2a4a_002d	5f38:2a3c	~Impact Damage	s__Impact_Damage_5f38_2a3c	decomp
+2a4a:00c3	FUN_2a4a_00c3	5f38:2a3c	~Impact Damage	s__Impact_Damage_5f38_2a3c	decomp
+2a4a:00c3	FUN_2a4a_00c3	5f38:1ca5	?BogoMips: %ld %ld	s__BogoMips___ld__ld_5f38_1ca5	decomp
+2a4a:01c4	FUN_2a4a_01c4	5f38:2a3c	~Impact Damage	s__Impact_Damage_5f38_2a3c	decomp
+2a4a:01c4	FUN_2a4a_01c4	5f38:1ccb	Bd=%lf  FireDelay=%d  WarheadsLeft=%d 	s_Bd__lf_FireDelay__d_WarheadsLeft_5f38_1ccb	decomp
+2a4a:02f2	FUN_2a4a_02f2	5f38:2a3c	~Impact Damage	s__Impact_Damage_5f38_2a3c	decomp
+2a4a:02f2	FUN_2a4a_02f2	5f38:5568	Saddam	s_Saddam_5f38_5568	decomp
+2a4a:0763	FUN_2a4a_0763	5f38:2a3c	~Impact Damage	s__Impact_Damage_5f38_2a3c	decomp
+2a4a:0763	FUN_2a4a_0763	5f38:2e4d	Identify Tank	s_Identify_Tank_5f38_2e4d	decomp
+2a4a:0763	FUN_2a4a_0763	5f38:2594	Plasma Laser	s_Plasma_Laser_5f38_2594	decomp
+2a4a:0a90	FUN_2a4a_0a90	5f38:2a3c	~Impact Damage	s__Impact_Damage_5f38_2a3c	decomp
+2a4a:1349	FUN_2a4a_1349	5f38:2a3c	~Impact Damage	s__Impact_Damage_5f38_2a3c	decomp
+2a4a:1349	FUN_2a4a_1349	5f38:2e4d	Identify Tank	s_Identify_Tank_5f38_2e4d	decomp
+2a4a:1a3b	FUN_2a4a_1a3b	5f38:2a3c	~Impact Damage	s__Impact_Damage_5f38_2a3c	decomp
+2a4a:1b74	FUN_2a4a_1b74	5f38:2a3c	~Impact Damage	s__Impact_Damage_5f38_2a3c	decomp
+2a4a:1f5a	FUN_2a4a_1f5a	5f38:2a3c	~Impact Damage	s__Impact_Damage_5f38_2a3c	decomp
+2a4a:211c	FUN_2a4a_211c	5f38:2a3c	~Impact Damage	s__Impact_Damage_5f38_2a3c	decomp
+2a4a:2228	FUN_2a4a_2228	5f38:2a3c	~Impact Damage	s__Impact_Damage_5f38_2a3c	decomp
+2a4a:2337	FUN_2a4a_2337	5f38:2a3c	~Impact Damage	s__Impact_Damage_5f38_2a3c	decomp
+2a4a:23f8	FUN_2a4a_23f8	5f38:2a3c	~Impact Damage	s__Impact_Damage_5f38_2a3c	decomp
+2a4a:2827	FUN_2a4a_2827	5f38:2a3c	~Impact Damage	s__Impact_Damage_5f38_2a3c	decomp
+2a4a:28b4	FUN_2a4a_28b4	5f38:2a3c	~Impact Damage	s__Impact_Damage_5f38_2a3c	decomp
+2a4a:2a0e	FUN_2a4a_2a0e	5f38:2a3c	~Impact Damage	s__Impact_Damage_5f38_2a3c	decomp
+2a4a:2a40	FUN_2a4a_2a40	5f38:2a3c	~Impact Damage	s__Impact_Damage_5f38_2a3c	decomp
+2a4a:2a40	FUN_2a4a_2a40	5f38:28b3	~Flight Sounds:	s__Flight_Sounds__5f38_28b3	decomp
+2d0b:0009	FUN_2d0b_0009	5f38:2d07	Winners-First	s_Winners_First_5f38_2d07	decomp
+2d0b:0009	FUN_2d0b_0009	5f38:1d7c	FIREWALL_FATAL	s_FIREWALL_FATAL_5f38_1d7c	decomp
+2d0b:0043	FUN_2d0b_0043	5f38:2d07	Winners-First	s_Winners_First_5f38_2d07	decomp
+2d0b:005f	FUN_2d0b_005f	5f38:2d07	Winners-First	s_Winners_First_5f38_2d07	decomp
+2d0b:005f	FUN_2d0b_005f	5f38:1d8b	****************************************	s__________________________________5f38_1d8b	decomp
+2d0b:005f	FUN_2d0b_005f	5f38:1dd7	s were	s_s_were_5f38_1dd7	decomp
+2d0b:005f	FUN_2d0b_005f	5f38:1db5	** %d firewall%s triggered!	s_____d_firewall_s_triggered__5f38_1db5	decomp
+2d0b:005f	FUN_2d0b_005f	5f38:1dde	****************************************	s__________________________________5f38_1dde	decomp
+2d0b:00da	FUN_2d0b_00da	5f38:2d07	Winners-First	s_Winners_First_5f38_2d07	decomp
+2d0b:00da	FUN_2d0b_00da	5f38:1e08	"### FIREWALL: Exception caught at ""%s"", line %ld."	s_____FIREWALL__Exception_caught_a_5f38_1e08	decomp
+2d0b:0108	FUN_2d0b_0108	5f38:2d07	Winners-First	s_Winners_First_5f38_2d07	decomp
+2d0b:0108	FUN_2d0b_0108	5f38:1e3b	"### FIREWALL: Exception caught at ""%s"", line %ld."	s_____FIREWALL__Exception_caught_a_5f38_1e3b	decomp
+2d0b:0148	FUN_2d0b_0148	5f38:2d07	Winners-First	s_Winners_First_5f38_2d07	decomp
+2d0b:0148	FUN_2d0b_0148	5f38:1e7c	Bad category %s: must start with alphabetic char	s_Bad_category__s__must_start_with_5f38_1e7c	decomp
+2d0b:0284	FUN_2d0b_0284	5f38:2d07	Winners-First	s_Winners_First_5f38_2d07	decomp
+2d0b:0284	FUN_2d0b_0284	5f38:1ec3	Unable to allocate memory.	s_Unable_to_allocate_memory__5f38_1ec3	decomp
+2d0b:0284	FUN_2d0b_0284	5f38:1f15	Unable to allocate memory.	s_Unable_to_allocate_memory__5f38_1f15	decomp
+2d0b:0284	FUN_2d0b_0284	5f38:1ee3	Bad category %s: must start with alphabetic char	s_Bad_category__s__must_start_with_5f38_1ee3	decomp
+2d0b:03c2	FUN_2d0b_03c2	5f38:2d07	Winners-First	s_Winners_First_5f38_2d07	decomp
+2d0b:03c2	FUN_2d0b_03c2	5f38:1f34	scorch.dbg	s_scorch_dbg_5f38_1f34	decomp
+2d0b:03c2	FUN_2d0b_03c2	5f38:1f3f	scorch.dbg	s_scorch_dbg_5f38_1f3f	decomp
+2d0b:03c2	FUN_2d0b_03c2	5f38:1f4d	DEBUG_OPT	s_DEBUG_OPT_5f38_1f4d	decomp
+2d4f:0073	FUN_2d4f_0073	5f38:2d48	~Mouse Rate:	s__Mouse_Rate__5f38_2d48	decomp
+2d4f:00cc	FUN_2d4f_00cc	5f38:2d48	~Mouse Rate:	s__Mouse_Rate__5f38_2d48	decomp
+2d4f:014e	FUN_2d4f_014e	5f38:2d48	~Mouse Rate:	s__Mouse_Rate__5f38_2d48	decomp
+2d4f:0258	FUN_2d4f_0258	5f38:2d48	~Mouse Rate:	s__Mouse_Rate__5f38_2d48	decomp
+2d4f:0258	FUN_2d4f_0258	5f38:556f	Atilla	s_Atilla_5f38_556f	decomp
+2e50:0001	FUN_2e50_0001	5f38:2e4d	Identify Tank	s_Identify_Tank_5f38_2e4d	decomp
+2e50:0ec1	FUN_2e50_0ec1	5f38:2e4d	Identify Tank	s_Identify_Tank_5f38_2e4d	decomp
+2e50:0ee9	FUN_2e50_0ee9	5f38:2e4d	Identify Tank	s_Identify_Tank_5f38_2e4d	decomp
+2f71:0000	FUN_2f71_0000	5f38:2f5d	Internal Error... sorry!	s_Internal_Error____sorry__5f38_2f5d	decomp
+2f71:00c7	FUN_2f71_00c7	5f38:2f5d	Internal Error... sorry!	s_Internal_Error____sorry__5f38_2f5d	decomp
+2f71:00c7	FUN_2f71_00c7	5f38:4f96	icons.cpp	s_icons_cpp_5f38_4f96	decomp
+2f71:0135	FUN_2f71_0135	5f38:2f5d	Internal Error... sorry!	s_Internal_Error____sorry__5f38_2f5d	decomp
+2f71:0135	FUN_2f71_0135	5f38:4fa0	icons.cpp	s_icons_cpp_5f38_4fa0	decomp
+2f71:01a3	FUN_2f71_01a3	5f38:2f5d	Internal Error... sorry!	s_Internal_Error____sorry__5f38_2f5d	decomp
+2f71:01a3	FUN_2f71_01a3	5f38:4faa	icons.cpp	s_icons_cpp_5f38_4faa	decomp
+2f71:0210	FUN_2f71_0210	5f38:2f5d	Internal Error... sorry!	s_Internal_Error____sorry__5f38_2f5d	decomp
+2f71:0210	FUN_2f71_0210	5f38:4fb4	icons.cpp	s_icons_cpp_5f38_4fb4	decomp
+2f71:0280	FUN_2f71_0280	5f38:2f5d	Internal Error... sorry!	s_Internal_Error____sorry__5f38_2f5d	decomp
+2f71:0280	FUN_2f71_0280	5f38:4fbe	icons.cpp	s_icons_cpp_5f38_4fbe	decomp
+2fa0:0091	FUN_2fa0_0091	5f38:2f9c	Automatic Defense System	s_Automatic_Defense_System_5f38_2f9c	decomp
+2fa0:041d	FUN_2fa0_041d	5f38:2f9c	Automatic Defense System	s_Automatic_Defense_System_5f38_2f9c	decomp
+2ff4:0098	FUN_2ff4_0098	5f38:2fe4	Thanks for registering!	s_Thanks_for_registering__5f38_2fe4	decomp
+2ff4:00ad	FUN_2ff4_00ad	5f38:2fe4	Thanks for registering!	s_Thanks_for_registering__5f38_2fe4	decomp
+3014:0029	FUN_3014_0029	5f38:3002	%d of %d rounds fought.	s__d_of__d_rounds_fought__5f38_3002	decomp
+3014:00d2	FUN_3014_00d2	5f38:3002	%d of %d rounds fought.	s__d_of__d_rounds_fought__5f38_3002	decomp
+3014:02fe	FUN_3014_02fe	5f38:3002	%d of %d rounds fought.	s__d_of__d_rounds_fought__5f38_3002	decomp
+3014:0330	FUN_3014_0330	5f38:3002	%d of %d rounds fought.	s__d_of__d_rounds_fought__5f38_3002	decomp
+3014:0330	FUN_3014_0330	5f38:500e	%s %d %s	s__s__d__s_5f38_500e	decomp
+3014:0860	FUN_3014_0860	5f38:3002	%d of %d rounds fought.	s__d_of__d_rounds_fought__5f38_3002	decomp
+3014:0899	FUN_3014_0899	5f38:3002	%d of %d rounds fought.	s__d_of__d_rounds_fought__5f38_3002	decomp
+3014:08d8	FUN_3014_08d8	5f38:3002	%d of %d rounds fought.	s__d_of__d_rounds_fought__5f38_3002	decomp
+3014:08f8	FUN_3014_08f8	5f38:3002	%d of %d rounds fought.	s__d_of__d_rounds_fought__5f38_3002	decomp
+3014:0c11	FUN_3014_0c11	5f38:3002	%d of %d rounds fought.	s__d_of__d_rounds_fought__5f38_3002	decomp
+3014:0ca5	FUN_3014_0ca5	5f38:3002	%d of %d rounds fought.	s__d_of__d_rounds_fought__5f38_3002	decomp
+3014:0cee	FUN_3014_0cee	5f38:3002	%d of %d rounds fought.	s__d_of__d_rounds_fought__5f38_3002	decomp
+3014:10bd	FUN_3014_10bd	5f38:3002	%d of %d rounds fought.	s__d_of__d_rounds_fought__5f38_3002	decomp
+3014:14cb	FUN_3014_14cb	5f38:3002	%d of %d rounds fought.	s__d_of__d_rounds_fought__5f38_3002	decomp
+3014:14cb	FUN_3014_14cb	5f38:5c85	We cannot live by power, and a culture that seeks to live	s_We_cannot_live_by_power__and_a_c_5f38_5c85	decomp
+3014:19e5	FUN_3014_19e5	5f38:3002	%d of %d rounds fought.	s__d_of__d_rounds_fought__5f38_3002	decomp
+3014:1a52	FUN_3014_1a52	5f38:3002	%d of %d rounds fought.	s__d_of__d_rounds_fought__5f38_3002	decomp
+3014:1b47	FUN_3014_1b47	5f38:3002	%d of %d rounds fought.	s__d_of__d_rounds_fought__5f38_3002	decomp
+3014:1bb4	FUN_3014_1bb4	5f38:3002	%d of %d rounds fought.	s__d_of__d_rounds_fought__5f38_3002	decomp
+3014:1bc9	FUN_3014_1bc9	5f38:3002	%d of %d rounds fought.	s__d_of__d_rounds_fought__5f38_3002	decomp
+31e6:0006	FUN_31e6_0006	5f38:31e5	(of %d)	s__of__d__5f38_31e5	decomp
+31e6:0039	FUN_31e6_0039	5f38:31e5	(of %d)	s__of__d__5f38_31e5	decomp
+31e6:0096	FUN_31e6_0096	5f38:31e5	(of %d)	s__of__d__5f38_31e5	decomp
+31e6:00da	FUN_31e6_00da	5f38:31e5	(of %d)	s__of__d__5f38_31e5	decomp
+31e6:0220	FUN_31e6_0220	5f38:31e5	(of %d)	s__of__d__5f38_31e5	decomp
+31e6:0220	FUN_31e6_0220	5f38:5659	Madonna	s_Madonna_5f38_5659	decomp
+31e6:02d1	FUN_31e6_02d1	5f38:31e5	(of %d)	s__of__d__5f38_31e5	decomp
+31e6:02d1	FUN_31e6_02d1	5f38:5659	Madonna	s_Madonna_5f38_5659	decomp
+31e6:03ab	FUN_31e6_03ab	5f38:31e5	(of %d)	s__of__d__5f38_31e5	decomp
+31e6:03f3	FUN_31e6_03f3	5f38:31e5	(of %d)	s__of__d__5f38_31e5	decomp
+31e6:0451	FUN_31e6_0451	5f38:31e5	(of %d)	s__of__d__5f38_31e5	decomp
+31e6:0498	FUN_31e6_0498	5f38:31e5	(of %d)	s__of__d__5f38_31e5	decomp
+31e6:04bb	FUN_31e6_04bb	5f38:31e5	(of %d)	s__of__d__5f38_31e5	decomp
+31e6:04e8	FUN_31e6_04e8	5f38:31e5	(of %d)	s__of__d__5f38_31e5	decomp
+31e6:0525	FUN_31e6_0525	5f38:31e5	(of %d)	s__of__d__5f38_31e5	decomp
+323a:017d	FUN_323a_017d	5f38:505a	%s: %d	s__s___d_5f38_505a	decomp
+323a:017d	FUN_323a_017d	5f38:5061	%s: %d	s__s___d_5f38_5061	decomp
+3319:01fe	FUN_3319_01fe	5f38:2518	Baby Sandhog	s_Baby_Sandhog_5f38_2518	decomp
+3319:01fe	FUN_3319_01fe	5f38:5568	Saddam	s_Saddam_5f38_5568	decomp
+33a1:001d	FUN_33a1_001d	5f38:51aa	ASGARD	s_ASGARD_5f38_51aa	decomp
+33a1:001d	FUN_33a1_001d	5f38:51b1	frondheim	s_frondheim_5f38_51b1	decomp
+33a1:001d	FUN_33a1_001d	5f38:51bb	ragnarok	s_ragnarok_5f38_51bb	decomp
+33a1:001d	FUN_33a1_001d	5f38:51c4	scorch.cfg	s_scorch_cfg_5f38_51c4	decomp
+33a1:001d	FUN_33a1_001d	1991:1995	 s  s Copyright  c 	s__s__s_Copyright__c__1991_1995	decomp
+33a1:001d	FUN_33a1_001d	5f38:5209	nofloat	s_nofloat_5f38_5209	decomp
+33a1:1061	FUN_33a1_1061	5f38:2a3c	~Impact Damage	s__Impact_Damage_5f38_2a3c	decomp
+34e0:0073	FUN_34e0_0073	5f38:526f	?scorch.mkt	s__scorch_mkt_5f38_526f	decomp
+34e0:0252	FUN_34e0_0252	5f38:527e	scorch.mkt	s_scorch_mkt_5f38_527e	decomp
+34e0:0252	FUN_34e0_0252	5f38:5289	scorch.mkt	s_scorch_mkt_5f38_5289	decomp
+352c:00c9	FUN_352c_00c9	5f38:556f	Atilla	s_Atilla_5f38_556f	decomp
+3581:03f1	FUN_3581_03f1	5f38:2620	Teleport Shield	s_Teleport_Shield_5f38_2620	decomp
+35d5:0009	FUN_35d5_0009	5f38:556f	Atilla	s_Atilla_5f38_556f	decomp
+35d5:0009	FUN_35d5_0009	5f38:5e36	That mad game the world so loves to play.	s_That_mad_game_the_world_so_loves_5f38_5e36	decomp
+3667:0004	FUN_3667_0004	5f38:53a0	%s: %d	s__s___d_5f38_53a0	decomp
+3667:0443	FUN_3667_0443	5f38:53a7	%s: %d	s__s___d_5f38_53a7	decomp
+3770:041d	FUN_3770_041d	5f38:31e5	(of %d)	s__of__d__5f38_31e5	decomp
+38b5:096e	FUN_38b5_096e	5f38:5783	MMMMMMMMMMMMMMM	s_MMMMMMMMMMMMMMM_5f38_5783	decomp
+38b5:0c62	FUN_38b5_0c62	5f38:57c5	%d: %s	s__d___s_5f38_57c5	decomp
+38b5:1298	FUN_38b5_1298	5f38:57db	%d: %s	s__d___s_5f38_57db	decomp
+3a16:121f	FUN_3a16_121f	5f38:5839	player.cpp	s_player_cpp_5f38_5839	decomp
+3a16:121f	FUN_3a16_121f	5f38:5844	player.cpp	s_player_cpp_5f38_5844	decomp
+3a16:198d	FUN_3a16_198d	5f38:5854	player.cpp	s_player_cpp_5f38_5854	decomp
+3c44:0676	FUN_3c44_0676	5f38:6011	N mtn files: %d	s_N_mtn_files___d_5f38_6011	decomp
+3c44:0676	FUN_3c44_0676	5f38:5fdb	ranges.cpp	s_ranges_cpp_5f38_5fdb	decomp
+3c44:0676	FUN_3c44_0676	5f38:5fe6	bad case in find_mtn_file	s_bad_case_in_find_mtn_file_5f38_5fe6	decomp
+3cc4:0523	FUN_3cc4_0523	5f38:6030	%d tank%s	s__d_tank_s_5f38_6030	decomp
+3cc4:0983	FUN_3cc4_0983	5f38:6042	Player Rankings	s_Player_Rankings_5f38_6042	decomp
+3cc4:0983	FUN_3cc4_0983	5f38:5c85	We cannot live by power, and a culture that seeks to live	s_We_cannot_live_by_power__and_a_c_5f38_5c85	decomp
+3cc4:0983	FUN_3cc4_0983	5f38:6063	Team Rankings	s_Team_Rankings_5f38_6063	decomp
+3cc4:0983	FUN_3cc4_0983	5f38:6071	~Players	s__Players_5f38_6071	decomp
+3cc4:131d	FUN_3cc4_131d	5f38:6081	~Players	s__Players_5f38_6081	decomp
+3cc4:1686	FUN_3cc4_1686	5f38:3002	%d of %d rounds fought.	s__d_of__d_rounds_fought__5f38_3002	decomp
+3cc4:18ef	FUN_3cc4_18ef	5f38:6096	~Players	s__Players_5f38_6096	decomp
+3e76:00b2	FUN_3e76_00b2	5f38:60a8	Minimum	s_Minimum_5f38_60a8	decomp
+3ef5:029a	FUN_3ef5_029a	5f38:5568	Saddam	s_Saddam_5f38_5568	decomp
+3f76:01c1	FUN_3f76_01c1	5f38:271a	S~hooter	s_S_hooter_5f38_271a	decomp
+400b:04ab	FUN_400b_04ab	5f38:611e	HB$a8_scorch	s_HB_a8_scorch_5f38_611e	decomp
+4098:00f3	FUN_4098_00f3	5f38:6132	score.cpp	s_score_cpp_5f38_6132	decomp
+40f5:0070	FUN_40f5_0070	5f38:614b	?%s: %s	s___s___s_5f38_614b	decomp
+40f5:0350	FUN_40f5_0350	5f38:1db5	** %d firewall%s triggered!	s_____d_firewall_s_triggered__5f38_1db5	decomp
+4191:0455	FUN_4191_0455	5f38:61e6	shields.cpp	s_shields_cpp_5f38_61e6	decomp
+4191:0455	FUN_4191_0455	5f38:61f2	shields.cpp	s_shields_cpp_5f38_61f2	decomp
+4191:0455	FUN_4191_0455	5f38:61fe	%s activating %s	s__s_activating__s_5f38_61fe	decomp
+420d:007e	FUN_420d_007e	5f38:2709	Sentient?	s_Sentient__5f38_2709	decomp
+42c2:0c43	FUN_42c2_0c43	5f38:5568	Saddam	s_Saddam_5f38_5568	decomp
+42c2:1519	FUN_42c2_1519	5f38:1e3b	"### FIREWALL: Exception caught at ""%s"", line %ld."	s_____FIREWALL__Exception_caught_a_5f38_1e3b	decomp
+42c2:1519	FUN_42c2_1519	5f38:681e	%s: %s	s__s___s_5f38_681e	decomp
+42c2:1519	FUN_42c2_1519	5f38:6833	%s: %s	s__s___s_5f38_6833	decomp
+42c2:187f	FUN_42c2_187f	5f38:2405	18_Teleporter	s_18_Teleporter_5f38_2405	decomp
+4755:06b5	FUN_4755_06b5	5f38:54e6	Ronald	s_Ronald_5f38_54e6	decomp
+480f:0148	FUN_480f_0148	5f38:556f	Atilla	s_Atilla_5f38_556f	decomp
+4855:000e	FUN_4855_000e	5f38:31e5	(of %d)	s__of__d__5f38_31e5	decomp
+4891:00ba	FUN_4891_00ba	5f38:31e5	(of %d)	s__of__d__5f38_31e5	decomp
+4a4c:018c	FUN_4a4c_018c	5f38:67e6	team.cpp	s_team_cpp_5f38_67e6	decomp
+4a4c:03ff	FUN_4a4c_03ff	5f38:556f	Atilla	s_Atilla_5f38_556f	decomp
+4a4c:0646	FUN_4a4c_0646	5f38:67f2	Team %d	s_Team__d_5f38_67f2	decomp
+4a4c:0646	FUN_4a4c_0646	5f38:5c85	We cannot live by power, and a culture that seeks to live	s_We_cannot_live_by_power__and_a_c_5f38_5c85	decomp
+4a4c:0c54	FUN_4a4c_0c54	5f38:67fa	team.cpp	s_team_cpp_5f38_67fa	decomp
+4a4c:0c88	FUN_4a4c_0c88	5f38:6803	team.cpp	s_team_cpp_5f38_6803	decomp
+4b6b:00fe	FUN_4b6b_00fe	5f38:2709	Sentient?	s_Sentient__5f38_2709	decomp
+4d1e:015a	FUN_4d1e_015a	5f38:31e5	(of %d)	s__of__d__5f38_31e5	decomp
+4d1e:015a	FUN_4d1e_015a	5f38:556f	Atilla	s_Atilla_5f38_556f	decomp
+4d1e:03e3	FUN_4d1e_03e3	5f38:31e5	(of %d)	s__of__d__5f38_31e5	decomp
+4e60:000d	FUN_4e60_000d	5f38:6e68	scorch.dbg	s_scorch_dbg_5f38_6e68	decomp
+4e7e:011d	FUN_4e7e_011d	5f38:59b8	John Abbott	s_John_Abbott_5f38_59b8	decomp
+4f19:036f	FUN_4f19_036f	5f38:54e6	Ronald	s_Ronald_5f38_54e6	decomp
+4f19:045d	FUN_4f19_045d	5f38:54e6	Ronald	s_Ronald_5f38_54e6	decomp
+4f19:045d	FUN_4f19_045d	5f38:2709	Sentient?	s_Sentient__5f38_2709	decomp
+4f19:045d	FUN_4f19_045d	5f38:2e4d	Identify Tank	s_Identify_Tank_5f38_2e4d	decomp
+4f19:045d	FUN_4f19_045d	5f38:2d48	~Mouse Rate:	s__Mouse_Rate__5f38_2d48	decomp
+4f19:3dfa	FUN_4f19_3dfa	5f38:700b	Bad arg to MenuSlider: %d (0..%d)	s_Bad_arg_to_MenuSlider___d__0___d_5f38_700b	decomp
+4f19:3ffd	FUN_4f19_3ffd	5f38:54e6	Ronald	s_Ronald_5f38_54e6	decomp
+4f19:43c2	FUN_4f19_43c2	5f38:5568	Saddam	s_Saddam_5f38_5568	decomp
+4f19:43c2	FUN_4f19_43c2	5f38:54e6	Ronald	s_Ronald_5f38_54e6	decomp
+4f19:43c2	FUN_4f19_43c2	5f38:556f	Atilla	s_Atilla_5f38_556f	decomp
+4f19:4c20	FUN_4f19_4c20	5f38:54e6	Ronald	s_Ronald_5f38_54e6	decomp
+4f19:4d75	FUN_4f19_4d75	5f38:4faa	icons.cpp	s_icons_cpp_5f38_4faa	decomp
+4f19:4d75	FUN_4f19_4d75	5f38:5659	Madonna	s_Madonna_5f38_5659	decomp
+54e7:0147	FUN_54e7_0147	5f38:54e6	Ronald	s_Ronald_5f38_54e6	decomp
+54e7:01c5	FUN_54e7_01c5	5f38:54e6	Ronald	s_Ronald_5f38_54e6	decomp
+5589:0684	FUN_5589_0684	5f38:94ec	Buffer passed to dotext too long!	s_Buffer_passed_to_dotext_too_long_5f38_94ec	decomp

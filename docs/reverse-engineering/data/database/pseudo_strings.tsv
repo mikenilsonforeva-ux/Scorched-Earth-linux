@@ -1,0 +1,422 @@
+function_entry	string_addr	symbol	value	refs
+1000:0	1993:b	s_Borland_C_____Copyright_1993_b		1
+1000:0	5f38:6eab	s_Unable_to_initialize_graphics_mo_5f38_6eab	\nUnable to initialize graphics mode: %s.\n	1
+1000:0	5f38:2d8a	s__Calibrate_Joystick_5f38_2d8a	~Calibrate Joystick	1
+1000:14df	5f38:4	s_NULL_CHECK_5f38_0004	NULL CHECK	1
+1000:150b	5f38:c040	s_Abnormal_program_termination_5f38_c040	Abnormal program termination\r\n	1
+1000:1bc1	5f38:1ca5	s__BogoMips___ld__ld_5f38_1ca5	?BogoMips: %ld %ld\n	1
+1000:1bc1	5f38:1db5	s_____d_firewall_s_triggered__5f38_1db5	** %d firewall%s triggered!\n	1
+1000:222e	5f38:247b	s_Hot_Napalm_5f38_247b	Hot Napalm	1
+1000:3102	5f38:4	s_NULL_CHECK_5f38_0004	NULL CHECK	1
+1000:3165	5f38:4	s_NULL_CHECK_5f38_0004	NULL CHECK	7
+1000:31d6	5f38:4	s_NULL_CHECK_5f38_0004	NULL CHECK	6
+1000:31ff	5f38:4	s_NULL_CHECK_5f38_0004	NULL CHECK	7
+1000:3340	5f38:4	s_NULL_CHECK_5f38_0004	NULL CHECK	2
+1000:334a	5f38:4	s_NULL_CHECK_5f38_0004	NULL CHECK	2
+1000:33a	1993:b	s_Borland_C_____Copyright_1993_b		1
+1000:33a	5f38:5b6f	s_Not_with_dreams_but_with_blood_a_5f38_5b6f	Not with dreams but with blood and iron,\nShall a nation be moulded at last.	1
+1000:33a	5f38:5bc5	s_No_one_can_guarantee_success_in_w_5f38_5bc5	No one can guarantee success in war, but only deserve it.	1
+1000:33a	5f38:26d0	s_Poolshark_5f38_26d0	Poolshark	1
+1000:33c7	5f38:4	s_NULL_CHECK_5f38_0004	NULL CHECK	2
+1000:3443	5f38:4	s_NULL_CHECK_5f38_0004	NULL CHECK	1
+1000:3d28	5f38:59fc	s_Sevigne_5f38_59fc	Sevigne	1
+1000:43af	5f38:5fe6	s_bad_case_in_find_mtn_file_5f38_5fe6	bad case in find_mtn_file	1
+1000:4e1f	5f38:2cfa	s_Losers_First_5f38_2cfa	Losers-First	1
+1000:5021	5f38:c8af	s_Unknown_error_5f38_c8af	Unknown error	1
+1000:55ee	5f38:6030	s__d_tank_s_5f38_6030	%d tank%s	1
+1000:5ef	5f38:302d	s_Center_joystick_and_press_5f38_302d	Center joystick and press	1
+1000:7a	5f38:2d8a	s__Calibrate_Joystick_5f38_2d8a	~Calibrate Joystick	1
+1000:ab3	5f38:4	s_NULL_CHECK_5f38_0004	NULL CHECK	1
+1000:abb	5f38:4	s_NULL_CHECK_5f38_0004	NULL CHECK	1
+1000:bdb	5f38:4	s_NULL_CHECK_5f38_0004	NULL CHECK	1
+1000:e23	5f38:bf31	s_Floating_point_error___s__5f38_bf31	Floating point error: %s.\n	1
+1aa8:3b	5f38:2709	s_Sentient__5f38_2709	Sentient?	3
+1d84:280	5f38:1d7c	s_FIREWALL_FATAL_5f38_1d7c	FIREWALL_FATAL	1
+1d84:2a4	5f38:1d7c	s_FIREWALL_FATAL_5f38_1d7c	FIREWALL_FATAL	2
+1dbc:105	5f38:1db5	s_____d_firewall_s_triggered__5f38_1db5	** %d firewall%s triggered!\n	1
+1dbc:124d	5f38:1db5	s_____d_firewall_s_triggered__5f38_1db5	** %d firewall%s triggered!\n	1
+1dbc:1521	5f38:1db5	s_____d_firewall_s_triggered__5f38_1db5	** %d firewall%s triggered!\n	1
+1dbc:1536	5f38:1db5	s_____d_firewall_s_triggered__5f38_1db5	** %d firewall%s triggered!\n	17
+1dbc:1536	5f38:5c85	s_We_cannot_live_by_power__and_a_c_5f38_5c85	We cannot live by power, and a culture that seeks to live\nby it becomes brutal and sterile.  But we can die without it.	1
+1dbc:18f2	5f38:1db5	s_____d_firewall_s_triggered__5f38_1db5	** %d firewall%s triggered!\n	1
+1dbc:19e1	5f38:1db5	s_____d_firewall_s_triggered__5f38_1db5	** %d firewall%s triggered!\n	1
+1dbc:1aa8	5f38:1db5	s_____d_firewall_s_triggered__5f38_1db5	** %d firewall%s triggered!\n	1
+1dbc:1ca	5f38:1db5	s_____d_firewall_s_triggered__5f38_1db5	** %d firewall%s triggered!\n	1
+1dbc:1f3d	5f38:1db5	s_____d_firewall_s_triggered__5f38_1db5	** %d firewall%s triggered!\n	1
+1dbc:1f9e	5f38:1db5	s_____d_firewall_s_triggered__5f38_1db5	** %d firewall%s triggered!\n	1
+1dbc:2	5f38:1db5	s_____d_firewall_s_triggered__5f38_1db5	** %d firewall%s triggered!\n	1
+1dbc:20d0	5f38:1db5	s_____d_firewall_s_triggered__5f38_1db5	** %d firewall%s triggered!\n	1
+1dbc:2266	5f38:1db5	s_____d_firewall_s_triggered__5f38_1db5	** %d firewall%s triggered!\n	1
+1dbc:23f0	5f38:1db5	s_____d_firewall_s_triggered__5f38_1db5	** %d firewall%s triggered!\n	1
+1dbc:277a	5f38:1db5	s_____d_firewall_s_triggered__5f38_1db5	** %d firewall%s triggered!\n	1
+1dbc:2aee	5f38:1db5	s_____d_firewall_s_triggered__5f38_1db5	** %d firewall%s triggered!\n	1
+1dbc:2caa	5f38:1db5	s_____d_firewall_s_triggered__5f38_1db5	** %d firewall%s triggered!\n	1
+1dbc:306	5f38:1db5	s_____d_firewall_s_triggered__5f38_1db5	** %d firewall%s triggered!\n	1
+1dbc:5f0	5f38:1db5	s_____d_firewall_s_triggered__5f38_1db5	** %d firewall%s triggered!\n	1
+1dbc:69c	5f38:1db5	s_____d_firewall_s_triggered__5f38_1db5	** %d firewall%s triggered!\n	1
+1dbc:704	5f38:1db5	s_____d_firewall_s_triggered__5f38_1db5	** %d firewall%s triggered!\n	1
+1dbc:874	5f38:1db5	s_____d_firewall_s_triggered__5f38_1db5	** %d firewall%s triggered!\n	2
+1dbc:a38	5f38:1db5	s_____d_firewall_s_triggered__5f38_1db5	** %d firewall%s triggered!\n	1
+1dbc:a7b	5f38:1db5	s_____d_firewall_s_triggered__5f38_1db5	** %d firewall%s triggered!\n	1
+1dbc:a7b	5f38:54e6	s_Ronald_5f38_54e6	Ronald	1
+1dbc:cd	5f38:1db5	s_____d_firewall_s_triggered__5f38_1db5	** %d firewall%s triggered!\n	1
+1dbc:d15	5f38:1db5	s_____d_firewall_s_triggered__5f38_1db5	** %d firewall%s triggered!\n	1
+1dbc:f12	5f38:1db5	s_____d_firewall_s_triggered__5f38_1db5	** %d firewall%s triggered!\n	2
+21b5:3	5f38:31e5	s__of__d__5f38_31e5	(of %d)	1
+22a5:7b1	5f38:2467	s_Death_s_Head_5f38_2467	Death's Head	30
+22a5:7b1	5f38:2709	s_Sentient__5f38_2709	Sentient?	1
+246a:470	5f38:2467	s_Death_s_Head_5f38_2467	Death's Head	1
+246a:49d	5f38:2467	s_Death_s_Head_5f38_2467	Death's Head	1
+246a:55	5f38:2467	s_Death_s_Head_5f38_2467	Death's Head	1
+246a:5b4	5f38:2467	s_Death_s_Head_5f38_2467	Death's Head	1
+246a:9f	5f38:2467	s_Death_s_Head_5f38_2467	Death's Head	1
+246a:b	5f38:2467	s_Death_s_Head_5f38_2467	Death's Head	1
+246a:d4	5f38:2467	s_Death_s_Head_5f38_2467	Death's Head	1
+24c8:18a	5f38:24c7	s_Riot_Charge_5f38_24c7	Riot Charge	1
+24c8:3e3	5f38:24c7	s_Riot_Charge_5f38_24c7	Riot Charge	2
+24c8:501	5f38:24c7	s_Riot_Charge_5f38_24c7	Riot Charge	2
+24c8:a	5f38:24c7	s_Riot_Charge_5f38_24c7	Riot Charge	1
+251b:120	5f38:2518	s_Baby_Sandhog_5f38_2518	Baby Sandhog	1
+251b:14d	5f38:2518	s_Baby_Sandhog_5f38_2518	Baby Sandhog	2
+251b:17f	5f38:2518	s_Baby_Sandhog_5f38_2518	Baby Sandhog	3
+251b:17f	5f38:2620	s_Teleport_Shield_5f38_2620	Teleport Shield	1
+251b:2a7	5f38:2518	s_Baby_Sandhog_5f38_2518	Baby Sandhog	3
+251b:307	5f38:2518	s_Baby_Sandhog_5f38_2518	Baby Sandhog	2
+251b:3f1	5f38:2518	s_Baby_Sandhog_5f38_2518	Baby Sandhog	2
+251b:5f8	5f38:2518	s_Baby_Sandhog_5f38_2518	Baby Sandhog	1
+251b:665	5f38:2518	s_Baby_Sandhog_5f38_2518	Baby Sandhog	1
+262c:104	5f38:2620	s_Teleport_Shield_5f38_2620	Teleport Shield	1
+262c:13e	5f38:2620	s_Teleport_Shield_5f38_2620	Teleport Shield	1
+262c:238	5f38:2620	s_Teleport_Shield_5f38_2620	Teleport Shield	1
+262c:29f	5f38:2620	s_Teleport_Shield_5f38_2620	Teleport Shield	1
+262c:78	5f38:2620	s_Teleport_Shield_5f38_2620	Teleport Shield	1
+262c:c	5f38:2620	s_Teleport_Shield_5f38_2620	Teleport Shield	1
+265a:27	5f38:2659	s_Super_Mag_5f38_2659	Super Mag	1
+265a:5	5f38:2659	s_Super_Mag_5f38_2659	Super Mag	1
+265a:fb	5f38:2659	s_Super_Mag_5f38_2659	Super Mag	1
+2676:119	5f38:2674	s_Auto_Defense_5f38_2674	Auto Defense	1
+2676:143	5f38:2674	s_Auto_Defense_5f38_2674	Auto Defense	1
+2676:15c	5f38:2674	s_Auto_Defense_5f38_2674	Auto Defense	1
+2676:25	5f38:2674	s_Auto_Defense_5f38_2674	Auto Defense	1
+2676:3	5f38:2674	s_Auto_Defense_5f38_2674	Auto Defense	1
+269a:1	5f38:268b	s_Contact_Trigger_5f38_268b	Contact Trigger	1
+26b3:2	5f38:26aa	s_The_Mother_of_All_Games_5f38_26aa	The Mother of All Games	1
+26b3:3d5	5f38:26aa	s_The_Mother_of_All_Games_5f38_26aa	The Mother of All Games	1
+26b3:4b	5f38:26aa	s_The_Mother_of_All_Games_5f38_26aa	The Mother of All Games	1
+26b3:4b	5f38:1bba	s_equip_cpp_5f38_1bba	equip.cpp	1
+26b3:4b	5f38:1bc4	s_Failed_to_identify_item_5f38_1bc4	Failed to identify item	1
+26b3:a4	5f38:26aa	s_The_Mother_of_All_Games_5f38_26aa	The Mother of All Games	1
+271b:427	5f38:271a	s_S_hooter_5f38_271a	S~hooter	1
+271b:4a3	5f38:271a	s_S_hooter_5f38_271a	S~hooter	1
+271b:50e	5f38:271a	s_S_hooter_5f38_271a	S~hooter	2
+271b:543	5f38:2709	s_Sentient__5f38_2709	Sentient?	1
+271b:543	5f38:271a	s_S_hooter_5f38_271a	S~hooter	1
+271b:733	5f38:271a	s_S_hooter_5f38_271a	S~hooter	2
+271b:81b	5f38:271a	s_S_hooter_5f38_271a	S~hooter	1
+271b:884	5f38:271a	s_S_hooter_5f38_271a	S~hooter	1
+27a8:1131	5f38:27a8	s_Spring_5f38_27a8	Spring	2
+27a8:11d5	5f38:27a8	s_Spring_5f38_27a8	Spring	2
+27a8:13a	5f38:27a8	s_Spring_5f38_27a8	Spring	1
+27a8:13dd	5f38:27a8	s_Spring_5f38_27a8	Spring	2
+27a8:13dd	5f38:54e6	s_Ronald_5f38_54e6	Ronald	2
+27a8:169	5f38:27a8	s_Spring_5f38_27a8	Spring	1
+27a8:19f	5f38:27a8	s_Spring_5f38_27a8	Spring	1
+27a8:1c5	5f38:27a8	s_Spring_5f38_27a8	Spring	1
+27a8:1e9	5f38:27a8	s_Spring_5f38_27a8	Spring	1
+27a8:23e	5f38:27a8	s_Spring_5f38_27a8	Spring	2
+27a8:4f	5f38:27a8	s_Spring_5f38_27a8	Spring	1
+27a8:67f	5f38:27a8	s_Spring_5f38_27a8	Spring	1
+27a8:930	5f38:27a8	s_Spring_5f38_27a8	Spring	16
+27a8:930	5f38:1c2c	s__s___d_5f38_1c2c	%s: %d	1
+27a8:930	5f38:1c35	s__s___d_5f38_1c35	%s: %d	1
+27a8:bc	5f38:27a8	s_Spring_5f38_27a8	Spring	1
+27a8:e45	5f38:27a8	s_Spring_5f38_27a8	Spring	1
+27a8:eb7	5f38:27a8	s_Spring_5f38_27a8	Spring	1
+27a8:eb7	5f38:1c47	s_extras_cpp_5f38_1c47	extras.cpp	1
+27a8:f2	5f38:27a8	s_Spring_5f38_27a8	Spring	1
+2917:19a	5f38:290e	s__Hardware_Delay__5f38_290e	~Hardware Delay:	2
+2917:201	5f38:290e	s__Hardware_Delay__5f38_290e	~Hardware Delay:	2
+2917:26b	5f38:290e	s__Hardware_Delay__5f38_290e	~Hardware Delay:	1
+2917:319	5f38:290e	s__Hardware_Delay__5f38_290e	~Hardware Delay:	2
+2917:41d	5f38:290e	s__Hardware_Delay__5f38_290e	~Hardware Delay:	1
+2917:46c	5f38:290e	s__Hardware_Delay__5f38_290e	~Hardware Delay:	2
+2917:4f1	5f38:290e	s__Hardware_Delay__5f38_290e	~Hardware Delay:	2
+2917:54a	5f38:290e	s__Hardware_Delay__5f38_290e	~Hardware Delay:	1
+2917:b	5f38:290e	s__Hardware_Delay__5f38_290e	~Hardware Delay:	1
+2975:1a6	5f38:296a	s__Bumpiness__5f38_296a	~Bumpiness:	2
+2975:318	5f38:296a	s__Bumpiness__5f38_296a	~Bumpiness:	2
+2975:48c	5f38:296a	s__Bumpiness__5f38_296a	~Bumpiness:	1
+2975:8	5f38:296a	s__Bumpiness__5f38_296a	~Bumpiness:	1
+2a1e:107	5f38:2a17	s__Attack_File__5f38_2a17	~Attack File:	1
+2a1e:59	5f38:2a17	s__Attack_File__5f38_2a17	~Attack File:	2
+2a1e:7	5f38:2a17	s__Attack_File__5f38_2a17	~Attack File:	2
+2a4a:1349	5f38:2a3c	s__Impact_Damage_5f38_2a3c	~Impact Damage	1
+2a4a:1349	5f38:c733	s_Memory_arena_trashed_5f38_c733	Memory arena trashed	1
+2a4a:1349	5f38:2567	s_Dirt_Charge_5f38_2567	Dirt Charge	1
+2a4a:1349	5f38:2e4d	s_Identify_Tank_5f38_2e4d	Identify Tank	3
+2a4a:1a3b	5f38:2a3c	s__Impact_Damage_5f38_2a3c	~Impact Damage	2
+2a4a:1b74	5f38:2a3c	s__Impact_Damage_5f38_2a3c	~Impact Damage	2
+2a4a:1c4	5f38:2a3c	s__Impact_Damage_5f38_2a3c	~Impact Damage	1
+2a4a:1c4	5f38:1cb9	s_Getting_MIPS_5f38_1cb9	Getting MIPS\n	1
+2a4a:1f5a	5f38:2a3c	s__Impact_Damage_5f38_2a3c	~Impact Damage	2
+2a4a:211c	5f38:2a3c	s__Impact_Damage_5f38_2a3c	~Impact Damage	2
+2a4a:2228	5f38:2a3c	s__Impact_Damage_5f38_2a3c	~Impact Damage	1
+2a4a:2337	5f38:2a3c	s__Impact_Damage_5f38_2a3c	~Impact Damage	2
+2a4a:23f8	5f38:2a3c	s__Impact_Damage_5f38_2a3c	~Impact Damage	1
+2a4a:2487	5f38:2a3c	s__Impact_Damage_5f38_2a3c	~Impact Damage	1
+2a4a:273e	5f38:2a3c	s__Impact_Damage_5f38_2a3c	~Impact Damage	1
+2a4a:2827	5f38:2a3c	s__Impact_Damage_5f38_2a3c	~Impact Damage	1
+2a4a:28b4	5f38:2a3c	s__Impact_Damage_5f38_2a3c	~Impact Damage	1
+2a4a:28b4	5f38:2e4d	s_Identify_Tank_5f38_2e4d	Identify Tank	1
+2a4a:28b4	5f38:2594	s_Plasma_Laser_5f38_2594	Plasma Laser	1
+2a4a:2a0e	5f38:2a3c	s__Impact_Damage_5f38_2a3c	~Impact Damage	1
+2a4a:2a40	5f38:2a3c	s__Impact_Damage_5f38_2a3c	~Impact Damage	3
+2a4a:2a40	5f38:28b3	s__Flight_Sounds__5f38_28b3	~Flight Sounds:	2
+2a4a:2d	5f38:2a3c	s__Impact_Damage_5f38_2a3c	~Impact Damage	2
+2a4a:2f2	5f38:2a3c	s__Impact_Damage_5f38_2a3c	~Impact Damage	1
+2a4a:6fc	5f38:2a3c	s__Impact_Damage_5f38_2a3c	~Impact Damage	2
+2a4a:763	5f38:2a3c	s__Impact_Damage_5f38_2a3c	~Impact Damage	1
+2a4a:a90	5f38:2a3c	s__Impact_Damage_5f38_2a3c	~Impact Damage	1
+2a4a:c3	5f38:2a3c	s__Impact_Damage_5f38_2a3c	~Impact Damage	2
+2a4a:c3	5f38:1ca5	s__BogoMips___ld__ld_5f38_1ca5	?BogoMips: %ld %ld\n	1
+2a4a:d	5f38:2a3c	s__Impact_Damage_5f38_2a3c	~Impact Damage	1
+2a4a:d	5f38:2a30	s_Tanks__Fall_5f38_2a30	Tanks ~Fall	1
+2d0b:108	5f38:2d07	s_Winners_First_5f38_2d07	Winners-First	1
+2d0b:108	5f38:1e3b	s_____FIREWALL__Exception_caught_a_5f38_1e3b	"### FIREWALL: Exception caught at ""%s"", line %ld.\n"	1
+2d0b:148	5f38:2d07	s_Winners_First_5f38_2d07	Winners-First	1
+2d0b:148	5f38:1e7c	s_Bad_category__s__must_start_with_5f38_1e7c	Bad category %s: must start with alphabetic char\n	1
+2d0b:284	5f38:2d07	s_Winners_First_5f38_2d07	Winners-First	1
+2d0b:284	5f38:1ec3	s_Unable_to_allocate_memory__5f38_1ec3	Unable to allocate memory.\n	1
+2d0b:284	5f38:1f15	s_Unable_to_allocate_memory__5f38_1f15	Unable to allocate memory.	1
+2d0b:284	5f38:1ee3	s_Bad_category__s__must_start_with_5f38_1ee3	Bad category %s: must start with alphabetic char\n	1
+2d0b:3c2	5f38:2d07	s_Winners_First_5f38_2d07	Winners-First	1
+2d0b:3c2	5f38:1f34	s_scorch_dbg_5f38_1f34	scorch.dbg	1
+2d0b:3c2	5f38:1f3f	s_scorch_dbg_5f38_1f3f	scorch.dbg	1
+2d0b:3c2	5f38:1f4d	s_DEBUG_OPT_5f38_1f4d	DEBUG_OPT	1
+2d0b:43	5f38:2d07	s_Winners_First_5f38_2d07	Winners-First	1
+2d0b:5f	5f38:2d07	s_Winners_First_5f38_2d07	Winners-First	1
+2d0b:5f	5f38:1d8b	s__________________________________5f38_1d8b	****************************************\n	1
+2d0b:5f	5f38:1dd7	s_s_were_5f38_1dd7	s were	1
+2d0b:5f	5f38:1db5	s_____d_firewall_s_triggered__5f38_1db5	** %d firewall%s triggered!\n	1
+2d0b:5f	5f38:1dde	s__________________________________5f38_1dde	****************************************\n	1
+2d0b:9	5f38:2d07	s_Winners_First_5f38_2d07	Winners-First	1
+2d0b:9	5f38:1d7c	s_FIREWALL_FATAL_5f38_1d7c	FIREWALL_FATAL	1
+2d0b:da	5f38:2d07	s_Winners_First_5f38_2d07	Winners-First	1
+2d0b:da	5f38:1e08	s_____FIREWALL__Exception_caught_a_5f38_1e08	"### FIREWALL: Exception caught at ""%s"", line %ld.\n"	1
+2d4f:14e	5f38:2d48	s__Mouse_Rate__5f38_2d48	~Mouse Rate:	4
+2d4f:258	5f38:2d48	s__Mouse_Rate__5f38_2d48	~Mouse Rate:	1
+2d4f:283	5f38:556f	s_Atilla_5f38_556f	Atilla	1
+2d4f:2b2	5f38:2d48	s__Mouse_Rate__5f38_2d48	~Mouse Rate:	3
+2d4f:2b2	5f38:556f	s_Atilla_5f38_556f	Atilla	1
+2d4f:309	5f38:556f	s_Atilla_5f38_556f	Atilla	1
+2d4f:43e	5f38:2d48	s__Mouse_Rate__5f38_2d48	~Mouse Rate:	1
+2d4f:645	5f38:2d48	s__Mouse_Rate__5f38_2d48	~Mouse Rate:	1
+2d4f:71d	5f38:2d48	s__Mouse_Rate__5f38_2d48	~Mouse Rate:	2
+2d4f:73	5f38:2d48	s__Mouse_Rate__5f38_2d48	~Mouse Rate:	2
+2d4f:cc	5f38:2d48	s__Mouse_Rate__5f38_2d48	~Mouse Rate:	2
+2dce:8b	5f38:2dc8	s_Play__Order__5f38_2dc8	Play ~Order:	1
+2e50:1	5f38:2e4d	s_Identify_Tank_5f38_2e4d	Identify Tank	2
+2e50:1	5f38:2f9c	s_Automatic_Defense_System_5f38_2f9c	Automatic Defense System	1
+2e50:5e9	5f38:2e4d	s_Identify_Tank_5f38_2e4d	Identify Tank	1
+2e50:ec1	5f38:2e4d	s_Identify_Tank_5f38_2e4d	Identify Tank	1
+2e50:ee9	5f38:2c1a	s__s_rounds_remain_5f38_2c1a	%s rounds remain	1
+2f71:0	5f38:2f5d	s_Internal_Error____sorry__5f38_2f5d	Internal Error... sorry!\n	2
+2f71:135	5f38:2f5d	s_Internal_Error____sorry__5f38_2f5d	Internal Error... sorry!\n	1
+2f71:135	5f38:4fa0	s_icons_cpp_5f38_4fa0	icons.cpp	1
+2f71:1a3	5f38:2f5d	s_Internal_Error____sorry__5f38_2f5d	Internal Error... sorry!\n	1
+2f71:1a3	5f38:4faa	s_icons_cpp_5f38_4faa	icons.cpp	1
+2f71:210	5f38:2f5d	s_Internal_Error____sorry__5f38_2f5d	Internal Error... sorry!\n	1
+2f71:210	5f38:4fb4	s_icons_cpp_5f38_4fb4	icons.cpp	1
+2f71:280	5f38:2f5d	s_Internal_Error____sorry__5f38_2f5d	Internal Error... sorry!\n	1
+2f71:280	5f38:4fbe	s_icons_cpp_5f38_4fbe	icons.cpp	1
+2f71:c7	5f38:2f5d	s_Internal_Error____sorry__5f38_2f5d	Internal Error... sorry!\n	1
+2f71:c7	5f38:4f96	s_icons_cpp_5f38_4f96	icons.cpp	1
+2fa0:41d	5f38:2f9c	s_Automatic_Defense_System_5f38_2f9c	Automatic Defense System	2
+2fa0:91	5f38:2f9c	s_Automatic_Defense_System_5f38_2f9c	Automatic Defense System	1
+2fa0:f	5f38:2f9c	s_Automatic_Defense_System_5f38_2f9c	Automatic Defense System	1
+2ff4:98	5f38:2fe4	s_Thanks_for_registering__5f38_2fe4	Thanks for registering!	1
+2ff4:ad	5f38:2fe4	s_Thanks_for_registering__5f38_2fe4	Thanks for registering!	4
+3014:10bd	5f38:3002	s__d_of__d_rounds_fought__5f38_3002	%d of %d rounds fought.	1
+3014:10bd	5f38:31e5	s__of__d__5f38_31e5	(of %d)	1
+3014:14cb	5f38:3002	s__d_of__d_rounds_fought__5f38_3002	%d of %d rounds fought.	8
+3014:14cb	5f38:5c85	s_We_cannot_live_by_power__and_a_c_5f38_5c85	We cannot live by power, and a culture that seeks to live\nby it becomes brutal and sterile.  But we can die without it.	3
+3014:19e5	5f38:3002	s__d_of__d_rounds_fought__5f38_3002	%d of %d rounds fought.	2
+3014:1a52	5f38:3002	s__d_of__d_rounds_fought__5f38_3002	%d of %d rounds fought.	2
+3014:1b47	5f38:3002	s__d_of__d_rounds_fought__5f38_3002	%d of %d rounds fought.	1
+3014:1bb4	5f38:3002	s__d_of__d_rounds_fought__5f38_3002	%d of %d rounds fought.	1
+3014:1bc9	5f38:3002	s__d_of__d_rounds_fought__5f38_3002	%d of %d rounds fought.	1
+3014:29	5f38:3002	s__d_of__d_rounds_fought__5f38_3002	%d of %d rounds fought.	2
+3014:2fe	5f38:3002	s__d_of__d_rounds_fought__5f38_3002	%d of %d rounds fought.	1
+3014:330	5f38:3002	s__d_of__d_rounds_fought__5f38_3002	%d of %d rounds fought.	1
+3014:330	5f38:500e	s__s__d__s_5f38_500e	%s %d %s	1
+3014:860	5f38:3002	s__d_of__d_rounds_fought__5f38_3002	%d of %d rounds fought.	2
+3014:899	5f38:3002	s__d_of__d_rounds_fought__5f38_3002	%d of %d rounds fought.	1
+3014:8d8	5f38:3002	s__d_of__d_rounds_fought__5f38_3002	%d of %d rounds fought.	1
+3014:8f8	5f38:3002	s__d_of__d_rounds_fought__5f38_3002	%d of %d rounds fought.	2
+3014:c11	5f38:3002	s__d_of__d_rounds_fought__5f38_3002	%d of %d rounds fought.	1
+3014:ca5	5f38:3002	s__d_of__d_rounds_fought__5f38_3002	%d of %d rounds fought.	1
+3014:cee	5f38:3002	s__d_of__d_rounds_fought__5f38_3002	%d of %d rounds fought.	1
+3014:cee	5f38:31e5	s__of__d__5f38_31e5	(of %d)	2
+3014:d2	5f38:3002	s__d_of__d_rounds_fought__5f38_3002	%d of %d rounds fought.	2
+31e6:220	5f38:31e5	s__of__d__5f38_31e5	(of %d)	2
+31e6:220	5f38:5659	s_Madonna_5f38_5659	Madonna	1
+31e6:2d1	5f38:31e5	s__of__d__5f38_31e5	(of %d)	2
+31e6:2d1	5f38:5659	s_Madonna_5f38_5659	Madonna	1
+31e6:39	5f38:31e5	s__of__d__5f38_31e5	(of %d)	1
+31e6:3ab	5f38:31e5	s__of__d__5f38_31e5	(of %d)	1
+31e6:3f3	5f38:31e5	s__of__d__5f38_31e5	(of %d)	5
+31e6:451	5f38:31e5	s__of__d__5f38_31e5	(of %d)	1
+31e6:498	5f38:31e5	s__of__d__5f38_31e5	(of %d)	1
+31e6:4bb	5f38:31e5	s__of__d__5f38_31e5	(of %d)	1
+31e6:4e8	5f38:31e5	s__of__d__5f38_31e5	(of %d)	1
+31e6:525	5f38:31e5	s__of__d__5f38_31e5	(of %d)	1
+31e6:6	5f38:31e5	s__of__d__5f38_31e5	(of %d)	1
+31e6:96	5f38:31e5	s__of__d__5f38_31e5	(of %d)	1
+31e6:da	5f38:31e5	s__of__d__5f38_31e5	(of %d)	1
+323a:17d	5f38:505a	s__s___d_5f38_505a	%s: %d	1
+323a:17d	5f38:5061	s__s___d_5f38_5061	%s: %d	1
+3319:1fe	5f38:2518	s_Baby_Sandhog_5f38_2518	Baby Sandhog	1
+3319:1fe	5f38:5568	s_Saddam_5f38_5568	Saddam	1
+33a1:1061	5f38:2a3c	s__Impact_Damage_5f38_2a3c	~Impact Damage	1
+33a1:1d	5f38:51aa	s_ASGARD_5f38_51aa	ASGARD	1
+33a1:1d	5f38:51b1	s_frondheim_5f38_51b1	frondheim	1
+33a1:1d	5f38:51bb	s_ragnarok_5f38_51bb	ragnarok	1
+33a1:1d	5f38:51c4	s_scorch_cfg_5f38_51c4	scorch.cfg	1
+33a1:1d	1991:1995	s__s__s_Copyright__c__1991_1995		1
+33a1:1d	5f38:5209	s_nofloat_5f38_5209	nofloat	1
+33a1:1d	5f38:54e6	s_Ronald_5f38_54e6	Ronald	2
+33a1:1d	5f38:3002	s__d_of__d_rounds_fought__5f38_3002	%d of %d rounds fought.	2
+33a1:1d	5f38:1db5	s_____d_firewall_s_triggered__5f38_1db5	** %d firewall%s triggered!\n	1
+33a1:e84	5f38:2a3c	s__Impact_Damage_5f38_2a3c	~Impact Damage	1
+34e0:252	5f38:527e	s_scorch_mkt_5f38_527e	scorch.mkt	1
+34e0:252	5f38:5289	s_scorch_mkt_5f38_5289	scorch.mkt	1
+34e0:73	5f38:526f	s__scorch_mkt_5f38_526f	?scorch.mkt	1
+352c:c9	5f38:556f	s_Atilla_5f38_556f	Atilla	3
+3581:3f1	5f38:2620	s_Teleport_Shield_5f38_2620	Teleport Shield	1
+35d5:9	5f38:556f	s_Atilla_5f38_556f	Atilla	1
+3667:4	5f38:53a0	s__s___d_5f38_53a0	%s: %d	1
+3667:443	5f38:53a7	s__s___d_5f38_53a7	%s: %d	1
+3770:41d	5f38:31e5	s__of__d__5f38_31e5	(of %d)	2
+38b5:1298	5f38:57db	s__d___s_5f38_57db	%d: %s	1
+38b5:96e	5f38:5783	s_MMMMMMMMMMMMMMM_5f38_5783	MMMMMMMMMMMMMMM	1
+38b5:c62	5f38:57c5	s__d___s_5f38_57c5	%d: %s	1
+3a16:121f	5f38:5839	s_player_cpp_5f38_5839	player.cpp	1
+3a16:121f	5f38:5844	s_player_cpp_5f38_5844	player.cpp	1
+3a16:198d	5f38:5854	s_player_cpp_5f38_5854	player.cpp	1
+3c44:676	5f38:6011	s_N_mtn_files___d_5f38_6011	N mtn files: %d\n	1
+3c44:676	5f38:5fdb	s_ranges_cpp_5f38_5fdb	ranges.cpp	1
+3c44:676	5f38:5fe6	s_bad_case_in_find_mtn_file_5f38_5fe6	bad case in find_mtn_file	1
+3cc4:131d	5f38:6081	s__Players_5f38_6081	~Players	1
+3cc4:1686	5f38:3002	s__d_of__d_rounds_fought__5f38_3002	%d of %d rounds fought.	1
+3cc4:18ef	5f38:6096	s__Players_5f38_6096	~Players	1
+3cc4:523	5f38:6030	s__d_tank_s_5f38_6030	%d tank%s	1
+3cc4:983	5f38:6042	s_Player_Rankings_5f38_6042	Player Rankings	1
+3cc4:983	5f38:5c85	s_We_cannot_live_by_power__and_a_c_5f38_5c85	We cannot live by power, and a culture that seeks to live\nby it becomes brutal and sterile.  But we can die without it.	6
+3cc4:983	5f38:6063	s_Team_Rankings_5f38_6063	Team Rankings	1
+3cc4:983	5f38:6071	s__Players_5f38_6071	~Players	1
+3e76:b2	5f38:60a8	s_Minimum_5f38_60a8	Minimum	1
+3f76:3bd	5f38:5568	s_Saddam_5f38_5568	Saddam	1
+3f76:3bd	5f38:556f	s_Atilla_5f38_556f	Atilla	2
+3fbd:2fa	5f38:556f	s_Atilla_5f38_556f	Atilla	1
+400b:4ab	5f38:611e	s_HB_a8_scorch_5f38_611e	HB$a8_scorch	2
+4098:f3	5f38:6132	s_score_cpp_5f38_6132	score.cpp	1
+40f5:350	5f38:1db5	s_____d_firewall_s_triggered__5f38_1db5	** %d firewall%s triggered!\n	1
+40f5:350	5f38:6153	s__s___d_5f38_6153	%s: %d	1
+40f5:350	5f38:5c85	s_We_cannot_live_by_power__and_a_c_5f38_5c85	We cannot live by power, and a culture that seeks to live\nby it becomes brutal and sterile.  But we can die without it.	1
+40f5:70	5f38:614b	s___s___s_5f38_614b	?%s: %s	1
+415d:46	5f38:615a	s_shark_cpp_5f38_615a	shark.cpp	1
+415d:46	5f38:2d07	s_Winners_First_5f38_2d07	Winners-First	1
+415d:46	5f38:25ff	s_Mag_Deflector_5f38_25ff	Mag Deflector	2
+4191:455	5f38:61e6	s_shields_cpp_5f38_61e6	shields.cpp	1
+4191:455	5f38:61f2	s_shields_cpp_5f38_61f2	shields.cpp	1
+4191:455	5f38:61fe	s__s_activating__s_5f38_61fe	%s activating %s\n	1
+420d:7e	5f38:2709	s_Sentient__5f38_2709	Sentient?	1
+42c2:187f	5f38:2405	s_18_Teleporter_5f38_2405	18_Teleporter	2
+42c2:c43	5f38:5568	s_Saddam_5f38_5568	Saddam	2
+44b2:a	5f38:2e4d	s_Identify_Tank_5f38_2e4d	Identify Tank	1
+44b2:a	5f38:2a3c	s__Impact_Damage_5f38_2a3c	~Impact Damage	1
+44ed:1870	1991:1995	s_Copyright__c__1991_1995		3
+44ed:1870	5f38:63e5	s____Shareware_Version____5f38_63e5	** Shareware Version **	1
+44ed:1870	5f38:63fd	s____Shareware_Version____5f38_63fd	** Shareware Version **	1
+44ed:1870	5f38:6454	s_Wendell_Hicken_5f38_6454	Wendell Hicken	1
+44ed:1870	5f38:6e18	s_8_0123456789_5f38_6e18	8_0123456789	1
+44ed:1870	5f38:6463	s__s__s_5f38_6463	%s %s	1
+44ed:1870	5f38:6e68	s_scorch_dbg_5f38_6e68	scorch.dbg	1
+44ed:1870	5f38:6e7c	s_Unable_to_initialize_svga_graphi_5f38_6e7c	\nUnable to initialize svga graphics mode: %s.\n	1
+44ed:1870	5f38:6eab	s_Unable_to_initialize_graphics_mo_5f38_6eab	\nUnable to initialize graphics mode: %s.\n	1
+44ed:1870	5f38:31e5	s__of__d__5f38_31e5	(of %d)	2
+44ed:dd5	5f38:5c85	s_We_cannot_live_by_power__and_a_c_5f38_5c85	We cannot live by power, and a culture that seeks to live\nby it becomes brutal and sterile.  But we can die without it.	2
+44ed:dd5	5f38:5cfd	s_Max_Lerner_5f38_5cfd	Max Lerner	1
+44ed:dd5	5f38:615a	s_shark_cpp_5f38_615a	shark.cpp	1
+44ed:dd5	5f38:2d07	s_Winners_First_5f38_2d07	Winners-First	1
+44ed:dd5	5f38:25ff	s_Mag_Deflector_5f38_25ff	Mag Deflector	2
+44ed:dd5	5f38:5568	s_Saddam_5f38_5568	Saddam	2
+44ed:dd5	5f38:556f	s_Atilla_5f38_556f	Atilla	1
+44ed:dd5	5f38:c00e	s__s___s_error_5f38_c00e	%s: %s error\n	1
+44ed:dd5	5f38:c040	s_Abnormal_program_termination_5f38_c040	Abnormal program termination\r\n	1
+44ed:dd5	5f38:bef8	s_Overflow_5f38_bef8	Overflow	1
+44ed:dd5	5f38:c2ac	s_Pure_virtual_function_called_5f38_c2ac	Pure virtual function called	1
+44ed:dd5	5f38:2620	s_Teleport_Shield_5f38_2620	Teleport Shield	1
+44ed:dd5	5f38:c2c9	s_Pure_virtual_function_called_5f38_c2c9	Pure virtual function called	1
+44ed:dd5	5f38:260d	s_Shield_5f38_260d	Shield	1
+44ed:dd5	5f38:263f	s_Force_Shield_5f38_263f	Force Shield	1
+44ed:dd5	5f38:264c	s_Heavy_Shield_5f38_264c	Heavy Shield	1
+44ed:dd5	5f38:2659	s_Super_Mag_5f38_2659	Super Mag	1
+44ed:dd5	5f38:2a3c	s__Impact_Damage_5f38_2a3c	~Impact Damage	2
+44ed:dd5	5f38:2663	s_Patriot_Missiles_5f38_2663	Patriot Missiles	1
+44ed:dd5	5f38:31e5	s__of__d__5f38_31e5	(of %d)	1
+44ed:dd5	5f38:2674	s_Auto_Defense_5f38_2674	Auto Defense	1
+44ed:dd5	5f38:25af	s_Bal_Guidance_5f38_25af	Bal Guidance	1
+44ed:dd5	5f38:25bc	s_Horz_Guidance_5f38_25bc	Horz Guidance	1
+44ed:dd5	5f38:25ca	s_Vert_Guidance_5f38_25ca	Vert Guidance	1
+44ed:dd5	5f38:25eb	s_Battery_5f38_25eb	Battery	1
+44ed:dd5	5f38:25f3	s__Batteries__5f38_25f3	~Batteries:	1
+44ed:dd5	5f38:63a3	s__Graphics_mode_changed__5f38_63a3	@Graphics mode changed!\n	1
+4755:6b5	5f38:54e6	s_Ronald_5f38_54e6	Ronald	1
+480f:148	5f38:556f	s_Atilla_5f38_556f	Atilla	4
+4855:e	5f38:31e5	s__of__d__5f38_31e5	(of %d)	1
+4855:e	5f38:54e6	s_Ronald_5f38_54e6	Ronald	1
+4891:1e8	5f38:31e5	s__of__d__5f38_31e5	(of %d)	1
+4891:ba	5f38:31e5	s__of__d__5f38_31e5	(of %d)	2
+4a4c:18c	5f38:67e6	s_team_cpp_5f38_67e6	team.cpp	1
+4a4c:1bd	5f38:67e6	s_team_cpp_5f38_67e6	team.cpp	1
+4a4c:3ff	5f38:556f	s_Atilla_5f38_556f	Atilla	1
+4a4c:646	5f38:67f2	s_Team__d_5f38_67f2	Team %d	1
+4a4c:646	5f38:5c85	s_We_cannot_live_by_power__and_a_c_5f38_5c85	We cannot live by power, and a culture that seeks to live\nby it becomes brutal and sterile.  But we can die without it.	3
+4a4c:c54	5f38:67fa	s_team_cpp_5f38_67fa	team.cpp	1
+4a4c:c88	5f38:6803	s_team_cpp_5f38_6803	team.cpp	1
+4b6b:fe	5f38:2709	s_Sentient__5f38_2709	Sentient?	1
+4d1e:15a	5f38:31e5	s__of__d__5f38_31e5	(of %d)	2
+4d1e:15a	5f38:556f	s_Atilla_5f38_556f	Atilla	1
+4d1e:15a	5f38:2620	s_Teleport_Shield_5f38_2620	Teleport Shield	1
+4d1e:3e3	5f38:31e5	s__of__d__5f38_31e5	(of %d)	1
+4e60:d	5f38:6e68	s_scorch_dbg_5f38_6e68	scorch.dbg	1
+4e7e:11d	5f38:59b8	s_John_Abbott_5f38_59b8	John Abbott	1
+4f19:36f	5f38:54e6	s_Ronald_5f38_54e6	Ronald	1
+4f19:3dfa	5f38:700b	s_Bad_arg_to_MenuSlider___d__0___d_5f38_700b	Bad arg to MenuSlider: %d (0..%d)	1
+4f19:3ffd	5f38:54e6	s_Ronald_5f38_54e6	Ronald	2
+4f19:43c2	5f38:5568	s_Saddam_5f38_5568	Saddam	4
+4f19:43c2	5f38:54e6	s_Ronald_5f38_54e6	Ronald	8
+4f19:43c2	5f38:556f	s_Atilla_5f38_556f	Atilla	3
+4f19:45d	5f38:54e6	s_Ronald_5f38_54e6	Ronald	5
+4f19:45d	5f38:2709	s_Sentient__5f38_2709	Sentient?	1
+4f19:45d	5f38:2d48	s__Mouse_Rate__5f38_2d48	~Mouse Rate:	1
+4f19:45d	5f38:5568	s_Saddam_5f38_5568	Saddam	1
+4f19:45d	5f38:556f	s_Atilla_5f38_556f	Atilla	1
+4f19:4c20	5f38:54e6	s_Ronald_5f38_54e6	Ronald	2
+4f19:4d75	5f38:4faa	s_icons_cpp_5f38_4faa	icons.cpp	1
+4f19:4d75	5f38:5659	s_Madonna_5f38_5659	Madonna	4
+54e7:147	5f38:54e6	s_Ronald_5f38_54e6	Ronald	2
+54e7:1c5	5f38:54e6	s_Ronald_5f38_54e6	Ronald	1
+5589:684	5f38:94ec	s_Buffer_passed_to_dotext_too_long_5f38_94ec	Buffer passed to dotext too long!\n	1
+5a21:a01	1993:b	s_Borland_C_____Copyright_1993_b		1
+5a21:ab2	1993:b	s_Borland_C_____Copyright_1993_b		1
+5ba0:4e0	1993:b	s_Borland_C_____Copyright_1993_b		1
+5bfc:1446	1993:b	s_Borland_C_____Copyright_1993_b		1
+5bfc:154e	1993:b	s_Borland_C_____Copyright_1993_b		1
+5bfc:1b5d	1993:b	s_Borland_C_____Copyright_1993_b		1
+5bfc:1b96	1993:b	s_Borland_C_____Copyright_1993_b		1
+5bfc:2709	1993:b	s_Borland_C_____Copyright_1993_b		1
+5bfc:e6b	1993:b	s_Borland_C_____Copyright_1993_b		1
+5bfc:e87	1993:b	s_Borland_C_____Copyright_1993_b		1
+5bfc:eba	1993:b	s_Borland_C_____Copyright_1993_b		1

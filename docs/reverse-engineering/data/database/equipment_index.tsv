@@ -1,0 +1,17 @@
+dgroup_var	name	weapon_idx	notes
+5f38:d546	Smoke Tracer	11	spawn gives it a short owner-coloured trail; impact handler is a stub (no explosion). At spawn, +0x4a=0 (no gravity freeze flag) and trail uses owner colour.
+5f38:d54a	Heat Guidance	33	consumed one per shot (FUN_3a16_1530). At fire time the pre-set target is cleared (38b5:0fe1). In flight FUN_2a4a_1349 calls FUN_2e50_0001 'Identify Tank' to home on the nearest enemy; +0x6a stage 2.
+5f38:d54c	Bal Guidance	34	consumed one per shot. At fire time 38b5:0fe1 sets aim angle from +0x92, then solves the exact power for the locked target coords (+0x3a/+0x3c) with FUN_2e50_05e9 and animates the power bar (FUN_3a16_0abe in <=15 steps) until +0x9e matches; then the shot is a normal ballistic shot (e4ee reset to d548, no in-flight steering).
+5f38:d54e	Horz Guidance	35	consumed one per shot. In flight FUN_2a4a_1349 corrects the horizontal component toward the saved target x after crossing target y (+0x6a stage 1).
+5f38:d550	Vert Guidance	36	consumed one per shot. In flight corrects the vertical component toward the saved target y after crossing target x.
+5f38:d552	Lazy Boy	37	consumed one per shot. Spawn installs a per-frame callback at 2e50:00cf (projectile +0x4c/+0x4e) that slows descent / steers the live projectile.
+5f38:d554	Parachute	38	death-save item. When a tank is falling (FUN_2975_0008), one Parachute is consumed; if none remain the tank dies. Deploy calls FUN_4912_0007.
+5f38:d556	Battery	39	+10 HP each when picked up / used (DAT_5f38_5188==1 path).
+5f38:d558	Mag Deflector	40	magnetic shield that curves nearby projectiles away.
+5f38:d55a	Shield	41	absorbs damage up to its HP at player+0x96; see DAMAGE_SHIELDS.md.
+5f38:d55c	Force Shield	42	stronger shield tier; same damage-absorption pipeline.
+5f38:d55e	Heavy Shield	43	strongest standard shield tier.
+5f38:d560	Super Mag	44	enhanced Mag Deflector.
+5f38:d562	Auto Defense	45	automatically fires the tank's strongest weapon at incoming threats; FUN_33a1_0f25 triggers it for human tanks that own it.
+5f38:d564	Fuel Tank	46	each adds +10 movement fuel. FUN_3a16_06e9 computes the fuel budget = inventory[FuelTank]*10 + player+0xaa; FUN_3a16_0718 spends fuel and auto-consumes Fuel Tanks (each +10) when the pool goes negative.
+5f38:d566	Contact Trigger	47	arms the shot to detonate on first contact. Consumed at fire time (38b5:1102 decrements it and sets DAT_5f38_1c76=1, the 'contact' guidance mode); when the stock hits 0 the player+0x2a arm flag is cleared.
