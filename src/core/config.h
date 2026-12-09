@@ -9,6 +9,7 @@ enum class Walls { None, Concrete, Padded, Rubber, Spring, Wrap, Random, Erratic
 enum class Sky { Plain, Stormy, Stars, Shaded, Sunset, Cavern, Black, Random };
 enum class Scoring { Basic, Standard, Greedy };
 enum class PlayOrder { Random, LosersFirst, WinnersFirst, RoundRobin };
+enum class TurnMode { Sequential, Synchronous, Simultaneous }; // project mode (not confirmed original semantics)
 enum class Teams { None, Standard, Corporate, Vicious };
 enum class BombIcon { Invisible, Small, Big };
 enum class GfxMode { Classic, Enhanced };
@@ -36,6 +37,7 @@ struct Settings {
     bool flattenPeaks = false, randomLand = true;
     int percentMountains = 40;
     PlayOrder playOrder = PlayOrder::Random;
+    TurnMode turnMode = TurnMode::Sequential;
     Teams teams = Teams::None;
     int armsLevel = 4;
     BombIcon bombIcon = BombIcon::Big;
@@ -51,6 +53,7 @@ struct Settings {
     bool fullscreen = false;
     int musicVol = 60, sfxVol = 80;  // 0..100
     bool fastComputers = true;
+    std::string language = "en";     // "en" or "ru" (assets/lang/<language>.txt)
 };
 
 inline float scaleFactor(int s) { return s == 0 ? 1.0f : (s == 1 ? 1.3f : 1.7f); }

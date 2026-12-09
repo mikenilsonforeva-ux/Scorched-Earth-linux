@@ -217,6 +217,8 @@ public:
     void aiAct();                         // let the current computer tank take its shot now
     void proceed();                       // after RoundOver: next round or GameOver
     bool lastRound() const { return round >= set.rounds; }
+    bool save(const std::string& path) const;
+    bool load(const std::string& path);
     Vec2 lastImpact; bool lastImpactValid = false; int lastImpactOwner = -1;
 
 private:

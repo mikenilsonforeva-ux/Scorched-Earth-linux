@@ -11,8 +11,8 @@ add_compile_options(-Wall -Wextra)
 # Everything except the window/audio device is SDL-free, so the simulation can be tested headless.
 add_library(scorched_core STATIC
   src/core/weapons.cpp src/core/config.cpp src/core/terrain.cpp src/core/physics.cpp
-  src/core/game.cpp src/core/ai.cpp src/core/audio.cpp
-  src/render/renderer.cpp src/app/app.cpp)
+  src/core/game.cpp src/core/ai.cpp src/core/audio.cpp src/core/i18n.cpp
+  src/render/renderer.cpp src/render/font.cpp src/app/app.cpp)
 target_include_directories(scorched_core PUBLIC src)
 
 find_package(SDL2 QUIET)

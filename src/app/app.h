@@ -1,6 +1,7 @@
 #pragma once
 #include "../core/audio.h"
 #include "../core/game.h"
+#include "../core/i18n.h"
 #include "../render/renderer.h"
 #include <array>
 #include <functional>
@@ -41,6 +42,8 @@ public:
     bool wantQuit = false;
     bool videoChanged = false;      // platform should re-create the texture / toggle fullscreen
     std::string cfgPath;
+    std::string assets;
+    I18n i18n;
 
     App(const std::string& assetDir, const std::string& configPath, uint64_t seed);
     void event(const InputEvent& e);

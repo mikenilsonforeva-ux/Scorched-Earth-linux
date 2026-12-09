@@ -1,5 +1,7 @@
 #include "renderer.h"
 #include "font5x7.h"
+#include "font.h"
+#include "../core/i18n.h"
 
 namespace se {
 
@@ -94,21 +96,25 @@ void Renderer::glow(float cx, float cy, float r, uint32_t c, float strength) {
         }
 }
 
+int Renderer::textW(const std::string& s, int scale) const {
+    return textWidth5x7(s, scale);
+}
+
 void Renderer::text(float x, float y, const std::string& s, uint32_t c, int scale, int align, bool shadow) {
     int w = textW(s, scale);
     float x0 = align == 1 ? x - w / 2.0f : (align == 2 ? x - w : x);
-    int ps = std::max(1, scale * std::max(1, S) / std::max(1, S));   // glyph pixel = `scale` logical px
     for (int pass = shadow ? 0 : 1; pass < 2; pass++) {
-        float ox = pass == 0 ? 1.0f / S * std::max(1, S) : 0, oy = ox;
+        float ox = pass == 0 ? 1.0f : 0.0f, oy = ox;
         uint32_t col = pass == 0 ? rgb(0, 0, 0) : c;
         float cx = x0;
-        for (char ch : s) {
-            int gi = (unsigned char)ch - 32;
-            if (gi < 0 || gi > 94) gi = '?' - 32;
+        size_t i = 0; uint32_t cp = 0;
+        while (i < s.size()) {
+            decodeUtf8(s, i, cp);
+            const Glyph5x7* g = glyph5x7(cp);
             for (int col5 = 0; col5 < 5; col5++) {
-                unsigned char bits = kFont5x7[gi][col5];
+                unsigned char bits = g->col[col5];
                 for (int row = 0; row < 8; row++) if (bits & (1 << row))
-                    rect(cx + col5 * scale + ox, y + row * scale + oy, float(ps), float(ps), col, pass == 0 ? 0.7f : 1.0f);
+                    rect(cx + col5 * scale + ox, y + row * scale + oy, float(scale), float(scale), col, pass == 0 ? 0.7f : 1.0f);
             }
             cx += 6 * scale;
         }
@@ -347,30 +353,33 @@ void Renderer::drawHud(const Game& g, int hover) {
     uint32_t lab = rgb(170, 190, 230), val = rgb(255, 255, 255);
     if (g.current >= 0 && g.current < int(g.tanks.size()) && (g.state == State::Aiming || g.state == State::Projectiles || g.state == State::Settling || g.state == State::TurnDelay)) {
         const Tank& t = g.tanks[g.current]; const Player& p = g.players[g.current];
-        text(6, 3, "Power:", lab); text(48, 3, std::to_string(t.power), val);
-        text(86, 3, "Angle:", lab); text(128, 3, std::to_string(t.angle), val);
+        text(6, 3, tr("hud.power"), lab); text(48, 3, std::to_string(t.power), val);
+        text(86, 3, tr("hud.angle"), lab); text(128, 3, std::to_string(t.angle), val);
         text(FIELD_W / 2.0f, 3, p.name, p.color, 1, 1);
-        std::string w = item(t.weapon).name;
+        std::string w = (getI18n() && getI18n()->has("item."+std::to_string(t.weapon))) ? tr("item."+std::to_string(t.weapon)) : item(t.weapon).name;
         int cnt = t.weapon == BABY_MISSILE ? 99 : p.inv[t.weapon];
         text(FIELD_W - 6.0f, 3, w + "  x" + std::to_string(cnt), val, 1, 2);
         // status line (second bar)
         char buf[200];
-        std::string sh = t.shieldType >= 0 ? std::string(item(t.shieldType).name) + " " + std::to_string(int(100 * t.shieldEnergy / std::max(1, shieldStrength(t.shieldType)))) + "%" : "none";
-        std::string gd = t.guidance >= 0 ? item(t.guidance).name : "none";
-        std::snprintf(buf, sizeof buf, "Max:%d  Bat:%d  Para:%d%s  Shield:%s  Guid:%s  Trig:%d%s  Fuel:%d", t.maxPower(), p.inv[BATTERY], p.inv[PARACHUTE], (p.inv[PARACHUTE] ? (t.chute ? "(on)" : "(off)") : ""), sh.c_str(), gd.c_str(), p.inv[CONTACT_TRIGGER], t.trigger ? "(on)" : "", t.fuel);
+        auto iname=[&](int id){ return (getI18n() && getI18n()->has("item."+std::to_string(id))) ? tr("item."+std::to_string(id)) : std::string(item(id).name); };
+        std::string sh = t.shieldType >= 0 ? iname(t.shieldType) + " " + std::to_string(int(100 * t.shieldEnergy / std::max(1, shieldStrength(t.shieldType)))) + "%" : tr("common.none");
+        std::string gd = t.guidance >= 0 ? iname(t.guidance) : tr("common.none");
+        std::snprintf(buf, sizeof buf, "%s:%d  %s:%d  %s:%d%s  %s:%s  %s:%s  %s:%d%s  %s:%d",
+            tr("hud.max").c_str(), t.maxPower(), tr("hud.bat").c_str(), p.inv[BATTERY], tr("hud.para").c_str(), p.inv[PARACHUTE], (p.inv[PARACHUTE] ? (t.chute ? tr("hud.on").c_str() : tr("hud.off").c_str()) : ""),
+            tr("hud.shield").c_str(), sh.c_str(), tr("hud.guid").c_str(), gd.c_str(), tr("hud.trig").c_str(), p.inv[CONTACT_TRIGGER], t.trigger ? tr("hud.on").c_str() : "", tr("hud.fuel").c_str(), t.fuel);
         text(6, 14, buf, rgb(200, 210, 240));
     }
     // wind indicator
     uint32_t wcol = rgb(120, 200, 255);
-    if (g.wind == 0) text(FIELD_W - 6.0f, HUD_H + 4, "No Wind", wcol, 1, 2);
+    if (g.wind == 0) text(FIELD_W - 6.0f, HUD_H + 4, tr("hud.no_wind"), wcol, 1, 2);
     else {
-        std::string s = std::string(g.wind < 0 ? "<< " : "") + "Wind " + std::to_string(std::abs(g.wind)) + (g.wind > 0 ? " >>" : "");
+        std::string s = std::string(g.wind < 0 ? "<< " : "") + tr("hud.wind") + " " + std::to_string(std::abs(g.wind)) + (g.wind > 0 ? " >>" : "");
         text(FIELD_W - 6.0f, HUD_H + 4, s, wcol, 1, 2);
         float cx = FIELD_W - 74.0f, cy = HUD_H + 20, len = std::min(60.0f, std::abs(g.wind) / 500.0f * 60 + 6) * (g.wind < 0 ? -1 : 1);
         line(cx - len / 2, cy, cx + len / 2, cy, wcol, 1.5f); line(cx + len / 2, cy, cx + len / 2 - (g.wind < 0 ? -4 : 4), cy - 3, wcol); line(cx + len / 2, cy, cx + len / 2 - (g.wind < 0 ? -4 : 4), cy + 3, wcol);
     }
     // log line + round info
-    text(6, HUD_H + 4, "Round " + std::to_string(g.round) + "/" + std::to_string(g.set.rounds), rgb(200, 200, 160));
+    text(6, HUD_H + 4, tr("hud.round") + " " + std::to_string(g.round) + "/" + std::to_string(g.set.rounds), rgb(200, 200, 160));
     if (!g.log.empty()) text(FIELD_W / 2.0f, FIELD_H - 12.0f, g.log, rgb(255, 255, 200), 1, 1);
     // name labels over tanks
     for (size_t i = 0; i < g.tanks.size(); i++) if (g.tanks[i].alive && (int(i) == hover || int(i) == g.current)) {

@@ -27,7 +27,7 @@ public:
     void ring(float cx, float cy, float r, uint32_t c, float thick = 1.0f, float alpha = 1.0f);
     void glow(float cx, float cy, float r, uint32_t c, float strength);
     void text(float x, float y, const std::string& s, uint32_t c, int scale = 1, int align = 0, bool shadow = true);
-    int textW(const std::string& s, int scale = 1) const { return int(s.size()) * 6 * scale - scale; }
+    int textW(const std::string& s, int scale = 1) const;
     void blendPx(int x, int y, uint32_t c, float a);
 
     // game scene

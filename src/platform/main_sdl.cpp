@@ -102,11 +102,15 @@ int main(int, char**) {
                 break;
             case SDL_TEXTINPUT:
                 ie.type = InputEvent::Text; ie.ch = ev.text.text[0]; app.event(ie); break;
-            case SDL_MOUSEMOTION:
-                ie.type = InputEvent::MouseMove; ie.x = float(ev.motion.x) / app.ren.S; ie.y = float(ev.motion.y) / app.ren.S; app.event(ie); break;
-            case SDL_MOUSEBUTTONDOWN:
-                ie.type = InputEvent::MouseDown; ie.x = float(ev.button.x) / app.ren.S; ie.y = float(ev.button.y) / app.ren.S;
-                ie.button = ev.button.button == SDL_BUTTON_LEFT ? 1 : ev.button.button == SDL_BUTTON_RIGHT ? 3 : 2; app.event(ie); break;
+            case SDL_MOUSEMOTION: {
+                float lx = float(ev.motion.x), ly = float(ev.motion.y);
+                SDL_RenderWindowToLogical(rend, ev.motion.x, ev.motion.y, &lx, &ly);
+                ie.type = InputEvent::MouseMove; ie.x = lx / app.ren.S; ie.y = ly / app.ren.S; app.event(ie); break; }
+            case SDL_MOUSEBUTTONDOWN: {
+                float lx = float(ev.button.x), ly = float(ev.button.y);
+                SDL_RenderWindowToLogical(rend, ev.button.x, ev.button.y, &lx, &ly);
+                ie.type = InputEvent::MouseDown; ie.x = lx / app.ren.S; ie.y = ly / app.ren.S;
+                ie.button = ev.button.button == SDL_BUTTON_LEFT ? 1 : ev.button.button == SDL_BUTTON_RIGHT ? 3 : 2; app.event(ie); break; }
             case SDL_MOUSEWHEEL:
                 ie.type = InputEvent::Wheel; ie.wheel = ev.wheel.y; app.event(ie); break;
             }

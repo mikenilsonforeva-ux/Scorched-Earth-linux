@@ -1,11 +1,13 @@
 #include "app.h"
+#include "../core/i18n.h"
 #include <cstdio>
+#include <algorithm>
 
 namespace se {
 
 // ------------------------------------------------------------------ menu item helpers
 static MenuItem boolItem(const std::string& l, bool& v) {
-    return {l, [&v] { return std::string(v ? "On" : "Off"); }, [&v](int) { v = !v; }, nullptr};
+    return {l, [&v] { return tr(v ? "common.on" : "common.off"); }, [&v](int) { v = !v; }, nullptr};
 }
 static MenuItem intItem(const std::string& l, int& v, int lo, int hi, int step, const std::string& suffix = "") {
     return {l, [&v, suffix] { return std::to_string(v) + suffix; }, [&v, lo, hi, step](int d) { v = std::clamp(v + d * step, lo, hi); }, nullptr};
@@ -22,11 +24,40 @@ static MenuItem actionItem(const std::string& l, std::function<void()> f, std::f
     return {l, val, nullptr, std::move(f)};
 }
 
+static std::string locItemName(int id) {
+    std::string k = "item." + std::to_string(id);
+    I18n* i = getI18n();
+    if (i && i->has(k)) return i->t(k);
+    return item(id).name;
+}
+static std::string locAiName(AiType t) {
+    static const char* keys[] = {"ai.human","ai.moron","ai.shooter","ai.poolshark","ai.tosser","ai.chooser","ai.spoiler","ai.cyborg","ai.unknown"};
+    int i = int(t); if (i < 0 || i > 8) i = 8; return tr(keys[i]);
+}
+static std::string locWallsName(Walls w) {
+    static const char* keys[] = {"walls.none","walls.concrete","walls.padded","walls.rubber","walls.spring","walls.wrap","walls.random","walls.erratic"};
+    int i=int(w); if(i<0||i>7) i=0; return tr(keys[i]);
+}
+static std::string locSkyName(Sky s) {
+    static const char* keys[] = {"sky.plain","sky.stormy","sky.stars","sky.shaded","sky.sunset","sky.cavern","sky.black","sky.random"};
+    int i=int(s); if(i<0||i>7) i=0; return tr(keys[i]);
+}
+
+
 static const char* kNames[] = {"Sprig", "Blaster", "Tank Girl", "Ironside", "Rusty", "Boomer", "Dusty", "Viper", "Gizmo", "Atlas"};
 
 App::App(const std::string& assetDir, const std::string& configPath, uint64_t seed) : game(seed), cfgPath(configPath) {
     if (!cfgPath.empty()) cfg.load(cfgPath);
     game.assetDir = assetDir;
+    // localization (external files: assets/lang/en.txt, ru.txt)
+    std::string lang = cfg.s.language.empty() ? "en" : cfg.s.language;
+    if (!i18n.load(game.assetDir + "/lang/" + lang + ".txt")) {
+        i18n.load(game.assetDir + "/lang/en.txt");
+        cfg.s.language = "en";
+    } else {
+        cfg.s.language = lang;
+    }
+    setI18n(&i18n);
     ren.setMode(cfg.s.gfx);
     setup.resize(10);
     for (int i = 0; i < 10; i++) { setup[i].name = kNames[i]; setup[i].ai = i == 0 ? AiType::Human : AiType::Shooter; setup[i].icon = i % 8; }
@@ -48,99 +79,128 @@ Menu App::build(MenuId id) {
     Settings& s = cfg.s;
     switch (id) {
     case MenuId::Main:
-        m.title = "SCORCHED EARTH";
-        m.items = {actionItem("New Game", [this] { startNewGame(); }),
-                   actionItem("Players & Opponents...", [this] { openMenu(MenuId::Players); }),
-                   actionItem("Settings...", [this] { openMenu(MenuId::Options); }),
-                   actionItem("Quit", [this] { wantQuit = true; })};
+        m.title = tr("menu.main.title");
+        m.items = {actionItem(tr("menu.main.new_game"), [this] { startNewGame(); }),
+                   actionItem(tr("menu.main.continue"), [this] {
+                       std::string p = cfgPath.empty() ? std::string("scorch_save.txt") : (cfgPath.substr(0, cfgPath.find_last_of('/')) + "/savegame.txt");
+                       if (game.load(p)) { ren.clearTraces(); screen = Screen::Play; overlay = Overlay::None; say(tr("msg.loaded")); }
+                       else say(tr("msg.no_saved"));
+                   }),
+                   actionItem(tr("menu.main.players"), [this] { openMenu(MenuId::Players); }),
+                   actionItem(tr("menu.main.settings"), [this] { openMenu(MenuId::Options); }),
+                   actionItem(tr("menu.main.quit"), [this] { wantQuit = true; })};
         break;
     case MenuId::Players: {
-        m.title = "PLAYERS & OPPONENTS";
-        m.hint = "Left/Right change   Enter on a name to type";
-        m.items.push_back(intItem("Number of tanks", s.numPlayers, 2, 10, 1));
-        m.items.push_back({"Computer difficulty", [this] { static const char* n[] = {"Easy", "Normal", "Hard"}; return std::string(n[cfg.s.difficulty]); },
+        m.title = tr("menu.players.title");
+        m.hint = tr("menu.players.hint");
+        m.items.push_back(intItem(tr("menu.new_game.players"), s.numPlayers, 2, 10, 1));
+        m.items.push_back({tr("menu.players.difficulty"), [this] { static const char* keys[] = {"diff.easy", "diff.normal", "diff.hard"}; return tr(keys[std::clamp(cfg.s.difficulty,0,2)]); },
                            [this](int d) { cfg.s.difficulty = ((cfg.s.difficulty + d) % 3 + 3) % 3; applyDifficulty(); }, nullptr});
-        m.items.push_back(enumItem("Teams", s.teams, {"None", "Standard", "Corporate", "Vicious"}));
+        m.items.push_back(enumItem(tr("menu.play.teams"), s.teams, {tr("teams.none"), tr("teams.standard"), tr("teams.corporate"), tr("teams.vicious")}));
         for (int i = 0; i < 10; i++) {
             if (i >= s.numPlayers) break;
             Player& p = setup[i];
-            m.items.push_back({"Tank " + std::to_string(i + 1),
-                               [this, i] { return std::string(aiName(setup[i].ai)) + (editName == i ? " : " + setup[i].name + "_" : " : " + setup[i].name); },
+            m.items.push_back({tr("menu.players.tank") + " " + std::to_string(i + 1),
+                               [this, i] { return locAiName(setup[i].ai) + (editName == i ? " : " + setup[i].name + "_" : " : " + setup[i].name); },
                                [this, i](int d) { int t = (int(setup[i].ai) + d + 9) % 9; setup[i].ai = AiType(t); },
                                [this, i] { editName = i; }});
             (void)p;
         }
-        m.items.push_back(actionItem("Start game", [this] { startNewGame(); }));
+        m.items.push_back(actionItem(tr("menu.new_game.start"), [this] { startNewGame(); }));
         break;
     }
     case MenuId::Options:
-        m.title = "SETTINGS";
-        m.items = {actionItem("Physics...", [this] { openMenu(MenuId::Physics); }), actionItem("Landscape...", [this] { openMenu(MenuId::Landscape); }),
-                   actionItem("Economics...", [this] { openMenu(MenuId::Economy); }), actionItem("Play options...", [this] { openMenu(MenuId::PlayOpts); }),
-                   actionItem("Weapons...", [this] { openMenu(MenuId::Weapons); }), actionItem("Graphics...", [this] { openMenu(MenuId::Video); }),
-                   actionItem("Sound...", [this] { openMenu(MenuId::Audio); }), actionItem("Controls...", [this] { openMenu(MenuId::Keys); }),
-                   actionItem("Back", [this] { back(); })};
+        m.title = tr("menu.options.title");
+        m.items = {actionItem(tr("menu.options.physics"), [this] { openMenu(MenuId::Physics); }), actionItem(tr("menu.options.landscape"), [this] { openMenu(MenuId::Landscape); }),
+                   actionItem(tr("menu.options.economy"), [this] { openMenu(MenuId::Economy); }), actionItem(tr("menu.options.play"), [this] { openMenu(MenuId::PlayOpts); }),
+                   actionItem(tr("menu.options.weapons"), [this] { openMenu(MenuId::Weapons); }), actionItem(tr("menu.options.video"), [this] { openMenu(MenuId::Video); }),
+                   actionItem(tr("menu.options.audio"), [this] { openMenu(MenuId::Audio); }), actionItem(tr("menu.options.controls"), [this] { openMenu(MenuId::Keys); }),
+                   actionItem(tr("common.back"), [this] { back(); })};
         break;
     case MenuId::Physics:
-        m.title = "PHYSICS";
-        m.items = {floatItem("Gravity", s.gravity, 0.05f, 10, 0.05f), intItem("Air viscosity", s.airViscosity, 0, 20, 1),
-                   enumItem("Effect of walls", s.walls, {"None", "Concrete", "Padded", "Rubber", "Spring", "Wrap-around", "Random", "Erratic"}),
-                   intItem("Suspend dirt %", s.suspendDirt, 0, 100, 5), boolItem("Tanks fall", s.tanksFall), intItem("Borders extend", s.bordersExtend, 0, 10000, 25)};
+        m.title = tr("menu.physics.title");
+        m.items = {floatItem(tr("menu.physics.gravity"), s.gravity, 0.05f, 10, 0.05f), intItem(tr("menu.physics.air_viscosity"), s.airViscosity, 0, 20, 1),
+                   enumItem(tr("menu.landscape.walls"), s.walls, {tr("walls.none"), tr("walls.concrete"), tr("walls.padded"), tr("walls.rubber"), tr("walls.spring"), tr("walls.wrap"), tr("walls.random"), tr("walls.erratic")}),
+                   intItem(tr("menu.physics.suspend_dirt"), s.suspendDirt, 0, 100, 5), boolItem(tr("menu.physics.tanks_fall"), s.tanksFall), intItem(tr("menu.physics.borders_extend"), s.bordersExtend, 0, 10000, 25)};
         break;
     case MenuId::Landscape:
-        m.title = "LANDSCAPE";
-        m.items = {enumItem("Sky", s.sky, {"Plain", "Stormy", "Stars", "Shaded", "Sunset", "Cavern", "Black", "Random"}),
-                   intItem("Max wind", s.maxWind, 0, 500, 25), boolItem("Changing wind", s.changingWind), boolItem("Hostile environment", s.hostileEnv),
-                   intItem("Bumpiness", s.bumpiness, 0, 100, 5), intItem("Slope", s.slope, 0, 100, 5), boolItem("Flatten peaks", s.flattenPeaks),
-                   boolItem("Random land", s.randomLand), intItem("Scanned mountains %", s.percentMountains, 0, 100, 10)};
+        m.title = tr("menu.landscape.title");
+        m.items = {enumItem(tr("menu.landscape.sky"), s.sky, {tr("sky.plain"), tr("sky.stormy"), tr("sky.stars"), tr("sky.shaded"), tr("sky.sunset"), tr("sky.cavern"), tr("sky.black"), tr("sky.random")}),
+                   intItem(tr("menu.landscape.max_wind"), s.maxWind, 0, 500, 25), boolItem(tr("menu.landscape.changing_wind"), s.changingWind), boolItem(tr("menu.landscape.hostile_env"), s.hostileEnv),
+                   intItem(tr("menu.landscape.bumpiness"), s.bumpiness, 0, 100, 5), intItem(tr("menu.landscape.slope"), s.slope, 0, 100, 5), boolItem(tr("menu.landscape.flatten_peaks"), s.flattenPeaks),
+                   boolItem(tr("menu.landscape.random_land"), s.randomLand), intItem(tr("menu.landscape.mountains"), s.percentMountains, 0, 100, 10)};
         break;
     case MenuId::Economy:
-        m.title = "ECONOMICS";
-        m.items = {floatItem("Interest rate", s.interest, 0, 0.3f, 0.01f), intItem("Cash at start", s.initialCash, 0, 1000000, 25000),
-                   boolItem("Computers buy", s.computersBuy), boolItem("Free market", s.freeMarket),
-                   enumItem("Scoring", s.scoring, {"Basic", "Standard", "Greedy"}), intItem("Rounds", s.rounds, 1, 100, 1)};
+        m.title = tr("menu.economy.title");
+        m.items = {floatItem(tr("menu.new_game.interest"), s.interest, 0, 0.3f, 0.01f), intItem(tr("menu.new_game.initial_cash"), s.initialCash, 0, 1000000, 25000),
+                   boolItem(tr("menu.economy.computers_buy"), s.computersBuy), boolItem(tr("menu.economy.free_market"), s.freeMarket),
+                   enumItem(tr("menu.economy.scoring"), s.scoring, {tr("scoring.basic"), tr("scoring.standard"), tr("scoring.greedy")}), intItem(tr("menu.new_game.rounds"), s.rounds, 1, 100, 1)};
         break;
     case MenuId::PlayOpts:
-        m.title = "PLAY OPTIONS";
-        m.items = {enumItem("Play order", s.playOrder, {"Random", "Losers first", "Winners first", "Round robin"}),
-                   boolItem("Talking tanks", s.talkingTanks), boolItem("Fast computers", s.fastComputers)};
+        m.title = tr("menu.play.title");
+        m.items = {enumItem(tr("menu.play.play_order"), s.playOrder, {tr("order.random"), tr("order.losers_first"), tr("order.winners_first"), tr("order.round_robin")}),
+                   enumItem(tr("menu.play.turn_mode"), s.turnMode, {tr("turnmode.turn"), tr("turnmode.sync"), tr("turnmode.simul")}),
+                   boolItem(tr("menu.play.talking_tanks"), s.talkingTanks), boolItem(tr("menu.play.fast_computers"), s.fastComputers)};
         break;
     case MenuId::Weapons:
-        m.title = "WEAPONS";
-        m.items = {intItem("Arms level", s.armsLevel, 0, 4, 1), enumItem("Bomb icon", s.bombIcon, {"Invisible", "Small", "Big"}),
-                   boolItem("Tunneling", s.tunneling), intItem("Scale (0-2)", s.scale, 0, 2, 1), boolItem("Trace paths", s.tracePaths),
-                   boolItem("Extra dirt", s.extraDirt), boolItem("Useless items", s.uselessItems)};
+        m.title = tr("menu.weapons.title");
+        m.items = {intItem(tr("menu.weapons.arms_level"), s.armsLevel, 0, 4, 1), enumItem(tr("menu.weapons.bomb_icon"), s.bombIcon, {tr("bomb.invisible"), tr("bomb.small"), tr("bomb.big")}),
+                   boolItem(tr("menu.weapons.tunneling"), s.tunneling), intItem(tr("menu.weapons.scale"), s.scale, 0, 2, 1), boolItem(tr("menu.weapons.trace_paths"), s.tracePaths),
+                   boolItem(tr("menu.weapons.extra_dirt"), s.extraDirt), boolItem(tr("menu.weapons.useless_items"), s.uselessItems)};
         break;
     case MenuId::Video:
-        m.title = "GRAPHICS";
-        m.items = {{"Graphics mode", [this] { return std::string(cfg.s.gfx == GfxMode::Classic ? "Classic" : "Enhanced"); },
+        m.title = tr("menu.video.title");
+        m.items = {{tr("menu.video.mode"), [this] { return tr(cfg.s.gfx == GfxMode::Classic ? "menu.video.classic" : "menu.video.enhanced"); },
                     [this](int) { cfg.s.gfx = cfg.s.gfx == GfxMode::Classic ? GfxMode::Enhanced : GfxMode::Classic; ren.setMode(cfg.s.gfx); videoChanged = true; }, nullptr},
-                   {"Fullscreen", [this] { return std::string(cfg.s.fullscreen ? "On" : "Off"); }, [this](int) { cfg.s.fullscreen = !cfg.s.fullscreen; videoChanged = true; }, nullptr}};
+                   {tr("menu.video.fullscreen"), [this] { return tr(cfg.s.fullscreen ? "common.on" : "common.off"); }, [this](int) { cfg.s.fullscreen = !cfg.s.fullscreen; videoChanged = true; }, nullptr},
+                   {tr("menu.language"), [this] { return tr(cfg.s.language == "ru" ? "menu.language.ru" : "menu.language.en"); },
+                    [this](int d) {
+                        cfg.s.language = (cfg.s.language == "ru") ? "en" : "ru";
+                        std::string lang = cfg.s.language;
+                        if (!i18n.load(game.assetDir + "/lang/" + lang + ".txt")) {
+                            i18n.load(game.assetDir + "/lang/en.txt");
+                            cfg.s.language = "en";
+                        }
+                        setI18n(&i18n);
+                        if (!cfgPath.empty()) cfg.save(cfgPath);
+                        menu = build(menuId);
+                    }, nullptr}};
         break;
     case MenuId::Audio:
-        m.title = "SOUND";
-        m.items = {{"Music volume", [this] { return std::to_string(cfg.s.musicVol); }, [this](int d) { cfg.s.musicVol = std::clamp(cfg.s.musicVol + d * 10, 0, 100); audio.setVolumes(cfg.s.musicVol, cfg.s.sfxVol); }, nullptr},
-                   {"Effects volume", [this] { return std::to_string(cfg.s.sfxVol); }, [this](int d) { cfg.s.sfxVol = std::clamp(cfg.s.sfxVol + d * 10, 0, 100); audio.setVolumes(cfg.s.musicVol, cfg.s.sfxVol); audio.trigger(Snd::Explode, 0, 0.5f); }, nullptr}};
+        m.title = tr("menu.audio.title");
+        m.items = {{tr("menu.audio.music"), [this] { return std::to_string(cfg.s.musicVol); }, [this](int d) { cfg.s.musicVol = std::clamp(cfg.s.musicVol + d * 10, 0, 100); audio.setVolumes(cfg.s.musicVol, cfg.s.sfxVol); }, nullptr},
+                   {tr("menu.audio.sfx"), [this] { return std::to_string(cfg.s.sfxVol); }, [this](int d) { cfg.s.sfxVol = std::clamp(cfg.s.sfxVol + d * 10, 0, 100); audio.setVolumes(cfg.s.musicVol, cfg.s.sfxVol); audio.trigger(Snd::Explode, 0, 0.5f); }, nullptr}};
         break;
     case MenuId::Keys:
-        m.title = "CONTROLS";
-        m.hint = "Enter: rebind primary   Left/Right: rebind secondary";
+        m.title = tr("menu.keys.title");
+        m.hint = tr("menu.keys.hint");
         for (int i = 0; i < int(Action::Count); i++)
             m.items.push_back({actionName(Action(i)), [this, i] { return std::string(keyName(cfg.keys.primary[i])) + "  /  " + keyName(cfg.keys.secondary[i]); },
                                [this, i](int) { rebindAction = i; rebindSlot = 1; overlay = Overlay::Rebind; },
                                [this, i] { rebindAction = i; rebindSlot = 0; overlay = Overlay::Rebind; }});
-        m.items.push_back(actionItem("Reset to defaults", [this] { cfg.keys.reset(); }));
+        m.items.push_back(actionItem(tr("menu.keys.reset"), [this] { cfg.keys.reset(); }));
         break;
     case MenuId::System:
-        m.title = "SYSTEM MENU";
-        m.items = {actionItem("Resume", [this] { overlay = Overlay::None; }),
-                   actionItem("Clear traces", [this] { ren.clearTraces(); overlay = Overlay::None; }),
-                   actionItem("Mass kill", [this] { overlay = Overlay::None; game.massKill(); }),
-                   {"Graphics mode", [this] { return std::string(cfg.s.gfx == GfxMode::Classic ? "Classic" : "Enhanced"); },
+        m.title = tr("menu.system.title");
+        m.items = {actionItem(tr("menu.system.resume"), [this] { overlay = Overlay::None; }),
+                   actionItem(tr("menu.system.save"), [this] {
+                       std::string p = cfgPath.empty() ? std::string("scorch_save.txt") : (cfgPath.substr(0, cfgPath.find_last_of('/')) + "/savegame.txt");
+                       if (game.save(p)) say(tr("msg.saved"));
+                       else say(tr("msg.save_failed"));
+                       overlay = Overlay::None;
+                   }),
+                   actionItem(tr("menu.system.load"), [this] {
+                       std::string p = cfgPath.empty() ? std::string("scorch_save.txt") : (cfgPath.substr(0, cfgPath.find_last_of('/')) + "/savegame.txt");
+                       if (game.load(p)) { ren.clearTraces(); screen = Screen::Play; overlay = Overlay::None; say(tr("msg.loaded")); }
+                       else say(tr("msg.load_failed"));
+                   }),
+                   actionItem(tr("menu.system.clear_traces"), [this] { ren.clearTraces(); overlay = Overlay::None; }),
+                   actionItem(tr("menu.system.mass_kill"), [this] { overlay = Overlay::None; game.massKill(); }),
+                   {tr("menu.video.mode"), [this] { return tr(cfg.s.gfx == GfxMode::Classic ? "menu.video.classic" : "menu.video.enhanced"); },
                     [this](int) { cfg.s.gfx = cfg.s.gfx == GfxMode::Classic ? GfxMode::Enhanced : GfxMode::Classic; ren.setMode(cfg.s.gfx); videoChanged = true; }, nullptr},
-                   {"Music volume", [this] { return std::to_string(cfg.s.musicVol); }, [this](int d) { cfg.s.musicVol = std::clamp(cfg.s.musicVol + d * 10, 0, 100); audio.setVolumes(cfg.s.musicVol, cfg.s.sfxVol); }, nullptr},
-                   {"Effects volume", [this] { return std::to_string(cfg.s.sfxVol); }, [this](int d) { cfg.s.sfxVol = std::clamp(cfg.s.sfxVol + d * 10, 0, 100); audio.setVolumes(cfg.s.musicVol, cfg.s.sfxVol); }, nullptr},
-                   actionItem("Quit to title", [this] { overlay = Overlay::None; screen = Screen::Menu; game.state = State::Idle; openMenu(MenuId::Main); })};
+                   {tr("menu.audio.music"), [this] { return std::to_string(cfg.s.musicVol); }, [this](int d) { cfg.s.musicVol = std::clamp(cfg.s.musicVol + d * 10, 0, 100); audio.setVolumes(cfg.s.musicVol, cfg.s.sfxVol); }, nullptr},
+                   {tr("menu.audio.sfx"), [this] { return std::to_string(cfg.s.sfxVol); }, [this](int d) { cfg.s.sfxVol = std::clamp(cfg.s.sfxVol + d * 10, 0, 100); audio.setVolumes(cfg.s.musicVol, cfg.s.sfxVol); }, nullptr},
+                   actionItem(tr("menu.system.quit_title"), [this] { overlay = Overlay::None; screen = Screen::Menu; game.state = State::Idle; openMenu(MenuId::Main); })};
         break;
     default: break;
     }
@@ -260,9 +320,9 @@ bool App::humanTurn() const {
 void App::tryFire() {
     if (!humanTurn()) return;
     if (game.needsTarget() && !pending.hasTarget) { overlay = Overlay::Target; return; }
-    if (game.needsBatteries() && !batteriesChosen) { overlay = Overlay::Battery; return; }
+    if (game.needsBatteries() && !batteriesChosen) { pending.batteries = std::min(9, game.players[game.current].inv[BATTERY]); overlay = Overlay::Battery; return; }
     if (game.fire(pending)) { pending = FireParams(); batteriesChosen = false; }
-    else say("Cannot fire");
+    else say(tr("msg.cannot_fire"));
 }
 
 void App::aimAt(float x, float y) {
@@ -311,7 +371,7 @@ void App::playKey(const InputEvent& e) {
     case Overlay::Battery:
         if (k == Key::Escape) { overlay = Overlay::None; return; }
         if (k >= Key::N0 && k <= Key::N9) { pending.batteries = int(k) - int(Key::N0); batteriesChosen = true; overlay = Overlay::None; tryFire(); }
-        else if (k == Key::Enter) { batteriesChosen = true; overlay = Overlay::None; tryFire(); }
+        else if (k == Key::Enter) { pending.batteries = std::clamp(pending.batteries > 0 ? pending.batteries : 1, 0, std::min(9, game.players[game.current].inv[BATTERY])); batteriesChosen = true; overlay = Overlay::None; tryFire(); }
         return;
     case Overlay::Inventory: {
         std::vector<int> owned;
@@ -528,25 +588,25 @@ void App::drawMenu(const Menu& m, float cx, float top) {
 
 void App::drawTitle() {
     ren.drawBackdrop(rgb(20, 8, 40), rgb(210, 90, 30));
-    const std::string t = "SCORCHED EARTH";
+    const std::string t = tr("title.main");
     float x = FIELD_W / 2.0f, y = 60;
     for (int i = 0; i < 7; i++) {   // flame gradient built from stacked offsets
         float f = i / 6.0f;
         ren.text(x, y + (6 - i) * 0.0f, t, mix(rgb(255, 240, 120), rgb(200, 30, 0), f), 5, 1, i == 0);
     }
-    ren.text(x, y + 52, "Native Linux Edition", rgb(255, 220, 170), 2, 1);
-    if (int(time * 2) % 2 == 0) ren.text(x, 250, "Press any key", rgb(255, 255, 255), 1, 1);
-    ren.text(x, FIELD_H - 24.0f, "Based on Scorched Earth 1.5 by Wendell Hicken (1991-1995)", rgb(200, 190, 210), 1, 1);
-    ren.text(x, FIELD_H - 12.0f, "Reimplemented for Linux. Original data: scanned mountain ranges (.MTN)", rgb(160, 150, 175), 1, 1);
+    ren.text(x, y + 52, tr("title.subtitle"), rgb(255, 220, 170), 2, 1);
+    if (int(time * 2) % 2 == 0) ren.text(x, 250, tr("title.press_key"), rgb(255, 255, 255), 1, 1);
+    ren.text(x, FIELD_H - 24.0f, tr("title.based"), rgb(200, 190, 210), 1, 1);
+    ren.text(x, FIELD_H - 12.0f, tr("title.data"), rgb(160, 150, 175), 1, 1);
 }
 
 void App::drawShop() {
     ren.drawBackdrop(rgb(20, 24, 50), rgb(60, 40, 40));
     Player& p = game.players[shopPlayer];
     drawPanel(20, 14, 600, 332);
-    ren.text(34, 24, p.name + " - buying equipment", p.color, 2);
+    ren.text(34, 24, p.name + " - " + tr("shop.buying"), p.color, 2);
     ren.text(606, 28, "$" + std::to_string(p.money), rgb(120, 255, 120), 2, 2);
-    ren.text(34, 42, std::string(shopGroup == 0 ? "[Weapons]  Miscellaneous" : "Weapons  [Miscellaneous]") + "      Round " + std::to_string(game.round + 1) + "/" + std::to_string(game.set.rounds), rgb(200, 210, 240));
+    ren.text(34, 42, (shopGroup == 0 ? tr("shop.group.weapons") : tr("shop.group.items")) + "      " + tr("shop.round") + " " + std::to_string(game.round + 1) + "/" + std::to_string(game.set.rounds), rgb(200, 210, 240));
     auto list = shopList();
     for (int r = 0; r < 14; r++) {
         int i = shopScroll + r; if (i >= int(list.size())) break;
@@ -554,29 +614,29 @@ void App::drawShop() {
         bool aff = game.canBuy(shopPlayer, id), sel = i == shopSel;
         if (sel) ren.rect(28, y - 2, 440, 13, rgb(60, 80, 170), 0.9f);
         uint32_t col = aff ? rgb(255, 255, 255) : rgb(120, 120, 140);
-        ren.text(36, y + 1, item(id).name, col);
+        ren.text(36, y + 1, locItemName(id), col);
         ren.text(300, y + 1, "$" + std::to_string(game.unitPrice(id)) + "/" + std::to_string(item(id).bundle), aff ? rgb(255, 235, 140) : rgb(110, 100, 80), 1, 2);
         ren.text(380, y + 1, item(id).radius ? "r" + std::to_string(item(id).radius) : "", rgb(150, 190, 230), 1, 2);
         ren.text(460, y + 1, p.inv[id] ? "x" + std::to_string(p.inv[id]) : "", rgb(120, 255, 120), 1, 2);
     }
     if (!list.empty()) {
         int id = list[shopSel];
-        ren.text(480, 60, item(id).name, rgb(255, 210, 90));
-        ren.text(480, 76, "Cost: $" + std::to_string(game.unitPrice(id)) + " per " + std::to_string(item(id).bundle), rgb(200, 200, 220));
-        if (item(id).radius) ren.text(480, 88, "Blast radius: " + std::to_string(item(id).radius), rgb(200, 200, 220));
-        ren.text(480, 100, "Arms level: " + std::to_string(item(id).arms), rgb(200, 200, 220));
-        ren.text(480, 112, "Sells for: $" + std::to_string(game.sellOffer(shopPlayer, id)) + " each", rgb(200, 200, 220));
+        ren.text(480, 60, locItemName(id), rgb(255, 210, 90));
+        ren.text(480, 76, tr("shop.cost") + " $" + std::to_string(game.unitPrice(id)) + " " + tr("shop.per") + " " + std::to_string(item(id).bundle), rgb(200, 200, 220));
+        if (item(id).radius) ren.text(480, 88, tr("shop.blast_radius") + " " + std::to_string(item(id).radius), rgb(200, 200, 220));
+        ren.text(480, 100, tr("shop.arms_level") + " " + std::to_string(item(id).arms), rgb(200, 200, 220));
+        ren.text(480, 112, tr("shop.sells_for") + " $" + std::to_string(game.sellOffer(shopPlayer, id)) + " " + tr("shop.each"), rgb(200, 200, 220));
     }
-    ren.text(34, 328, "Up/Down select  Space/Enter buy  X sell one  Tab switch group  Esc/D done", rgb(150, 160, 200));
-    ren.text(606, 328, "[ DONE ]", rgb(255, 255, 255), 1, 2);
+    ren.text(34, 328, tr("shop.hint"), rgb(150, 160, 200));
+    ren.text(606, 328, tr("shop.done"), rgb(255, 255, 255), 1, 2);
 }
 
 void App::drawRoundEnd(bool final) {
     ren.rect(0, 0, FIELD_W, FIELD_H, rgb(0, 0, 0), 0.6f);
     drawPanel(150, 40, 340, 280);
-    ren.text(320, 52, final ? "FINAL STANDINGS" : "ROUND " + std::to_string(game.round) + " COMPLETE", rgb(255, 210, 90), 2, 1);
+    ren.text(320, 52, final ? tr("round.final") : tr("round.complete") + " " + std::to_string(game.round), rgb(255, 210, 90), 2, 1);
     ren.text(320, 78, game.log, rgb(200, 220, 255), 1, 1);
-    ren.text(170, 98, "#  Player", rgb(150, 160, 200)); ren.text(380, 98, "Wins", rgb(150, 160, 200), 1, 2); ren.text(470, 98, "Cash", rgb(150, 160, 200), 1, 2);
+    ren.text(170, 98, "#  " + tr("round.player"), rgb(150, 160, 200)); ren.text(380, 98, tr("round.wins"), rgb(150, 160, 200), 1, 2); ren.text(470, 98, tr("round.cash"), rgb(150, 160, 200), 1, 2);
     auto r = game.ranking();
     for (size_t i = 0; i < r.size(); i++) {
         const Player& p = game.players[r[i]]; float y = 112 + i * 16;
@@ -584,7 +644,7 @@ void App::drawRoundEnd(bool final) {
         ren.text(380, y, std::to_string(p.wins), rgb(255, 255, 255), 1, 2);
         ren.text(470, y, "$" + std::to_string(game.set.scoring == Scoring::Greedy ? game.netWorth(r[i]) : p.money), rgb(120, 255, 120), 1, 2);
     }
-    ren.text(320, 300, "Press Enter", rgb(255, 255, 255), 1, 1);
+    ren.text(320, 300, tr("common.press_enter"), rgb(255, 255, 255), 1, 1);
 }
 
 void App::drawPlayOverlays() {
@@ -596,38 +656,38 @@ void App::drawPlayOverlays() {
     const Tank& t = game.tanks[std::max(0, game.current)];
     const Player& p = game.players[std::max(0, game.current)];
     if (o == Overlay::System) { drawMenu(menu, FIELD_W / 2.0f, 90); return; }
-    if (o == Overlay::Target) { drawPanel(230, 150, 180, 30); ren.text(320, 161, "Choose Target (1-9, 0 or click)", rgb(255, 255, 255), 1, 1); return; }
-    if (o == Overlay::Battery) { drawPanel(215, 140, 210, 50); ren.text(320, 150, "Batteries to use (0-9)", rgb(255, 255, 255), 1, 1);
+    if (o == Overlay::Target) { drawPanel(230, 150, 180, 30); ren.text(320, 161, tr("target.hint"), rgb(255, 255, 255), 1, 1); return; }
+    if (o == Overlay::Battery) { drawPanel(215, 140, 210, 50); ren.text(320, 150, tr("battery.hint"), rgb(255, 255, 255), 1, 1);
         for (int i = 0; i < 9; i++) { ren.rect(240 + i * 18, 166, 14, 14, i < std::min(9, p.inv[BATTERY]) ? rgb(120, 255, 120) : rgb(60, 60, 70)); }
         return; }
-    if (o == Overlay::Retreat) { drawPanel(230, 150, 180, 40); ren.text(320, 158, "Really retreat? (Y / N)", rgb(255, 255, 255), 1, 1); ren.text(320, 172, "G.N.A.T. helicopter standing by", rgb(160, 170, 200), 1, 1); return; }
-    if (o == Overlay::Move) { drawPanel(200, 300, 240, 32); ren.text(320, 308, "Fuel: " + std::to_string(t.fuel) + "   <- ->  move   Esc done", rgb(255, 255, 255), 1, 1); return; }
-    if (o == Overlay::Rebind) { drawPanel(190, 150, 260, 40); ren.text(320, 160, std::string("Press a key for ") + actionName(Action(std::max(0, rebindAction))), rgb(255, 255, 255), 1, 1); ren.text(320, 174, "Esc cancel, Backspace clear", rgb(150, 160, 200), 1, 1); return; }
+    if (o == Overlay::Retreat) { drawPanel(230, 150, 180, 40); ren.text(320, 158, tr("retreat.confirm"), rgb(255, 255, 255), 1, 1); ren.text(320, 172, tr("retreat.gnat"), rgb(160, 170, 200), 1, 1); return; }
+    if (o == Overlay::Move) { drawPanel(200, 300, 240, 32); ren.text(320, 308, tr("move.fuel") + ": " + std::to_string(t.fuel) + "   <- ->  " + tr("move.move") + "   Esc " + tr("common.done"), rgb(255, 255, 255), 1, 1); return; }
+    if (o == Overlay::Rebind) { drawPanel(190, 150, 260, 40); ren.text(320, 160, std::string("Press a key for ") + actionName(Action(std::max(0, rebindAction))), rgb(255, 255, 255), 1, 1); ren.text(320, 174, tr("rebind.cancel"), rgb(150, 160, 200), 1, 1); return; }
     if (o == Overlay::Info) { drawPanel(200, 110, 240, 100);
-        ren.text(320, 120, "GAME STATUS", rgb(255, 210, 90), 1, 1);
-        ren.text(212, 140, std::string("Walls: ") + wallsName(game.roundWalls), wallsColor(game.roundWalls));
-        ren.text(212, 154, "Rounds left: " + std::to_string(game.set.rounds - game.round), rgb(255, 255, 255));
-        ren.text(212, 168, std::string("Sky: ") + skyName(game.roundSky), rgb(255, 255, 255));
-        ren.text(212, 182, "Gravity " + std::to_string(game.set.gravity).substr(0, 4) + "  Viscosity " + std::to_string(game.set.airViscosity), rgb(255, 255, 255)); return; }
+        ren.text(320, 120, tr("status.title"), rgb(255, 210, 90), 1, 1);
+        ren.text(212, 140, tr("status.walls") + ": " + locWallsName(game.roundWalls), wallsColor(game.roundWalls));
+        ren.text(212, 154, tr("status.rounds_left") + ": " + std::to_string(game.set.rounds - game.round), rgb(255, 255, 255));
+        ren.text(212, 168, tr("status.sky") + ": " + locSkyName(game.roundSky), rgb(255, 255, 255));
+        ren.text(212, 182, tr("status.gravity") + " " + std::to_string(game.set.gravity).substr(0, 4) + "  " + tr("status.viscosity") + " " + std::to_string(game.set.airViscosity), rgb(255, 255, 255)); return; }
     if (o == Overlay::TankInfo && infoTank >= 0) { const Tank& k = game.tanks[infoTank]; drawPanel(220, 110, 200, 90);
         ren.text(320, 120, game.players[infoTank].name, game.players[infoTank].color, 1, 1);
-        ren.text(232, 138, std::string("Type: ") + aiName(game.players[infoTank].ai), rgb(255, 255, 255));
-        ren.text(232, 152, "Energy: " + std::to_string(int(k.hp)) + "%", rgb(255, 255, 255));
-        ren.text(232, 166, "Wins: " + std::to_string(game.players[infoTank].wins), rgb(255, 255, 255));
-        ren.text(232, 180, "Cash: $" + std::to_string(game.players[infoTank].money), rgb(120, 255, 120)); return; }
+        ren.text(232, 138, tr("tankinfo.type") + ": " + locAiName(game.players[infoTank].ai), rgb(255, 255, 255));
+        ren.text(232, 152, tr("tankinfo.energy") + ": " + std::to_string(int(k.hp)) + "%", rgb(255, 255, 255));
+        ren.text(232, 166, tr("tankinfo.wins") + ": " + std::to_string(game.players[infoTank].wins), rgb(255, 255, 255));
+        ren.text(232, 180, tr("tankinfo.cash") + ": $" + std::to_string(game.players[infoTank].money), rgb(120, 255, 120)); return; }
     if (o == Overlay::Panel) {
         drawPanel(190, 80, 260, 190);
-        ren.text(320, 90, "TANK CONTROL PANEL", rgb(255, 210, 90), 1, 1);
+        ren.text(320, 90, tr("panel.title"), rgb(255, 210, 90), 1, 1);
         char b[96]; float y = 110; auto line = [&](const char* key, const std::string& s, bool ok) { ren.text(204, y, key, ok ? rgb(255, 235, 140) : rgb(100, 100, 110)); ren.text(224, y, s, ok ? rgb(255, 255, 255) : rgb(100, 100, 110)); y += 15; };
-        std::snprintf(b, sizeof b, "Batteries: %d  (+10%% power)", p.inv[BATTERY]); line("b", b, p.inv[BATTERY] > 0 && t.hp < 100);
-        std::snprintf(b, sizeof b, "Parachutes: %d  %s", p.inv[PARACHUTE], t.chute ? "deployed" : "passive"); line("p", b, p.inv[PARACHUTE] > 0);
-        std::snprintf(b, sizeof b, "Safety threshold: %d", t.chuteThreshold); line("v", b, p.inv[PARACHUTE] > 0);
-        std::snprintf(b, sizeof b, "Energy: %d%%  Shield: %s %d%%", int(t.hp), t.shieldType >= 0 ? item(t.shieldType).name : "none", t.shieldType >= 0 ? int(100 * t.shieldEnergy / shieldStrength(t.shieldType)) : 0); line("e", b, true);
-        std::snprintf(b, sizeof b, "Select shield: %s", t.selShield >= 0 ? item(t.selShield).name : "none"); line("s", b, true);
-        std::snprintf(b, sizeof b, "Triggers: %d %s", p.inv[CONTACT_TRIGGER], t.trigger ? "(armed)" : ""); line("t", b, p.inv[CONTACT_TRIGGER] > 0);
-        std::snprintf(b, sizeof b, "Guidance: %s", t.guidance >= 0 ? item(t.guidance).name : "none"); line("g", b, true);
-        std::snprintf(b, sizeof b, "Fuel remaining: %d", t.fuel); line("f", b, t.fuel > 0);
-        ren.text(320, 252, "Esc / T close", rgb(150, 160, 200), 1, 1);
+        std::snprintf(b, sizeof b, "%s: %d  (+10%%)", tr("panel.batteries").c_str(), p.inv[BATTERY]); line("b", b, p.inv[BATTERY] > 0 && t.hp < 100);
+        std::snprintf(b, sizeof b, "%s: %d  %s", tr("panel.parachutes").c_str(), p.inv[PARACHUTE], tr(t.chute ? "panel.deployed" : "panel.passive").c_str()); line("p", b, p.inv[PARACHUTE] > 0);
+        std::snprintf(b, sizeof b, "%s: %d", tr("panel.threshold").c_str(), t.chuteThreshold); line("v", b, p.inv[PARACHUTE] > 0);
+        std::snprintf(b, sizeof b, "%s: %d%%  %s: %s %d%%", tr("panel.energy").c_str(), int(t.hp), tr("panel.shield").c_str(), t.shieldType >= 0 ? locItemName(t.shieldType).c_str() : tr("common.none").c_str(), t.shieldType >= 0 ? int(100 * t.shieldEnergy / shieldStrength(t.shieldType)) : 0); line("e", b, true);
+        std::snprintf(b, sizeof b, "%s: %s", tr("panel.select_shield").c_str(), t.selShield >= 0 ? locItemName(t.selShield).c_str() : tr("common.none").c_str()); line("s", b, true);
+        std::snprintf(b, sizeof b, "%s: %d %s", tr("panel.triggers").c_str(), p.inv[CONTACT_TRIGGER], t.trigger ? tr("panel.armed").c_str() : ""); line("t", b, p.inv[CONTACT_TRIGGER] > 0);
+        std::snprintf(b, sizeof b, "%s: %s", tr("panel.guidance").c_str(), t.guidance >= 0 ? locItemName(t.guidance).c_str() : tr("common.none").c_str()); line("g", b, true);
+        std::snprintf(b, sizeof b, "%s: %d", tr("panel.fuel").c_str(), t.fuel); line("f", b, t.fuel > 0);
+        ren.text(320, 252, tr("panel.close"), rgb(150, 160, 200), 1, 1);
         return;
     }
     if (o == Overlay::Inventory) {
@@ -635,10 +695,10 @@ void App::drawPlayOverlays() {
         for (int i = 0; i < NUM_ITEMS; i++) if (i == BABY_MISSILE || p.inv[i] > 0) owned.push_back(i);
         int n = int(owned.size()), vis = std::min(n, 16), sc = std::clamp(invSel - vis + 1, 0, std::max(0, n - vis));
         drawPanel(190, 60, 260, vis * 14 + 40);
-        ren.text(320, 70, "INVENTORY  (Enter = use)", rgb(255, 210, 90), 1, 1);
+        ren.text(320, 70, tr("inventory.title"), rgb(255, 210, 90), 1, 1);
         for (int r = 0; r < vis; r++) { int i = sc + r; int id = owned[i]; float y = 88 + r * 14;
             if (i == invSel) ren.rect(198, y - 2, 244, 12, rgb(60, 80, 170), 0.9f);
-            ren.text(206, y, item(id).name, rgb(255, 255, 255)); ren.text(434, y, id == BABY_MISSILE ? "99" : std::to_string(p.inv[id]), rgb(120, 255, 120), 1, 2); }
+            ren.text(206, y, locItemName(id), rgb(255, 255, 255)); ren.text(434, y, id == BABY_MISSILE ? "99" : std::to_string(p.inv[id]), rgb(120, 255, 120), 1, 2); }
     }
 }
 
@@ -647,7 +707,7 @@ void App::draw() {
     case Screen::Title: drawTitle(); break;
     case Screen::Menu:
         ren.drawBackdrop(rgb(18, 10, 36), rgb(150, 70, 30));
-        ren.text(FIELD_W / 2.0f, 40, "SCORCHED EARTH", rgb(255, 200, 80), 4, 1);
+        ren.text(FIELD_W / 2.0f, 40, tr("title.main"), rgb(255, 200, 80), 4, 1);
         drawMenu(menu, FIELD_W / 2.0f, 140);
         if (overlay == Overlay::Rebind) drawPlayOverlays();
         break;

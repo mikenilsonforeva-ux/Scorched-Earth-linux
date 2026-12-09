@@ -1,8 +1,11 @@
 // Headless tests for the simulation core (no SDL). Build: see CMakeLists (target core_test).
 #include "../src/core/game.h"
+#include "../src/core/i18n.h"
 #include <cstdio>
 #include <cstdlib>
 #include <dirent.h>
+#include <fstream>
+#include <filesystem>
 using namespace se;
 
 static int fails = 0, checks = 0;
@@ -253,6 +256,150 @@ int main(int argc, char** argv) {
     setvbuf(stdout, nullptr, _IONBF, 0);
     if (argc > 1) assets = argv[1];
     testMtn(); testTerrainAndTanks(); testBallistics(); testWeapons(); testShields(); testEconomy(); testConfig(); testAiGames();
+    // 6. save/load roundtrip + failure handling
+    {
+        Game sg(123); sg.assetDir = assets;
+        Settings ss; ss.numPlayers = 3; ss.initialCash = 50000; ss.rounds = 5; ss.percentMountains = 0; ss.randomLand = true;
+        ss.freeMarket = true; ss.teams = Teams::Standard; ss.walls = Walls::Wrap; ss.sky = Sky::Stormy; ss.playOrder = PlayOrder::RoundRobin;
+        std::vector<Player> pl(3);
+        pl[0].name = "Human"; pl[0].ai = AiType::Human;
+        pl[1].name = "CPU1"; pl[1].ai = AiType::Spoiler;
+        pl[2].name = "CPU2"; pl[2].ai = AiType::Cyborg;
+        sg.newGame(ss, pl); sg.startRound();
+        sg.tanks[0].hp = 77; sg.tanks[0].angle = 33; sg.tanks[0].power = 654; sg.tanks[0].weapon = BABY_NUKE; sg.tanks[0].shieldType = SHIELD; sg.tanks[0].shieldEnergy = 12.5f;
+        sg.tanks[1].alive = false; sg.tanks[1].hp = 0;
+        sg.players[0].money = 12345; sg.players[0].inv[MISSILE] = 7; sg.players[0].inv[BABY_NUKE] = 2; sg.players[0].score = 999; sg.players[0].wins = 2; sg.players[0].autoDefense = true;
+        sg.marketPrice[MISSILE] = 2222; sg.marketDemand[MISSILE] = 9;
+        sg.wind = 55; sg.turnCount = 7; sg.lastRoundWinner = 0;
+        std::string p = "/tmp/opencode/scorch_core_save_test.txt";
+        bool saved = sg.save(p);
+        CHECK(saved, "save succeeds");
+        Game lg(9); lg.assetDir = assets;
+        bool loaded = lg.load(p);
+        CHECK(loaded, "load succeeds");
+        CHECK(lg.round == sg.round, "load preserves round");
+        CHECK(lg.current == sg.current, "load preserves current");
+        CHECK(lg.wind == sg.wind, "load preserves wind");
+        CHECK(lg.turnCount == sg.turnCount, "load preserves turnCount");
+        CHECK(lg.lastRoundWinner == sg.lastRoundWinner, "load preserves lastRoundWinner");
+        CHECK(lg.set.freeMarket == sg.set.freeMarket, "load preserves freeMarket");
+        CHECK(lg.set.teams == sg.set.teams, "load preserves teams");
+        CHECK(lg.set.walls == sg.set.walls, "load preserves walls");
+        CHECK(lg.set.sky == sg.set.sky, "load preserves sky");
+        CHECK(lg.set.playOrder == sg.set.playOrder, "load preserves playOrder");
+        CHECK(lg.players[0].money == 12345, "load preserves money");
+        CHECK(lg.players[0].inv[MISSILE] == 7, "load preserves inventory");
+        CHECK(lg.players[0].inv[BABY_NUKE] == 2, "load preserves inventory 2");
+        CHECK(lg.players[0].score == 999 && lg.players[0].wins == 2 && lg.players[0].autoDefense, "load preserves player stats");
+        CHECK(std::fabs(lg.tanks[0].hp - 77.0f) < 0.01f, "load preserves hp");
+        CHECK(lg.tanks[0].angle == 33 && lg.tanks[0].power == 654 && lg.tanks[0].weapon == BABY_NUKE, "load preserves tank controls");
+        CHECK(lg.tanks[0].shieldType == SHIELD && std::fabs(lg.tanks[0].shieldEnergy - 12.5f) < 0.01f, "load preserves shield");
+        CHECK(!lg.tanks[1].alive && lg.tanks[1].hp == 0, "load preserves dead tank");
+        CHECK(lg.players[1].name == "CPU1", "load preserves name");
+        CHECK(lg.marketPrice[MISSILE] == 2222 && lg.marketDemand[MISSILE] == 9, "load preserves market");
+        CHECK(lg.order.size() == sg.order.size(), "load preserves order size");
+        for (size_t i=0;i<sg.order.size() && i<lg.order.size();i++) CHECK(lg.order[i]==sg.order[i], "load preserves order entry");
+        CHECK(lg.players.size()==sg.players.size() && lg.tanks.size()==sg.tanks.size(), "load preserves counts");
+        CHECK(lg.players[1].team == sg.players[1].team && lg.players[2].team == sg.players[2].team, "load preserves teams");
+        CHECK(std::fabs(lg.tanks[0].x - sg.tanks[0].x) < 0.01f && std::fabs(lg.tanks[0].y - sg.tanks[0].y) < 0.01f, "load preserves tank position");
+        CHECK(lg.tanks[0].fuel == sg.tanks[0].fuel && lg.tanks[0].chute == sg.tanks[0].chute, "load preserves fuel/chute");
+        CHECK(lg.terrain.name == sg.terrain.name, "load preserves terrain name");
+        CHECK(lg.terrain.cell == sg.terrain.cell, "load preserves terrain cells");
+        CHECK(lg.set.turnMode == sg.set.turnMode, "load preserves turnMode");
+        bool resaved = lg.save("/tmp/opencode/scorch_core_save_test2.txt");
+        CHECK(resaved, "resave succeeds");
+
+        // missing file
+        Game bad(1); bad.assetDir = assets;
+        CHECK(!bad.load("/tmp/opencode/no_such_save_12345.txt"), "missing save fails");
+
+        // incompatible version
+        {
+            std::ofstream f("/tmp/opencode/badver.txt"); f << "SCORCH_SAVE 2\n";
+        }
+        CHECK(!bad.load("/tmp/opencode/badver.txt"), "incompatible version fails");
+
+        // corrupted header / bad payload
+        {
+            std::ofstream f("/tmp/opencode/corrupt.txt"); f << "HELLO\n";
+        }
+        CHECK(!bad.load("/tmp/opencode/corrupt.txt"), "corrupt header fails");
+        {
+            std::ofstream f("/tmp/opencode/corrupt2.txt");
+            f << "SCORCH_SAVE 1\nseed nope\n";
+        }
+        CHECK(!bad.load("/tmp/opencode/corrupt2.txt"), "corrupt seed fails");
+
+        // truncated terrain
+        {
+            std::ofstream f("/tmp/opencode/trunc.txt");
+            f << "SCORCH_SAVE 1\nseed 1\nround 1 current 0 turnCount 0 wind 0 state 1 roundWalls 0 roundSky 0 orderPos 0 lastRoundWinner -1\n";
+            f << "set 2 10 100000 0.05 1 0 1 0.2 0 0 1 75 5 7 200 0 1 20 20 0 1 0 0 0 4 2 1 0 0 0 0 1 1 1 0 60 80 1\n";
+            f << "players 2\n";
+            f << "p 0 A 0 1 0 0 100 0 0 0\ninv"; for(int i=0;i<NUM_ITEMS;i++) f<<" 0"; f<<"\n";
+            f << "p 1 B 1 2 1 0 100 0 0 0\ninv"; for(int i=0;i<NUM_ITEMS;i++) f<<" 0"; f<<"\n";
+            f << "tanks 2\n";
+            f << "t 0 10 200 100 1 90 400 0 -1 0 -1 1 5 -1 0 0 -1\n";
+            f << "t 1 20 200 100 1 90 400 0 -1 0 -1 1 5 -1 0 0 -1\n";
+            f << "market"; for(int i=0;i<NUM_ITEMS;i++) f<<" 1000"; f<<"\n";
+            f << "demand"; for(int i=0;i<NUM_ITEMS;i++) f<<" 0"; f<<"\n";
+            f << "order 0 1\nterrain 640 360 x\n"; // missing rows/end
+        }
+        CHECK(!bad.load("/tmp/opencode/trunc.txt"), "truncated terrain fails");
+
+        // load failure must not corrupt existing game state
+        Game before = lg;
+        bool badLoad = lg.load("/tmp/opencode/corrupt2.txt");
+        CHECK(!badLoad, "bad load returns false");
+        CHECK(lg.round == before.round && lg.current == before.current && lg.players.size()==before.players.size(), "failed load keeps round/current/players");
+        CHECK(lg.players[0].money == before.players[0].money && lg.tanks[0].angle == before.tanks[0].angle, "failed load keeps state fields");
+        // save to invalid path (directory)
+        CHECK(!lg.save("/tmp/opencode"), "save to directory path fails");
+
+        // old save format without turnMode (39 set fields) should load and default turnMode
+        {
+            std::ofstream f("/tmp/opencode/oldsave.txt");
+            f << "SCORCH_SAVE 1\nseed 1\nround 1 current 0 turnCount 0 wind 0 state 1 roundWalls 0 roundSky 0 orderPos 0 lastRoundWinner -1\n";
+            // 39 numeric fields (no turnMode)
+            f << "set 2 10 100000 0.05 1 0 1 0.2 0 0 1 75 5 7 200 0 1 20 20 0 1 0 0 0 4 2 1 0 0 0 0 1 1 1 0 60 80 1\n";
+            f << "players 2\n";
+            f << "p 0 A 0 1 0 0 100 0 0 0\ninv"; for(int i=0;i<NUM_ITEMS;i++) f<<" 0"; f<<"\n";
+            f << "p 1 B 1 2 1 0 100 0 0 0\ninv"; for(int i=0;i<NUM_ITEMS;i++) f<<" 0"; f<<"\n";
+            f << "tanks 2\n";
+            f << "t 0 10 200 100 1 90 400 0 -1 0 -1 1 5 -1 0 0 -1\n";
+            f << "t 1 20 200 100 1 90 400 0 -1 0 -1 1 5 -1 0 0 -1\n";
+            f << "market"; for(int i=0;i<NUM_ITEMS;i++) f<<" 1000"; f<<"\n";
+            f << "demand"; for(int i=0;i<NUM_ITEMS;i++) f<<" 0"; f<<"\n";
+            f << "order 0 1\nterrain 640 360 x\n";
+            // simple full terrain rows
+            for(int y=0;y<FIELD_H;y++){ f << FIELD_W << ":0"; if(y+1<FIELD_H) f<<"\n"; }
+            f << "\nend\n";
+        }
+        Game oldg(3); oldg.assetDir = assets;
+        CHECK(oldg.load("/tmp/opencode/oldsave.txt"), "old save without turnMode loads");
+        CHECK(oldg.set.turnMode == TurnMode::Sequential, "old save defaults to Sequential turn mode");
+    }
+
+    // 7. localization files
+    {
+        I18n en; I18n ru;
+        CHECK(en.load(assets + "/lang/en.txt"), "en locale loads");
+        CHECK(ru.load(assets + "/lang/ru.txt"), "ru locale loads");
+        auto hasAll = [&](const I18n& a, const I18n& b){
+            int miss=0; for (auto& kv : a.map) { if (b.map.find(kv.first)==b.map.end() || b.map.at(kv.first).empty()) miss++; }
+            return miss==0;
+        };
+        CHECK(hasAll(en, ru), "ru has all en keys");
+        CHECK(hasAll(ru, en), "en has all ru keys");
+        CHECK(en.t("menu.main.title") != "menu.main.title", "en key resolves");
+        CHECK(ru.t("menu.main.title").find("SCORCHED") != std::string::npos, "ru key resolves");
+        CHECK(ru.t("menu.options.title").size() > 0, "ru cyrillic string present");
+        I18n bad; CHECK(!bad.load("/tmp/opencode/no_locale.txt"), "missing locale fails");
+        // empty locale file
+        { std::ofstream f("/tmp/opencode/empty_locale.txt"); f << "# only comments\n\n"; }
+        CHECK(!bad.load("/tmp/opencode/empty_locale.txt"), "empty locale fails");
+    }
+
     std::printf("\n%d checks, %d failures\n", checks, fails);
     return fails ? 1 : 0;
 }

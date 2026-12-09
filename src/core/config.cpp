@@ -65,12 +65,13 @@ bool Config::save(const std::string& file) const {
       << "\nCHANGING_WIND=" << c.changingWind << "\nHOSTILE_ENVIRONMENT=" << c.hostileEnv
       << "\nBUMPINESS=" << c.bumpiness << "\nSLOPE=" << c.slope << "\nFLATTEN_PEAKS=" << c.flattenPeaks
       << "\nRANDOM_LAND=" << c.randomLand << "\nMTN_PERCENT=" << c.percentMountains
-      << "\nPLAY_ORDER=" << int(c.playOrder) << "\nTEAMS=" << int(c.teams) << "\nARMS_LEVEL=" << c.armsLevel
+      << "\nPLAY_ORDER=" << int(c.playOrder) << "\nTURN_MODE=" << int(c.turnMode) << "\nTEAMS=" << int(c.teams) << "\nARMS_LEVEL=" << c.armsLevel
       << "\nBOMB_ICON=" << int(c.bombIcon) << "\nTUNNELING=" << c.tunneling << "\nSCALE=" << c.scale
       << "\nTRACE_PATHS=" << c.tracePaths << "\nEXTRA_DIRT=" << c.extraDirt << "\nUSELESS_ITEMS=" << c.uselessItems
       << "\nTALKING_TANKS=" << c.talkingTanks << "\nDIFFICULTY=" << c.difficulty << "\nGFX_MODE=" << int(c.gfx)
       << "\nFULLSCREEN=" << c.fullscreen << "\nMUSIC_VOLUME=" << c.musicVol << "\nSFX_VOLUME=" << c.sfxVol
-      << "\nFAST_COMPUTERS=" << c.fastComputers << "\n";
+      << "\nFAST_COMPUTERS=" << c.fastComputers
+      << "\nLANGUAGE=" << c.language << "\n";
     for (int i = 0; i < int(Action::Count); i++)
         f << "KEY_" << actionName(Action(i)) << "=" << keyName(keys.primary[i]) << "," << keyName(keys.secondary[i]) << "\n";
     return true;
@@ -114,6 +115,7 @@ bool Config::load(const std::string& file) {
         else if (k == "RANDOM_LAND") c.randomLand = B();
         else if (k == "MTN_PERCENT") c.percentMountains = I(0, 100, 40);
         else if (k == "PLAY_ORDER") c.playOrder = PlayOrder(I(0, 3, 0));
+        else if (k == "TURN_MODE") c.turnMode = TurnMode(I(0, 2, 0));
         else if (k == "TEAMS") c.teams = Teams(I(0, 3, 0));
         else if (k == "ARMS_LEVEL") c.armsLevel = I(0, 4, 4);
         else if (k == "BOMB_ICON") c.bombIcon = BombIcon(I(0, 2, 2));
@@ -129,6 +131,7 @@ bool Config::load(const std::string& file) {
         else if (k == "MUSIC_VOLUME") c.musicVol = I(0, 100, 60);
         else if (k == "SFX_VOLUME") c.sfxVol = I(0, 100, 80);
         else if (k == "FAST_COMPUTERS") c.fastComputers = B();
+        else if (k == "LANGUAGE") { if (v == "ru" || v == "en") c.language = v; }
         else if (k.rfind("KEY_", 0) == 0) {
             for (int i = 0; i < int(Action::Count); i++) if (k.substr(4) == actionName(Action(i))) {
                 auto comma = v.find(',');
