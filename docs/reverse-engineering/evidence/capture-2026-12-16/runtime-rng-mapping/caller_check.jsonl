@@ -1,0 +1,17 @@
+{"host": "127.0.0.1", "kind": "listen", "port": 58991, "ts": "2026-12-16T03:39:09.600+00:00"}
+{"kind": "connected", "peer": ["127.0.0.1", 51036], "ts": "2026-12-16T03:39:09.636+00:00"}
+{"kind": "send", "line": "REQ 1 BREAK", "ts": "2026-12-16T03:39:17.637+00:00"}
+{"kind": "recv", "line": "BEGIN 1 OK", "ts": "2026-12-16T03:39:17.687+00:00"}
+{"kind": "recv", "line": "END 1", "ts": "2026-12-16T03:39:17.687+00:00"}
+{"kind": "send", "line": "REQ 2 EXEC EV CS IP DS ES SS SP", "ts": "2026-12-16T03:39:17.687+00:00"}
+{"kind": "recv", "line": "BEGIN 2 OK", "ts": "2026-12-16T03:39:17.738+00:00"}
+{"kind": "recv", "line": "EV of 'CS IP DS ES SS SP' is:", "ts": "2026-12-16T03:39:17.738+00:00"}
+{"kind": "recv", "line": "f000 fff0 0 0 0 0", "ts": "2026-12-16T03:39:17.738+00:00"}
+{"kind": "recv", "line": "END 2", "ts": "2026-12-16T03:39:17.738+00:00"}
+{"kind": "send", "line": "REQ 3 EXEC MEMREAD C4E7:01CE 30", "ts": "2026-12-16T03:39:17.738+00:00"}
+{"kind": "recv", "line": "BEGIN 3 ERR", "ts": "2026-12-16T03:39:17.788+00:00"}
+{"kind": "recv", "line": "DEBUG: MEMREAD reads conventional RAM below A0000h only", "ts": "2026-12-16T03:39:17.788+00:00"}
+{"kind": "recv", "line": "*** Debugger command not recognized", "ts": "2026-12-16T03:39:17.788+00:00"}
+{"kind": "recv", "line": "END 3", "ts": "2026-12-16T03:39:17.788+00:00"}
+{"kind": "disconnected", "ts": "2026-12-16T03:39:17.789+00:00"}
+{"kind": "listen_closed", "ts": "2026-12-16T03:39:17.789+00:00"}

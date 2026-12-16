@@ -1,0 +1,214 @@
+{
+  "config": "/home/pva/ReverseEngineeringLab/projects/ScorchedEarth/tests/reference/dosbox-x-t0.conf",
+  "config_sha256": "2db500a645cd085ea6df0a84cf1233fe32995a79b5eebafa95c9bae2fa950064",
+  "port": 58991,
+  "quit_source_facts": {
+    "debugger_command": "debug.cpp:2212 ParseCommand('QUIT') calls DoKillSwitch()",
+    "kill_switch": "sdlmain.cpp:1431 KillSwitch() calls CheckQuit(), then throws int(1) at line 1445",
+    "mcp_handler": "debug_mcp.cpp:545 ProcessControlCommand(); EXEC QUIT is passed to DEBUG_ExecuteCommand() after BeginCapture()",
+    "response_expectation": "no framed BEGIN/END response: the throw bypasses EndCapture() and SendResponse() at debug_mcp.cpp:577-578; MCP EOF is expected"
+  },
+  "sessions": [
+    {
+      "exe_sha256": "05e4a11643ec7055b1c811531a73c5b4f5c67c463612f3e4910e557301c3179f",
+      "forced_cleanup": false,
+      "label": "session1",
+      "pid": 42572,
+      "shutdown": {
+        "confirmation": {
+          "key": "Return",
+          "meaning": "default Yes in zenity --question",
+          "title": "Quit DOSBox-X warning",
+          "window": "0x3c00004"
+        },
+        "debugger_state": {
+          "BP": 10018,
+          "CS": 61440,
+          "DS": 22363,
+          "ES": 26333,
+          "IP": 53515,
+          "SI": 4,
+          "SP": 9996,
+          "SS": 26333
+        },
+        "exit_code": 0,
+        "framed_response": null,
+        "mcp_eof": true,
+        "method": "EXEC QUIT + quit-warning confirmation",
+        "poll_after": 0,
+        "process": {
+          "pgid": 42572,
+          "pid": 42572,
+          "poll_before": null
+        },
+        "request_id": 8,
+        "request_line": "REQ 8 EXEC QUIT",
+        "response_lines": [],
+        "sent_at": "2026-12-16T03:20:26.398+00:00",
+        "signals_sent": []
+      },
+      "steps": [
+        {
+          "lines": [
+            "PONG"
+          ],
+          "ok": true,
+          "step": "PING"
+        },
+        {
+          "ok": true,
+          "step": "BREAK-before-RUN"
+        },
+        {
+          "lines": [
+            "OK"
+          ],
+          "ok": true,
+          "step": "RUN"
+        },
+        {
+          "lines": [],
+          "ok": true,
+          "step": "BREAK-after-RUN"
+        },
+        {
+          "ok": true,
+          "registers": {
+            "BP": 10018,
+            "CS": 61440,
+            "DS": 22363,
+            "ES": 26333,
+            "IP": 53515,
+            "SI": 4,
+            "SP": 9996,
+            "SS": 26333
+          },
+          "step": "EV"
+        },
+        {
+          "hex": "000000004E554C4C20434845434B0000",
+          "ok": true,
+          "step": "MEMREAD"
+        },
+        {
+          "chunk_count": 1,
+          "chunk_max": 200,
+          "sha256": "d8d3210d7188735fac6da14af211f95f5889ec7946b2c8d99cdc9733022c4236",
+          "step": "chunked-dump"
+        },
+        {
+          "exit_code": 0,
+          "framed_response": null,
+          "mcp_eof": true,
+          "poll_after": 0,
+          "poll_before": null,
+          "request": "REQ 8 EXEC QUIT",
+          "response_lines": [],
+          "signals_sent": [],
+          "step": "QUIT"
+        }
+      ]
+    },
+    {
+      "exe_sha256": "05e4a11643ec7055b1c811531a73c5b4f5c67c463612f3e4910e557301c3179f",
+      "forced_cleanup": false,
+      "label": "session2",
+      "pid": 42668,
+      "shutdown": {
+        "confirmation": {
+          "key": "Return",
+          "meaning": "default Yes in zenity --question",
+          "title": "Quit DOSBox-X warning",
+          "window": "0x3c00004"
+        },
+        "debugger_state": {
+          "BP": 10018,
+          "CS": 61440,
+          "DS": 22363,
+          "ES": 26333,
+          "IP": 53515,
+          "SI": 4,
+          "SP": 9996,
+          "SS": 26333
+        },
+        "exit_code": 0,
+        "framed_response": null,
+        "mcp_eof": true,
+        "method": "EXEC QUIT + quit-warning confirmation",
+        "poll_after": 0,
+        "process": {
+          "pgid": 42668,
+          "pid": 42668,
+          "poll_before": null
+        },
+        "request_id": 16,
+        "request_line": "REQ 16 EXEC QUIT",
+        "response_lines": [],
+        "sent_at": "2026-12-16T03:20:31.821+00:00",
+        "signals_sent": []
+      },
+      "steps": [
+        {
+          "lines": [
+            "PONG"
+          ],
+          "ok": true,
+          "step": "PING"
+        },
+        {
+          "ok": true,
+          "step": "BREAK-before-RUN"
+        },
+        {
+          "lines": [
+            "OK"
+          ],
+          "ok": true,
+          "step": "RUN"
+        },
+        {
+          "lines": [],
+          "ok": true,
+          "step": "BREAK-after-RUN"
+        },
+        {
+          "ok": true,
+          "registers": {
+            "BP": 10018,
+            "CS": 61440,
+            "DS": 22363,
+            "ES": 26333,
+            "IP": 53515,
+            "SI": 4,
+            "SP": 9996,
+            "SS": 26333
+          },
+          "step": "EV"
+        },
+        {
+          "hex": "000000004E554C4C20434845434B0000",
+          "ok": true,
+          "step": "MEMREAD"
+        },
+        {
+          "chunk_count": 1,
+          "chunk_max": 200,
+          "sha256": "d8d3210d7188735fac6da14af211f95f5889ec7946b2c8d99cdc9733022c4236",
+          "step": "chunked-dump"
+        },
+        {
+          "exit_code": 0,
+          "framed_response": null,
+          "mcp_eof": true,
+          "poll_after": 0,
+          "poll_before": null,
+          "request": "REQ 16 EXEC QUIT",
+          "response_lines": [],
+          "signals_sent": [],
+          "step": "QUIT"
+        }
+      ]
+    }
+  ],
+  "status": "OK"
+}

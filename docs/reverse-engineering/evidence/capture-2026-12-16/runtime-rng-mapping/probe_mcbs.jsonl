@@ -1,0 +1,16 @@
+{"host": "127.0.0.1", "kind": "listen", "port": 58991, "ts": "2026-12-16T03:28:52.179+00:00"}
+{"kind": "connected", "peer": ["127.0.0.1", 58432], "ts": "2026-12-16T03:28:52.417+00:00"}
+{"kind": "send", "line": "REQ 1 PING", "ts": "2026-12-16T03:28:52.418+00:00"}
+{"kind": "recv", "line": "BEGIN 1 OK", "ts": "2026-12-16T03:28:52.668+00:00"}
+{"kind": "recv", "line": "PONG", "ts": "2026-12-16T03:28:52.668+00:00"}
+{"kind": "recv", "line": "END 1", "ts": "2026-12-16T03:28:52.668+00:00"}
+{"kind": "send", "line": "REQ 2 BREAK", "ts": "2026-12-16T03:28:52.668+00:00"}
+{"kind": "recv", "line": "BEGIN 2 OK", "ts": "2026-12-16T03:28:52.719+00:00"}
+{"kind": "recv", "line": "END 2", "ts": "2026-12-16T03:28:52.719+00:00"}
+{"kind": "send", "line": "REQ 3 EXEC EV CS IP DS ES SS SP BP SI DI AX BX CX DX", "ts": "2026-12-16T03:28:52.719+00:00"}
+{"kind": "recv", "line": "BEGIN 3 OK", "ts": "2026-12-16T03:28:52.769+00:00"}
+{"kind": "recv", "line": "EV of 'CS IP DS ES SS SP BP SI DI AX BX CX DX' is:", "ts": "2026-12-16T03:28:52.770+00:00"}
+{"kind": "recv", "line": "f000 fff0 0 0 0 0 0 0 0 0 0 0 0", "ts": "2026-12-16T03:28:52.770+00:00"}
+{"kind": "recv", "line": "END 3", "ts": "2026-12-16T03:28:52.770+00:00"}
+{"kind": "disconnected", "ts": "2026-12-16T03:28:52.770+00:00"}
+{"kind": "listen_closed", "ts": "2026-12-16T03:28:52.770+00:00"}

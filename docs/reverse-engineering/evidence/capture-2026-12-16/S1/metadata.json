@@ -1,0 +1,42 @@
+{
+  "stage": "C",
+  "scenario": "S1",
+  "status": "stopped_infrastructure_missing",
+  "date": "2026-12-15",
+  "original_exe": {
+    "path": "/home/pva/ReverseEngineeringLab/projects/ScorchedEarth/original/extracted/Scorched Earth/SCORCH.EXE",
+    "sha256": "05e4a11643ec7055b1c811531a73c5b4f5c67c463612f3e4910e557301c3179f",
+    "size_bytes": 415456
+  },
+  "duplicate_exe": {
+    "path": "/home/pva/Загрузки/scorched_earth/Scorched Earth/SCORCH.EXE",
+    "sha256": "05e4a11643ec7055b1c811531a73c5b4f5c67c463612f3e4910e557301c3179f"
+  },
+  "dosbox_x": {
+    "path": "/home/pva/ReverseEngineeringLab/tools/dosbox-x/src/dosbox-x",
+    "version": "DOSBox-X version 2026.12.01 SDL2"
+  },
+  "config": {
+    "path": "/home/pva/ReverseEngineeringLab/projects/ScorchedEarth/tests/reference/dosbox-x-t0.conf",
+    "modified": false,
+    "mcp_server": 58991,
+    "debuggerrun": "debugger",
+    "autoexec_mount": "/tmp/scorch"
+  },
+  "missing_required_artifacts": [
+    "/tmp/opencode/capture_harness.py",
+    "/tmp/opencode/capture/EXPERIMENT_PLAN.md",
+    "/tmp/opencode/capture/rng_call_sites.txt",
+    "/tmp/opencode/capture/validation-spawn/",
+    "/tmp/opencode/t0/t0_run.py",
+    "/tmp/opencode/t0/t0_attach.py",
+    "/tmp/scorch/"
+  ],
+  "cold_runs_completed": 0,
+  "rng_breakpoint_confirmed": false,
+  "rng_runtime_address_confirmed": false,
+  "game_memory_written": false,
+  "project_files_modified": false,
+  "commit_or_push": false,
+  "conclusion": "not_determined"
+}

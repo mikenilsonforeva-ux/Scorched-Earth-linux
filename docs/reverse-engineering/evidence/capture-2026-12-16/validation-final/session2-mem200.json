@@ -1,0 +1,17 @@
+{
+  "binary": "/tmp/opencode/capture/validation-final/session2-mem200.bin",
+  "chunk_max": 200,
+  "chunks": [
+    {
+      "length": 200,
+      "off": "0100",
+      "request_id": 15,
+      "seg": "575B",
+      "sha256": "d8d3210d7188735fac6da14af211f95f5889ec7946b2c8d99cdc9733022c4236"
+    }
+  ],
+  "length": 200,
+  "seg": "575B",
+  "sha256": "d8d3210d7188735fac6da14af211f95f5889ec7946b2c8d99cdc9733022c4236",
+  "start_off": "0100"
+}

@@ -1,0 +1,37 @@
+{"host": "127.0.0.1", "kind": "listen", "port": 58991, "ts": "2026-12-15T17:39:08.282+00:00"}
+{"kind": "connected", "peer": ["127.0.0.1", 46366], "ts": "2026-12-15T17:39:08.520+00:00"}
+{"connected": true, "kind": "test", "pid": 14760, "poll": null, "stage": "connected", "ts": "2026-12-15T17:39:08.520+00:00"}
+{"kind": "send", "line": "REQ 1 PING", "ts": "2026-12-15T17:39:08.520+00:00"}
+{"kind": "recv", "line": "BEGIN 1 OK", "ts": "2026-12-15T17:39:08.766+00:00"}
+{"kind": "recv", "line": "PONG", "ts": "2026-12-15T17:39:08.766+00:00"}
+{"kind": "recv", "line": "END 1", "ts": "2026-12-15T17:39:08.766+00:00"}
+{"kind": "send", "line": "REQ 2 EXEC RUN", "ts": "2026-12-15T17:39:08.767+00:00"}
+{"kind": "recv", "line": "BEGIN 2 OK", "ts": "2026-12-15T17:39:08.817+00:00"}
+{"kind": "recv", "line": "OK", "ts": "2026-12-15T17:39:08.817+00:00"}
+{"kind": "recv", "line": "END 2", "ts": "2026-12-15T17:39:08.817+00:00"}
+{"kind": "send", "line": "REQ 3 BREAK", "ts": "2026-12-15T17:39:10.817+00:00"}
+{"kind": "recv", "line": "BEGIN 3 OK", "ts": "2026-12-15T17:39:10.868+00:00"}
+{"kind": "recv", "line": "END 3", "ts": "2026-12-15T17:39:10.868+00:00"}
+{"kind": "send", "line": "REQ 4 EXEC EV CS IP DS", "ts": "2026-12-15T17:39:10.868+00:00"}
+{"kind": "recv", "line": "BEGIN 4 OK", "ts": "2026-12-15T17:39:10.918+00:00"}
+{"kind": "recv", "line": "EV of 'CS IP DS' is:", "ts": "2026-12-15T17:39:10.919+00:00"}
+{"kind": "recv", "line": "f000 d10b 575b", "ts": "2026-12-15T17:39:10.919+00:00"}
+{"kind": "recv", "line": "END 4", "ts": "2026-12-15T17:39:10.919+00:00"}
+{"connected": true, "kind": "test", "lines": ["EV of 'CS IP DS' is:", "f000 d10b 575b"], "pid": 14760, "poll": null, "stage": "game-stopped", "ts": "2026-12-15T17:39:10.919+00:00"}
+{"kind": "send", "line": "REQ 5 EXEC RUN", "ts": "2026-12-15T17:39:10.919+00:00"}
+{"kind": "recv", "line": "BEGIN 5 OK", "ts": "2026-12-15T17:39:10.969+00:00"}
+{"kind": "recv", "line": "OK", "ts": "2026-12-15T17:39:10.970+00:00"}
+{"kind": "recv", "line": "END 5", "ts": "2026-12-15T17:39:10.970+00:00"}
+{"connected": true, "kind": "test", "pid": 14760, "poll": null, "stage": "after-ctrlc", "ts": "2026-12-15T17:39:12.770+00:00"}
+{"kind": "send", "line": "REQ 6 BREAK", "ts": "2026-12-15T17:39:12.770+00:00"}
+{"kind": "recv", "line": "BEGIN 6 OK", "ts": "2026-12-15T17:39:12.821+00:00"}
+{"kind": "recv", "line": "END 6", "ts": "2026-12-15T17:39:12.821+00:00"}
+{"kind": "send", "line": "REQ 7 EXEC EV CS IP DS", "ts": "2026-12-15T17:39:12.821+00:00"}
+{"kind": "recv", "line": "BEGIN 7 OK", "ts": "2026-12-15T17:39:12.871+00:00"}
+{"kind": "recv", "line": "EV of 'CS IP DS' is:", "ts": "2026-12-15T17:39:12.871+00:00"}
+{"kind": "recv", "line": "f000 d10b 575b", "ts": "2026-12-15T17:39:12.872+00:00"}
+{"kind": "recv", "line": "END 7", "ts": "2026-12-15T17:39:12.872+00:00"}
+{"connected": true, "kind": "test", "lines": ["EV of 'CS IP DS' is:", "f000 d10b 575b"], "pid": 14760, "poll": null, "stage": "shell-stopped", "ts": "2026-12-15T17:39:12.872+00:00"}
+{"kind": "send", "line": "REQ 8 EXEC QUIT", "ts": "2026-12-15T17:39:12.872+00:00"}
+{"connected": true, "error": "TimeoutError('timed out')", "kind": "test", "pid": 14760, "poll": null, "stage": "quit-exception", "ts": "2026-12-15T17:39:20.879+00:00"}
+{"connected": true, "exit_code": null, "kind": "test", "pid": 14760, "poll": null, "stage": "final", "ts": "2026-12-15T17:39:35.887+00:00"}

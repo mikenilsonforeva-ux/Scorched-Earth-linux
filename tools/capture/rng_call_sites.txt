@@ -1,0 +1,61 @@
+# RNG call sites / state notes (reconstruction)
+
+**Status:** reconstruction from surviving notes, `agent/exports/calls.tsv`, and
+local pseudocode. Not identical to any vanished `/tmp` file. Static facts only
+unless explicitly marked runtime-confirmed.
+
+## Static symbols / addresses (from pseudocode)
+
+- `FUN_3bf9_0004` — `3bf9:0004` (`pseudocode/3bf9_0004_FUN_3bf9_0004.c`)
+  - Initializes R250 table and index.
+  - Calls `FUN_1000_a2ce(0x3bf9)` (guard), `FUN_1000_1f90(param_1)`,
+    `FUN_1000_1fa5()` repeatedly.
+  - Sets `DAT_5f38_ec06 = 0`.
+  - Fills `DAT_5f38_ea12[0..0xF9]` (500 bytes / 250 words) from LCG.
+  - Applies sign-bit mix and mask passes.
+
+- `FUN_1000_1f90(seed)` — `1000:1f90`
+  - `DAT_5f38_c2e8 = 0; DAT_5f38_c2e6 = param_1;`
+
+- `FUN_1000_1fa5()` — `1000:1fa5`
+  - Borland LCG: state = state * 0x15a4e35 + 1
+  - stores high/low in `DAT_5f38_c2e8` / `DAT_5f38_c2e6`
+  - returns `DAT_5f38_c2e8 & 0x7fff`
+
+- `FUN_3bf9_0099` — `3bf9:0099` (R250 step; see pseudocode)
+- `FUN_3bf9_048b` — `3bf9:048b` (RNG consumer/wrapper; has many callers)
+
+## Static data addresses
+
+- R250 state: `5f38:ea12` (`DAT_5f38_ea12`), 500 bytes.
+- R250 index: `5f38:ec06` (`DAT_5f38_ec06`), 2 bytes.
+- Borland LCG low: `5f38:c2e6` (`DAT_5f38_c2e6`).
+- Borland LCG high: `5f38:c2e8` (`DAT_5f38_c2e8`).
+
+## Call-site facts from `agent/exports/calls.tsv`
+
+- `33a1:01de -> 3bf9:0004` (caller `FUN_33a1_001d`, UNCONDITIONAL_CALL)
+  This matches pseudocode: `uVar5 = FUN_1000_2150(0,0); FUN_3bf9_0004(uVar5);`
+- `3bf9:0004 -> 1000:a2ce` (guard)
+- `3bf9:0004 -> 1000:1f90`
+- `3bf9:0004 -> 1000:1fa5` (two call sites)
+- `3bf9:048b -> 3bf9:0099`
+- `3bf9:048b` has 106 call rows in `calls.tsv` (`grep -cF '3bf9:048b'`).
+
+## Runtime-confirmed
+
+- None for RNG initialization entry/state/index. No runtime breakpoint hit at
+  `FUN_3bf9_0004` has been confirmed in this reconstructed session.
+
+## Unknown / blocked
+
+- Exact runtime `CS:IP` for `FUN_3bf9_0004` entry.
+- Runtime `DS` at RNG init.
+- Runtime linear/segmented addresses for R250 state/index/LCG state.
+- Correct post-initialization stop point.
+- Whether/where `-0x07DD` is relevant (must not be assumed).
+
+## S1 relevance
+
+S1 must capture the real init path through `33a1:01de -> 3bf9:0004` with
+runtime-confirmed breakpoint/register/address evidence before any measurement.

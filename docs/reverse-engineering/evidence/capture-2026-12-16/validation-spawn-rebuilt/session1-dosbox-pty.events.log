@@ -1,0 +1,3 @@
+2026-12-15T17:29:02.582+00:00 QUIT response not fully received: timed out
+2026-12-15T17:32:30.272+00:00 shutdown=SIGTERM exit_code=-9
+2026-12-16T03:20:27.028+00:00 shutdown=EXEC_QUIT exit_code=0 mcp_eof=True framed_response=False

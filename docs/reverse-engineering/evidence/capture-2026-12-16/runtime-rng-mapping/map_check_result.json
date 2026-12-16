@@ -1,0 +1,38 @@
+{
+  "regs": {
+    "CS": 61440,
+    "IP": 53515,
+    "DS": 22363,
+    "ES": 26333,
+    "SS": 26333,
+    "SP": 9996,
+    "BP": 10018,
+    "SI": 4,
+    "DI": 64,
+    "AX": 2816,
+    "BX": 10032,
+    "CX": 110,
+    "DX": 0
+  },
+  "header": {
+    "ss": 24250,
+    "cs": 0,
+    "ip": 0,
+    "load_start": 27136
+  },
+  "load_seg": 2083,
+  "mapping_formula": "runtime_seg = load_seg + (static_seg - 0x1000); runtime_off = static_off",
+  "init_static": "3bf9:0004",
+  "init_runtime": "341C:0004",
+  "caller_static": "33a1:01de",
+  "caller_runtime": "2BC4:01DE",
+  "caller_fn_static": "33a1:001d",
+  "caller_fn_runtime": "2BC4:001D",
+  "init_match": true,
+  "caller_match": false,
+  "entry_match": true,
+  "init_mem_hex": "c8040000565739269a5177059acea22308ff76069a901f230859c70606ec000033f6eb0e9aa51f23088bde03db898712",
+  "init_expected_hex": "c8040000565739269a5177059acea22308ff76069a901f230859c70606ec000033f6eb0e9aa51f23088bde03db898712",
+  "caller_mem_hex": "83c4046a006a009a5021230883c404509a04001c345968c42b6804009a0f16230883c4049a0d006d229aec076734a3eae19a0300c44668c42b6841129a060009",
+  "caller_expected_hex": "83c4046a006a009a5021230883c404509a04001c345968c42b6804009a0f16230883c4049a0d006d229aec076734a3eae19a0300c44668c42b6841129a0600e6"
+}

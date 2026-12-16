@@ -1,0 +1,22 @@
+{"host": "127.0.0.1", "kind": "listen", "port": 58991, "ts": "2026-12-16T03:30:29.009+00:00"}
+{"kind": "connected", "peer": ["127.0.0.1", 40538], "ts": "2026-12-16T03:30:29.255+00:00"}
+{"kind": "send", "line": "REQ 1 PING", "ts": "2026-12-16T03:30:29.255+00:00"}
+{"kind": "recv", "line": "BEGIN 1 OK", "ts": "2026-12-16T03:30:29.519+00:00"}
+{"kind": "recv", "line": "PONG", "ts": "2026-12-16T03:30:29.519+00:00"}
+{"kind": "recv", "line": "END 1", "ts": "2026-12-16T03:30:29.519+00:00"}
+{"kind": "send", "line": "REQ 2 BREAK", "ts": "2026-12-16T03:30:37.519+00:00"}
+{"kind": "recv", "line": "BEGIN 2 OK", "ts": "2026-12-16T03:30:37.570+00:00"}
+{"kind": "recv", "line": "***| TYPE HELP (+ENTER) TO GET AN OVERVIEW OF ALL COMMANDS |***", "ts": "2026-12-16T03:30:37.570+00:00"}
+{"kind": "recv", "line": "END 2", "ts": "2026-12-16T03:30:37.570+00:00"}
+{"kind": "send", "line": "REQ 3 EXEC EV CS IP DS ES SS SP BP SI DI AX BX CX DX", "ts": "2026-12-16T03:30:37.570+00:00"}
+{"kind": "recv", "line": "BEGIN 3 OK", "ts": "2026-12-16T03:30:37.620+00:00"}
+{"kind": "recv", "line": "EV of 'CS IP DS ES SS SP BP SI DI AX BX CX DX' is:", "ts": "2026-12-16T03:30:37.620+00:00"}
+{"kind": "recv", "line": "f000 d10b 575b 66dd 66dd 270c 2722 4 40 b00 2730 36 0", "ts": "2026-12-16T03:30:37.620+00:00"}
+{"kind": "recv", "line": "END 3", "ts": "2026-12-16T03:30:37.620+00:00"}
+{"kind": "send", "line": "REQ 4 EXEC QUIT", "ts": "2026-12-16T03:30:37.622+00:00"}
+{"debugger_state": {"AX": 2816, "BP": 10018, "BX": 10032, "CS": 61440, "CX": 54, "DI": 64, "DS": 22363, "DX": 0, "ES": 26333, "IP": 53515, "SI": 4, "SP": 9996, "SS": 26333}, "id": 4, "kind": "quit_request", "line": "REQ 4 EXEC QUIT", "pid": 45363, "poll": null, "ts": "2026-12-16T03:30:37.622+00:00"}
+{"key": "Return", "kind": "quit_confirmation", "meaning": "default Yes in zenity --question", "title": "Quit DOSBox-X warning", "ts": "2026-12-16T03:30:38.049+00:00", "window": "0x4400004"}
+{"exit_code": 0, "framed_response": null, "id": 4, "kind": "quit_response", "lines": [], "mcp_eof": true, "poll_after": 0, "ts": "2026-12-16T03:30:38.249+00:00"}
+{"kind": "disconnected", "ts": "2026-12-16T03:30:38.249+00:00"}
+{"kind": "disconnected", "ts": "2026-12-16T03:30:38.249+00:00"}
+{"kind": "listen_closed", "ts": "2026-12-16T03:30:38.249+00:00"}

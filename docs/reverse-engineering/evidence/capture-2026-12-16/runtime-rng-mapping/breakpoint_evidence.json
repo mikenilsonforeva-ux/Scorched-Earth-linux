@@ -1,0 +1,94 @@
+{
+  "breakpoint_events": [
+    {
+      "name": "program_entry",
+      "expected": {
+        "CS": 2083,
+        "IP": 0
+      },
+      "regs": {
+        "CS": 2066,
+        "IP": 272,
+        "DS": 2066,
+        "ES": 2066,
+        "SS": 2066,
+        "SP": 1024,
+        "BP": 2332,
+        "SI": 256,
+        "DI": 65534,
+        "AX": 2048,
+        "BX": 64,
+        "CX": 255,
+        "DX": 2066
+      },
+      "bytes_hex": "b44ccd21010000000000000000000000",
+      "expected_hex": "ba5b572e89166d02b430cd218b2e0200",
+      "match": false
+    },
+    {
+      "name": "rng_init_entry",
+      "expected": {
+        "CS": 13340,
+        "IP": 4
+      },
+      "regs": {
+        "CS": 13340,
+        "IP": 4,
+        "DS": 22363,
+        "ES": 26333,
+        "SS": 26333,
+        "SP": 10194,
+        "BP": 10214,
+        "SI": 1,
+        "DI": 51806,
+        "AX": 31567,
+        "BX": 43,
+        "CX": 0,
+        "DX": 27426
+      },
+      "bytes_hex": "c8040000565739269a5177059acea22308ff76069a901f230859c70606ec000033f6eb0e9aa51f23088bde03db898712",
+      "expected_hex": "c8040000565739269a5177059acea22308ff76069a901f230859c70606ec000033f6eb0e9aa51f23088bde03db898712",
+      "bytes_match": true,
+      "hit": true,
+      "stack_hex": "e301c42b4f7b5eca",
+      "stack_return_cs": 11204,
+      "stack_return_ip": 483,
+      "expected_return_cs": 11204,
+      "expected_return_ip": 483,
+      "return_match": true
+    },
+    {
+      "name": "post_rng_init_return",
+      "expected": {
+        "CS": 11204,
+        "IP": 483
+      },
+      "regs": {
+        "CS": 11204,
+        "IP": 483,
+        "DS": 22363,
+        "ES": 26333,
+        "SS": 26333,
+        "SP": 10198,
+        "BP": 10214,
+        "SI": 1,
+        "DI": 51806,
+        "AX": 1,
+        "BX": 336,
+        "CX": 18996,
+        "DX": 45198
+      },
+      "bytes_hex": "5968c42b6804009a0f16230883c4049a",
+      "expected_hex": "5968c42b6804009a0f16230883c4049a",
+      "bytes_match": true,
+      "hit": true
+    }
+  ],
+  "acceptance": {
+    "1_actual_runtime_breakpoint_hit_at_rng_init_entry": true,
+    "2_exact_runtime_cs_ip_and_ds_confirmed": true,
+    "3_runtime_r250_state_index_lcg_addresses_confirmed": true,
+    "4_correct_post_initialization_stop_demonstrated": true,
+    "all_passed": true
+  }
+}

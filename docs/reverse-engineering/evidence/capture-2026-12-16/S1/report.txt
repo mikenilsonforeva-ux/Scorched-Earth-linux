@@ -1,0 +1,53 @@
+Stage C — S1: cold-start RNG determinism check
+Date: 2026-12-15
+Status: STOPPED — required infrastructure absent
+
+Original EXE path:
+/home/pva/ReverseEngineeringLab/projects/ScorchedEarth/original/extracted/Scorched Earth/SCORCH.EXE
+SHA-256: 05e4a11643ec7055b1c811531a73c5b4f5c67c463612f3e4910e557301c3179f
+Size: 415456 bytes
+An identical duplicate exists at:
+/home/pva/Загрузки/scorched_earth/Scorched Earth/SCORCH.EXE
+
+DOSBox-X binary:
+/home/pva/ReverseEngineeringLab/tools/dosbox-x/src/dosbox-x
+Version: DOSBox-X version 2026.12.01 SDL2
+
+Config (unmodified):
+/home/pva/ReverseEngineeringLab/projects/ScorchedEarth/tests/reference/dosbox-x-t0.conf
+Contains: mcp_server = 58991, debuggerrun = debugger, mount c /tmp/scorch, c:
+
+Missing required infrastructure:
+- /tmp/opencode/capture_harness.py
+- /tmp/opencode/capture/EXPERIMENT_PLAN.md
+- /tmp/opencode/capture/rng_call_sites.txt
+- /tmp/opencode/capture/validation-spawn/
+- /tmp/opencode/t0/t0_run.py
+- /tmp/opencode/t0/t0_attach.py
+- /tmp/scorch/
+
+A filesystem-wide search confirmed that the three named Stage-B files do not
+exist anywhere in the current session. /tmp/scorch is also absent, while the
+config mounts that exact path.
+
+No two cold runs were performed. No breakpoint at FUN_3bf9_0004(seed) was
+confirmed. No runtime R250 address, index address, or Borland RNG address was
+confirmed from a live hit. Static labels and historical T0 values are not a
+substitute for the requested runtime evidence.
+
+Files written:
+- STOP_LIMITATION.md — full stopping rationale and evidence needed
+- metadata.json — machine-readable status
+- report.txt — this text report
+- SHA256SUMS.txt — hashes for the verified EXEs and report
+
+Constraints observed:
+- Original non-FPU EXE only; FPU variant not used.
+- No writes to game memory.
+- No seed or DOS time changes.
+- No project, Ghidra project, DOSBox-X config, or Linux port changes.
+- No physics, RNG, weapons, or test changes.
+- No commit/push.
+
+Final answer: NOT DETERMINED. Reproducibility cannot be claimed or refuted
+without the required harness and two confirmed cold-start captures.
