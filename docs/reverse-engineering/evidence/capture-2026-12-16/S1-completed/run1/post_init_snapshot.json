@@ -1,0 +1,63 @@
+{
+  "label": "post_init",
+  "regs": {
+    "CS": 11204,
+    "IP": 483,
+    "DS": 22363,
+    "ES": 26333,
+    "SS": 26333,
+    "SP": 10198,
+    "BP": 10214,
+    "SI": 1,
+    "DI": 51806,
+    "AX": 1,
+    "BX": 336,
+    "CX": 28752,
+    "DX": 44692
+  },
+  "load_seg": 2083,
+  "data_seg": 22363,
+  "regions": {
+    "r250_state": {
+      "seg": 22363,
+      "off": 59922,
+      "len": 500,
+      "sha256": "f3f731d61bee4a3b30a928aadd8b7fda9e77c6d1ccd69635d280aea1be4c020d",
+      "file": "/tmp/opencode/capture/s1/run1/post_init_r250_state.bin",
+      "preview_hex": "8d3a03d1cffc45d60efeb81a1b81168f384e2cbc41c9dc82243d1cdb3e5d4f01"
+    },
+    "r250_index": {
+      "seg": 22363,
+      "off": 60422,
+      "len": 2,
+      "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+      "file": "/tmp/opencode/capture/s1/run1/post_init_r250_index.bin",
+      "hex": "0000",
+      "value_le": 0
+    },
+    "lcg_low": {
+      "seg": 22363,
+      "off": 49894,
+      "len": 2,
+      "sha256": "cd73b7a7597fbec8f7558c9f94fdb0b147197157349d3248adf23a90789eea3a",
+      "file": "/tmp/opencode/capture/s1/run1/post_init_lcg_low.bin",
+      "hex": "69f2",
+      "value_le": 62057
+    },
+    "lcg_high": {
+      "seg": 22363,
+      "off": 49896,
+      "len": 2,
+      "sha256": "25cd035a19354fcbaf700cfbdae9a38ca08ca313aba961760a693101982a1259",
+      "file": "/tmp/opencode/capture/s1/run1/post_init_lcg_high.bin",
+      "hex": "94ae",
+      "value_le": 44692
+    }
+  },
+  "dos_date": [
+    "Internal date: 12/16/2026"
+  ],
+  "dos_time": [
+    "Internal time: 7:13:33"
+  ]
+}

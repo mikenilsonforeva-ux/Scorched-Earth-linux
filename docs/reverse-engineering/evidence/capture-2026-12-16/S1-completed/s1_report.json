@@ -1,0 +1,222 @@
+{
+  "status": "PASS",
+  "exe_sha256": "05e4a11643ec7055b1c811531a73c5b4f5c67c463612f3e4910e557301c3179f",
+  "config_sha256": "2db500a645cd085ea6df0a84cf1233fe32995a79b5eebafa95c9bae2fa950064",
+  "run1": {
+    "status": "PASS",
+    "init_gate": {
+      "hit": true,
+      "cs_ip_match": true,
+      "bytes_match": true,
+      "ds_match": true,
+      "return_match": true,
+      "load_seg_runtime": 2083,
+      "load_seg_candidate": 2083,
+      "load_seg_match": true,
+      "ret_cs": 11204,
+      "ret_ip": 483,
+      "expected_ret_cs": 11204,
+      "expected_ret_ip": 483,
+      "data_seg": 22363
+    },
+    "post_gate": {
+      "hit": true,
+      "cs_ip_match": true,
+      "bytes_match": true,
+      "ds_match": true
+    },
+    "shutdown": {
+      "request_line": "REQ 38 EXEC QUIT",
+      "response_lines": [],
+      "framed_response": null,
+      "mcp_eof": true,
+      "poll_after": 0,
+      "exit_code": 0,
+      "confirmation": {
+        "window": "0x3c00004",
+        "title": "Quit DOSBox-X warning",
+        "key": "Return",
+        "meaning": "default Yes in zenity --question"
+      },
+      "process": {
+        "pid": 55851,
+        "pgid": 55851,
+        "poll_before": null
+      }
+    },
+    "error": null
+  },
+  "run2": {
+    "status": "PASS",
+    "init_gate": {
+      "hit": true,
+      "cs_ip_match": true,
+      "bytes_match": true,
+      "ds_match": true,
+      "return_match": true,
+      "load_seg_runtime": 2083,
+      "load_seg_candidate": 2083,
+      "load_seg_match": true,
+      "ret_cs": 11204,
+      "ret_ip": 483,
+      "expected_ret_cs": 11204,
+      "expected_ret_ip": 483,
+      "data_seg": 22363
+    },
+    "post_gate": {
+      "hit": true,
+      "cs_ip_match": true,
+      "bytes_match": true,
+      "ds_match": true
+    },
+    "shutdown": {
+      "request_line": "REQ 38 EXEC QUIT",
+      "response_lines": [],
+      "framed_response": null,
+      "mcp_eof": true,
+      "poll_after": 0,
+      "exit_code": 0,
+      "confirmation": {
+        "window": "0x3c00004",
+        "title": "Quit DOSBox-X warning",
+        "key": "Return",
+        "meaning": "default Yes in zenity --question"
+      },
+      "process": {
+        "pid": 55947,
+        "pgid": 55947,
+        "poll_before": null
+      }
+    },
+    "error": null
+  },
+  "comparison_same": {
+    "dos_date_pre_init": true,
+    "dos_time_pre_init": false,
+    "dos_date_post_init": true,
+    "dos_time_post_init": false,
+    "pre_init_r250_state": true,
+    "pre_init_r250_index": true,
+    "pre_init_lcg_low": true,
+    "pre_init_lcg_high": true,
+    "post_init_r250_state": false,
+    "post_init_r250_index": true,
+    "post_init_lcg_low": false,
+    "post_init_lcg_high": false,
+    "init_regs": false,
+    "post_regs": false
+  },
+  "comparison_key_details": {
+    "dos_date_run1": [
+      "Internal date: 12/16/2026"
+    ],
+    "dos_time_run1": [
+      "Internal time: 7:13:33"
+    ],
+    "dos_date_run2": [
+      "Internal date: 12/16/2026"
+    ],
+    "dos_time_run2": [
+      "Internal time: 7:13:40"
+    ],
+    "pre_init_r250_state_sha256_run1": "e6304a473c65ecd0ccffbd2f5925a8f51c44b11f59b66cfcc055e4bb911b8fa0",
+    "pre_init_r250_state_sha256_run2": "e6304a473c65ecd0ccffbd2f5925a8f51c44b11f59b66cfcc055e4bb911b8fa0",
+    "pre_init_r250_state_word_diff_count": 0,
+    "pre_init_r250_index_sha256_run1": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+    "pre_init_r250_index_sha256_run2": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+    "pre_init_r250_index_run1_le": 0,
+    "pre_init_r250_index_run2_le": 0,
+    "pre_init_lcg_low_sha256_run1": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254",
+    "pre_init_lcg_low_sha256_run2": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254",
+    "pre_init_lcg_low_run1_le": 1,
+    "pre_init_lcg_low_run2_le": 1,
+    "pre_init_lcg_high_sha256_run1": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+    "pre_init_lcg_high_sha256_run2": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+    "pre_init_lcg_high_run1_le": 0,
+    "pre_init_lcg_high_run2_le": 0,
+    "post_init_r250_state_sha256_run1": "f3f731d61bee4a3b30a928aadd8b7fda9e77c6d1ccd69635d280aea1be4c020d",
+    "post_init_r250_state_sha256_run2": "b9a177c9a8f19a05b056ef2e79426a9ba227446836d7fd4935d9a94f4c878198",
+    "post_init_r250_state_word_diff_count": 248,
+    "post_init_r250_index_sha256_run1": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+    "post_init_r250_index_sha256_run2": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+    "post_init_r250_index_run1_le": 0,
+    "post_init_r250_index_run2_le": 0,
+    "post_init_lcg_low_sha256_run1": "cd73b7a7597fbec8f7558c9f94fdb0b147197157349d3248adf23a90789eea3a",
+    "post_init_lcg_low_sha256_run2": "b51a54d66f11d09374cf2ae36ba396a5a67aa3bf5fac7df8eec245076375e384",
+    "post_init_lcg_low_run1_le": 62057,
+    "post_init_lcg_low_run2_le": 6784,
+    "post_init_lcg_high_sha256_run1": "25cd035a19354fcbaf700cfbdae9a38ca08ca313aba961760a693101982a1259",
+    "post_init_lcg_high_sha256_run2": "7468ac1f23ecb252029985b8c4a339084641c5a1e214d1846c2bd5fd79233d87",
+    "post_init_lcg_high_run1_le": 44692,
+    "post_init_lcg_high_run2_le": 40788,
+    "run1_r250_state_pre_eq_post": false,
+    "run1_r250_index_pre_eq_post": true,
+    "run1_lcg_low_pre_eq_post": false,
+    "run1_lcg_high_pre_eq_post": false,
+    "run2_r250_state_pre_eq_post": false,
+    "run2_r250_index_pre_eq_post": true,
+    "run2_lcg_low_pre_eq_post": false,
+    "run2_lcg_high_pre_eq_post": false,
+    "init_regs_run1": {
+      "CS": 13340,
+      "IP": 4,
+      "DS": 22363,
+      "ES": 26333,
+      "SS": 26333,
+      "SP": 10194,
+      "BP": 10214,
+      "SI": 1,
+      "DI": 51806,
+      "AX": 32877,
+      "BX": 33,
+      "CX": 0,
+      "DX": 27426
+    },
+    "init_regs_run2": {
+      "CS": 13340,
+      "IP": 4,
+      "DS": 22363,
+      "ES": 26333,
+      "SS": 26333,
+      "SP": 10194,
+      "BP": 10214,
+      "SI": 1,
+      "DI": 51806,
+      "AX": 32884,
+      "BX": 40,
+      "CX": 0,
+      "DX": 27426
+    },
+    "post_regs_run1": {
+      "CS": 11204,
+      "IP": 483,
+      "DS": 22363,
+      "ES": 26333,
+      "SS": 26333,
+      "SP": 10198,
+      "BP": 10214,
+      "SI": 1,
+      "DI": 51806,
+      "AX": 1,
+      "BX": 336,
+      "CX": 28752,
+      "DX": 44692
+    },
+    "post_regs_run2": {
+      "CS": 11204,
+      "IP": 483,
+      "DS": 22363,
+      "ES": 26333,
+      "SS": 26333,
+      "SP": 10198,
+      "BP": 10214,
+      "SI": 1,
+      "DI": 51806,
+      "AX": 1,
+      "BX": 336,
+      "CX": 32206,
+      "DX": 40788
+    }
+  },
+  "command": "python3 /tmp/opencode/capture/s1_run.py"
+}

@@ -1,0 +1,63 @@
+{
+  "label": "pre_init",
+  "regs": {
+    "CS": 13340,
+    "IP": 4,
+    "DS": 22363,
+    "ES": 26333,
+    "SS": 26333,
+    "SP": 10194,
+    "BP": 10214,
+    "SI": 1,
+    "DI": 51806,
+    "AX": 32884,
+    "BX": 40,
+    "CX": 0,
+    "DX": 27426
+  },
+  "load_seg": 2083,
+  "data_seg": 22363,
+  "regions": {
+    "r250_state": {
+      "seg": 22363,
+      "off": 59922,
+      "len": 500,
+      "sha256": "e6304a473c65ecd0ccffbd2f5925a8f51c44b11f59b66cfcc055e4bb911b8fa0",
+      "file": "/tmp/opencode/capture/s1/run2/pre_init_r250_state.bin",
+      "preview_hex": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "r250_index": {
+      "seg": 22363,
+      "off": 60422,
+      "len": 2,
+      "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+      "file": "/tmp/opencode/capture/s1/run2/pre_init_r250_index.bin",
+      "hex": "0000",
+      "value_le": 0
+    },
+    "lcg_low": {
+      "seg": 22363,
+      "off": 49894,
+      "len": 2,
+      "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254",
+      "file": "/tmp/opencode/capture/s1/run2/pre_init_lcg_low.bin",
+      "hex": "0100",
+      "value_le": 1
+    },
+    "lcg_high": {
+      "seg": 22363,
+      "off": 49896,
+      "len": 2,
+      "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+      "file": "/tmp/opencode/capture/s1/run2/pre_init_lcg_high.bin",
+      "hex": "0000",
+      "value_le": 0
+    }
+  },
+  "dos_date": [
+    "Internal date: 12/16/2026"
+  ],
+  "dos_time": [
+    "Internal time: 7:13:40"
+  ]
+}

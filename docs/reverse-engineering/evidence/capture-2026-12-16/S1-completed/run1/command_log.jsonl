@@ -1,0 +1,31 @@
+{"ts": "2026-12-16T04:13:33Z", "session": "run1", "dir": "send", "kind": "PING", "payload": {}}
+{"ts": "2026-12-16T04:13:33Z", "session": "run1", "dir": "recv", "kind": "PING", "payload": {"ok": true, "lines": ["PONG"]}}
+{"ts": "2026-12-16T04:13:33Z", "session": "run1", "dir": "send", "kind": "BREAK", "payload": {}}
+{"ts": "2026-12-16T04:13:33Z", "session": "run1", "dir": "recv", "kind": "BREAK", "payload": {"ok": true, "lines": []}}
+{"ts": "2026-12-16T04:13:34Z", "session": "run1", "dir": "recv", "kind": "EV_BIOS", "payload": {"regs": {"CS": 61440, "IP": 65520, "DS": 0, "ES": 0, "SS": 0, "SP": 0, "BP": 0, "SI": 0, "DI": 0, "AX": 0, "BX": 0, "CX": 0, "DX": 0}, "lines": ["EV of 'CS IP DS ES SS SP BP SI DI AX BX CX DX' is:", "f000 fff0 0 0 0 0 0 0 0 0 0 0 0"]}}
+{"ts": "2026-12-16T04:13:34Z", "session": "run1", "dir": "sendrecv", "kind": "BP_init", "payload": {"cmd": "BP 341C:0004", "ok": true, "lines": ["DEBUG: Set breakpoint at 341C:0004"]}}
+{"ts": "2026-12-16T04:13:34Z", "session": "run1", "dir": "sendrecv", "kind": "BP_post", "payload": {"cmd": "BP 2BC4:01E3", "ok": true, "lines": ["DEBUG: Set breakpoint at 2BC4:01E3"]}}
+{"ts": "2026-12-16T04:13:34Z", "session": "run1", "dir": "recv", "kind": "BPLIST", "payload": {"ok": true, "lines": ["Breakpoint list:", "-------------------------------------------------------------------------", "00. BP 2BC4:01E3", "01. BP 341C:0004"]}}
+{"ts": "2026-12-16T04:13:34Z", "session": "run1", "dir": "sendrecv", "kind": "RUN_TO_INIT", "payload": {"ok": true, "lines": ["OK"]}}
+{"ts": "2026-12-16T04:13:34Z", "session": "run1", "dir": "recv", "kind": "EV_POLL_INIT", "payload": {"i": 0, "regs": {"CS": 61440, "IP": 53185, "DS": 0, "ES": 0, "SS": 0, "SP": 32758, "BP": 0, "SI": 0, "DI": 0, "AX": 256, "BX": 0, "CX": 1543, "DX": 3842}}}
+{"ts": "2026-12-16T04:13:34Z", "session": "run1", "dir": "recv", "kind": "RUN_CONTINUE", "payload": {"i": 0, "ok": true}}
+{"ts": "2026-12-16T04:13:35Z", "session": "run1", "dir": "recv", "kind": "EV_POLL_INIT", "payload": {"i": 1, "regs": {"CS": 61440, "IP": 51780, "DS": 0, "ES": 0, "SS": 96, "SP": 65526, "BP": 0, "SI": 0, "DI": 0, "AX": 1027, "BX": 0, "CX": 0, "DX": 0}}}
+{"ts": "2026-12-16T04:13:35Z", "session": "run1", "dir": "recv", "kind": "RUN_CONTINUE", "payload": {"i": 1, "ok": true}}
+{"ts": "2026-12-16T04:13:36Z", "session": "run1", "dir": "recv", "kind": "EV_POLL_INIT", "payload": {"i": 2, "regs": {"CS": 13340, "IP": 4, "DS": 22363, "ES": 26333, "SS": 26333, "SP": 10194, "BP": 10214, "SI": 1, "DI": 51806, "AX": 32877, "BX": 33, "CX": 0, "DX": 27426}}}
+{"ts": "2026-12-16T04:13:36Z", "session": "run1", "dir": "note", "kind": "INIT_GATE", "payload": {"hit": true, "cs_ip_match": true, "bytes_match": true, "ds_match": true, "return_match": true, "load_seg_runtime": 2083, "load_seg_candidate": 2083, "load_seg_match": true, "ret_cs": 11204, "ret_ip": 483, "expected_ret_cs": 11204, "expected_ret_ip": 483, "data_seg": 22363}}
+{"ts": "2026-12-16T04:13:36Z", "session": "run1", "dir": "recv", "kind": "MEMREAD_pre_init_r250_state", "payload": {"seg": 22363, "off": 59922, "len": 500, "sha256": "e6304a473c65ecd0ccffbd2f5925a8f51c44b11f59b66cfcc055e4bb911b8fa0"}}
+{"ts": "2026-12-16T04:13:36Z", "session": "run1", "dir": "recv", "kind": "MEMREAD_pre_init_r250_index", "payload": {"seg": 22363, "off": 60422, "len": 2, "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"}}
+{"ts": "2026-12-16T04:13:36Z", "session": "run1", "dir": "recv", "kind": "MEMREAD_pre_init_lcg_low", "payload": {"seg": 22363, "off": 49894, "len": 2, "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254"}}
+{"ts": "2026-12-16T04:13:36Z", "session": "run1", "dir": "recv", "kind": "MEMREAD_pre_init_lcg_high", "payload": {"seg": 22363, "off": 49896, "len": 2, "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"}}
+{"ts": "2026-12-16T04:13:36Z", "session": "run1", "dir": "sendrecv", "kind": "DATE", "payload": {"ok": true, "lines": ["Internal date: 12/16/2026"]}}
+{"ts": "2026-12-16T04:13:36Z", "session": "run1", "dir": "sendrecv", "kind": "TIME", "payload": {"ok": true, "lines": ["Internal time: 7:13:33"]}}
+{"ts": "2026-12-16T04:13:36Z", "session": "run1", "dir": "sendrecv", "kind": "RUN_TO_POST", "payload": {"ok": true, "lines": ["OK"]}}
+{"ts": "2026-12-16T04:13:37Z", "session": "run1", "dir": "recv", "kind": "EV_POLL_POST", "payload": {"i": 0, "regs": {"CS": 11204, "IP": 483, "DS": 22363, "ES": 26333, "SS": 26333, "SP": 10198, "BP": 10214, "SI": 1, "DI": 51806, "AX": 1, "BX": 336, "CX": 28752, "DX": 44692}}}
+{"ts": "2026-12-16T04:13:37Z", "session": "run1", "dir": "note", "kind": "POST_GATE", "payload": {"hit": true, "cs_ip_match": true, "bytes_match": true, "ds_match": true}}
+{"ts": "2026-12-16T04:13:37Z", "session": "run1", "dir": "recv", "kind": "MEMREAD_post_init_r250_state", "payload": {"seg": 22363, "off": 59922, "len": 500, "sha256": "f3f731d61bee4a3b30a928aadd8b7fda9e77c6d1ccd69635d280aea1be4c020d"}}
+{"ts": "2026-12-16T04:13:37Z", "session": "run1", "dir": "recv", "kind": "MEMREAD_post_init_r250_index", "payload": {"seg": 22363, "off": 60422, "len": 2, "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"}}
+{"ts": "2026-12-16T04:13:37Z", "session": "run1", "dir": "recv", "kind": "MEMREAD_post_init_lcg_low", "payload": {"seg": 22363, "off": 49894, "len": 2, "sha256": "cd73b7a7597fbec8f7558c9f94fdb0b147197157349d3248adf23a90789eea3a"}}
+{"ts": "2026-12-16T04:13:37Z", "session": "run1", "dir": "recv", "kind": "MEMREAD_post_init_lcg_high", "payload": {"seg": 22363, "off": 49896, "len": 2, "sha256": "25cd035a19354fcbaf700cfbdae9a38ca08ca313aba961760a693101982a1259"}}
+{"ts": "2026-12-16T04:13:37Z", "session": "run1", "dir": "sendrecv", "kind": "DATE", "payload": {"ok": true, "lines": ["Internal date: 12/16/2026"]}}
+{"ts": "2026-12-16T04:13:37Z", "session": "run1", "dir": "sendrecv", "kind": "TIME", "payload": {"ok": true, "lines": ["Internal time: 7:13:33"]}}
+{"ts": "2026-12-16T04:13:38Z", "session": "run1", "dir": "quit", "kind": "QUIT", "payload": {"request": "REQ 38 EXEC QUIT", "response_lines": [], "framed_response": null, "mcp_eof": true, "poll_before": null, "poll_after": 0, "exit_code": 0, "confirmation": {"window": "0x3c00004", "title": "Quit DOSBox-X warning", "key": "Return", "meaning": "default Yes in zenity --question"}}}

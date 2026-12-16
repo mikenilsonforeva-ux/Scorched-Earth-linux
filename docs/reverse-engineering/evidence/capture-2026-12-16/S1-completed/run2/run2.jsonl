@@ -1,0 +1,160 @@
+{"host": "127.0.0.1", "kind": "listen", "port": 58991, "ts": "2026-12-16T04:13:40.416+00:00"}
+{"kind": "connected", "peer": ["127.0.0.1", 55372], "ts": "2026-12-16T04:13:40.657+00:00"}
+{"kind": "send", "line": "REQ 1 PING", "ts": "2026-12-16T04:13:40.657+00:00"}
+{"kind": "recv", "line": "BEGIN 1 OK", "ts": "2026-12-16T04:13:40.895+00:00"}
+{"kind": "recv", "line": "PONG", "ts": "2026-12-16T04:13:40.895+00:00"}
+{"kind": "recv", "line": "END 1", "ts": "2026-12-16T04:13:40.895+00:00"}
+{"kind": "send", "line": "REQ 2 BREAK", "ts": "2026-12-16T04:13:40.895+00:00"}
+{"kind": "recv", "line": "BEGIN 2 OK", "ts": "2026-12-16T04:13:40.946+00:00"}
+{"kind": "recv", "line": "END 2", "ts": "2026-12-16T04:13:40.946+00:00"}
+{"kind": "send", "line": "REQ 3 EXEC EV CS IP DS ES SS SP BP SI DI AX BX CX DX", "ts": "2026-12-16T04:13:40.946+00:00"}
+{"kind": "recv", "line": "BEGIN 3 OK", "ts": "2026-12-16T04:13:40.996+00:00"}
+{"kind": "recv", "line": "EV of 'CS IP DS ES SS SP BP SI DI AX BX CX DX' is:", "ts": "2026-12-16T04:13:40.997+00:00"}
+{"kind": "recv", "line": "f000 fff0 0 0 0 0 0 0 0 0 0 0 0", "ts": "2026-12-16T04:13:40.997+00:00"}
+{"kind": "recv", "line": "END 3", "ts": "2026-12-16T04:13:40.997+00:00"}
+{"kind": "send", "line": "REQ 4 EXEC BP 341C:0004", "ts": "2026-12-16T04:13:40.997+00:00"}
+{"kind": "recv", "line": "BEGIN 4 OK", "ts": "2026-12-16T04:13:41.048+00:00"}
+{"kind": "recv", "line": "DEBUG: Set breakpoint at 341C:0004", "ts": "2026-12-16T04:13:41.048+00:00"}
+{"kind": "recv", "line": "END 4", "ts": "2026-12-16T04:13:41.048+00:00"}
+{"kind": "send", "line": "REQ 5 EXEC BP 2BC4:01E3", "ts": "2026-12-16T04:13:41.048+00:00"}
+{"kind": "recv", "line": "BEGIN 5 OK", "ts": "2026-12-16T04:13:41.099+00:00"}
+{"kind": "recv", "line": "DEBUG: Set breakpoint at 2BC4:01E3", "ts": "2026-12-16T04:13:41.099+00:00"}
+{"kind": "recv", "line": "END 5", "ts": "2026-12-16T04:13:41.099+00:00"}
+{"kind": "send", "line": "REQ 6 EXEC BPLIST", "ts": "2026-12-16T04:13:41.099+00:00"}
+{"kind": "recv", "line": "BEGIN 6 OK", "ts": "2026-12-16T04:13:41.149+00:00"}
+{"kind": "recv", "line": "Breakpoint list:", "ts": "2026-12-16T04:13:41.150+00:00"}
+{"kind": "recv", "line": "-------------------------------------------------------------------------", "ts": "2026-12-16T04:13:41.150+00:00"}
+{"kind": "recv", "line": "00. BP 2BC4:01E3", "ts": "2026-12-16T04:13:41.150+00:00"}
+{"kind": "recv", "line": "01. BP 341C:0004", "ts": "2026-12-16T04:13:41.150+00:00"}
+{"kind": "recv", "line": "END 6", "ts": "2026-12-16T04:13:41.150+00:00"}
+{"kind": "send", "line": "REQ 7 EXEC RUN", "ts": "2026-12-16T04:13:41.150+00:00"}
+{"kind": "recv", "line": "BEGIN 7 OK", "ts": "2026-12-16T04:13:41.200+00:00"}
+{"kind": "recv", "line": "OK", "ts": "2026-12-16T04:13:41.201+00:00"}
+{"kind": "recv", "line": "END 7", "ts": "2026-12-16T04:13:41.201+00:00"}
+{"kind": "send", "line": "REQ 8 BREAK", "ts": "2026-12-16T04:13:41.701+00:00"}
+{"kind": "recv", "line": "BEGIN 8 OK", "ts": "2026-12-16T04:13:41.751+00:00"}
+{"kind": "recv", "line": "END 8", "ts": "2026-12-16T04:13:41.751+00:00"}
+{"kind": "send", "line": "REQ 9 EXEC EV CS IP DS ES SS SP BP SI DI AX BX CX DX", "ts": "2026-12-16T04:13:41.752+00:00"}
+{"kind": "recv", "line": "BEGIN 9 OK", "ts": "2026-12-16T04:13:41.802+00:00"}
+{"kind": "recv", "line": "EV of 'CS IP DS ES SS SP BP SI DI AX BX CX DX' is:", "ts": "2026-12-16T04:13:41.802+00:00"}
+{"kind": "recv", "line": "f000 cfc1 0 0 0 7ff6 0 0 0 100 0 607 f02", "ts": "2026-12-16T04:13:41.802+00:00"}
+{"kind": "recv", "line": "END 9", "ts": "2026-12-16T04:13:41.802+00:00"}
+{"kind": "send", "line": "REQ 10 EXEC RUN", "ts": "2026-12-16T04:13:41.802+00:00"}
+{"kind": "recv", "line": "BEGIN 10 OK", "ts": "2026-12-16T04:13:41.853+00:00"}
+{"kind": "recv", "line": "OK", "ts": "2026-12-16T04:13:41.853+00:00"}
+{"kind": "recv", "line": "END 10", "ts": "2026-12-16T04:13:41.853+00:00"}
+{"kind": "send", "line": "REQ 11 BREAK", "ts": "2026-12-16T04:13:42.354+00:00"}
+{"kind": "recv", "line": "BEGIN 11 OK", "ts": "2026-12-16T04:13:42.404+00:00"}
+{"kind": "recv", "line": "END 11", "ts": "2026-12-16T04:13:42.404+00:00"}
+{"kind": "send", "line": "REQ 12 EXEC EV CS IP DS ES SS SP BP SI DI AX BX CX DX", "ts": "2026-12-16T04:13:42.404+00:00"}
+{"kind": "recv", "line": "BEGIN 12 OK", "ts": "2026-12-16T04:13:42.455+00:00"}
+{"kind": "recv", "line": "EV of 'CS IP DS ES SS SP BP SI DI AX BX CX DX' is:", "ts": "2026-12-16T04:13:42.455+00:00"}
+{"kind": "recv", "line": "f000 ca41 0 0 60 fff6 0 0 0 403 0 0 0", "ts": "2026-12-16T04:13:42.455+00:00"}
+{"kind": "recv", "line": "END 12", "ts": "2026-12-16T04:13:42.455+00:00"}
+{"kind": "send", "line": "REQ 13 EXEC RUN", "ts": "2026-12-16T04:13:42.455+00:00"}
+{"kind": "recv", "line": "BEGIN 13 OK", "ts": "2026-12-16T04:13:42.506+00:00"}
+{"kind": "recv", "line": "OK", "ts": "2026-12-16T04:13:42.506+00:00"}
+{"kind": "recv", "line": "END 13", "ts": "2026-12-16T04:13:42.506+00:00"}
+{"kind": "send", "line": "REQ 14 BREAK", "ts": "2026-12-16T04:13:43.007+00:00"}
+{"kind": "recv", "line": "BEGIN 14 OK", "ts": "2026-12-16T04:13:43.057+00:00"}
+{"kind": "recv", "line": "END 14", "ts": "2026-12-16T04:13:43.057+00:00"}
+{"kind": "send", "line": "REQ 15 EXEC EV CS IP DS ES SS SP BP SI DI AX BX CX DX", "ts": "2026-12-16T04:13:43.057+00:00"}
+{"kind": "recv", "line": "BEGIN 15 OK", "ts": "2026-12-16T04:13:43.108+00:00"}
+{"kind": "recv", "line": "EV of 'CS IP DS ES SS SP BP SI DI AX BX CX DX' is:", "ts": "2026-12-16T04:13:43.108+00:00"}
+{"kind": "recv", "line": "341c 4 575b 66dd 66dd 27d2 27e6 1 ca5e 8074 28 0 6b22", "ts": "2026-12-16T04:13:43.108+00:00"}
+{"kind": "recv", "line": "END 15", "ts": "2026-12-16T04:13:43.108+00:00"}
+{"kind": "send", "line": "REQ 16 EXEC MEMREAD 341C:0004 30", "ts": "2026-12-16T04:13:43.109+00:00"}
+{"kind": "recv", "line": "BEGIN 16 OK", "ts": "2026-12-16T04:13:43.159+00:00"}
+{"kind": "recv", "line": "DEBUG: MEMREAD 341C:0004 LEN=0030 HEX=C8040000565739269A5177059ACEA22308FF76069A901F230859C70606EC000033F6EB0E9AA51F23088BDE03DB898712", "ts": "2026-12-16T04:13:43.159+00:00"}
+{"kind": "recv", "line": "END 16", "ts": "2026-12-16T04:13:43.159+00:00"}
+{"kind": "send", "line": "REQ 17 EXEC MEMREAD 66DD:27D2 8", "ts": "2026-12-16T04:13:43.160+00:00"}
+{"kind": "recv", "line": "BEGIN 17 OK", "ts": "2026-12-16T04:13:43.210+00:00"}
+{"kind": "recv", "line": "DEBUG: MEMREAD 66DD:27D2 LEN=0008 HEX=E301C42B74805ECA", "ts": "2026-12-16T04:13:43.210+00:00"}
+{"kind": "recv", "line": "END 17", "ts": "2026-12-16T04:13:43.210+00:00"}
+{"kind": "send", "line": "REQ 18 EXEC MEMREAD 575B:EA12 C8", "ts": "2026-12-16T04:13:43.210+00:00"}
+{"kind": "recv", "line": "BEGIN 18 OK", "ts": "2026-12-16T04:13:43.261+00:00"}
+{"kind": "recv", "line": "DEBUG: MEMREAD 575B:EA12 LEN=00C8 HEX=0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000", "ts": "2026-12-16T04:13:43.261+00:00"}
+{"kind": "recv", "line": "END 18", "ts": "2026-12-16T04:13:43.261+00:00"}
+{"kind": "send", "line": "REQ 19 EXEC MEMREAD 575B:EADA C8", "ts": "2026-12-16T04:13:43.261+00:00"}
+{"kind": "recv", "line": "BEGIN 19 OK", "ts": "2026-12-16T04:13:43.312+00:00"}
+{"kind": "recv", "line": "DEBUG: MEMREAD 575B:EADA LEN=00C8 HEX=0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000", "ts": "2026-12-16T04:13:43.312+00:00"}
+{"kind": "recv", "line": "END 19", "ts": "2026-12-16T04:13:43.312+00:00"}
+{"kind": "send", "line": "REQ 20 EXEC MEMREAD 575B:EBA2 64", "ts": "2026-12-16T04:13:43.312+00:00"}
+{"kind": "recv", "line": "BEGIN 20 OK", "ts": "2026-12-16T04:13:43.363+00:00"}
+{"kind": "recv", "line": "DEBUG: MEMREAD 575B:EBA2 LEN=0064 HEX=00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000", "ts": "2026-12-16T04:13:43.363+00:00"}
+{"kind": "recv", "line": "END 20", "ts": "2026-12-16T04:13:43.363+00:00"}
+{"kind": "send", "line": "REQ 21 EXEC MEMREAD 575B:EC06 2", "ts": "2026-12-16T04:13:43.363+00:00"}
+{"kind": "recv", "line": "BEGIN 21 OK", "ts": "2026-12-16T04:13:43.414+00:00"}
+{"kind": "recv", "line": "DEBUG: MEMREAD 575B:EC06 LEN=0002 HEX=0000", "ts": "2026-12-16T04:13:43.414+00:00"}
+{"kind": "recv", "line": "END 21", "ts": "2026-12-16T04:13:43.414+00:00"}
+{"kind": "send", "line": "REQ 22 EXEC MEMREAD 575B:C2E6 2", "ts": "2026-12-16T04:13:43.414+00:00"}
+{"kind": "recv", "line": "BEGIN 22 OK", "ts": "2026-12-16T04:13:43.465+00:00"}
+{"kind": "recv", "line": "DEBUG: MEMREAD 575B:C2E6 LEN=0002 HEX=0100", "ts": "2026-12-16T04:13:43.465+00:00"}
+{"kind": "recv", "line": "END 22", "ts": "2026-12-16T04:13:43.465+00:00"}
+{"kind": "send", "line": "REQ 23 EXEC MEMREAD 575B:C2E8 2", "ts": "2026-12-16T04:13:43.466+00:00"}
+{"kind": "recv", "line": "BEGIN 23 OK", "ts": "2026-12-16T04:13:43.516+00:00"}
+{"kind": "recv", "line": "DEBUG: MEMREAD 575B:C2E8 LEN=0002 HEX=0000", "ts": "2026-12-16T04:13:43.516+00:00"}
+{"kind": "recv", "line": "END 23", "ts": "2026-12-16T04:13:43.516+00:00"}
+{"kind": "send", "line": "REQ 24 EXEC DATE", "ts": "2026-12-16T04:13:43.517+00:00"}
+{"kind": "recv", "line": "BEGIN 24 OK", "ts": "2026-12-16T04:13:43.567+00:00"}
+{"kind": "recv", "line": "Internal date: 12/16/2026", "ts": "2026-12-16T04:13:43.567+00:00"}
+{"kind": "recv", "line": "END 24", "ts": "2026-12-16T04:13:43.567+00:00"}
+{"kind": "send", "line": "REQ 25 EXEC TIME", "ts": "2026-12-16T04:13:43.567+00:00"}
+{"kind": "recv", "line": "BEGIN 25 OK", "ts": "2026-12-16T04:13:43.618+00:00"}
+{"kind": "recv", "line": "Internal time: 7:13:40", "ts": "2026-12-16T04:13:43.618+00:00"}
+{"kind": "recv", "line": "END 25", "ts": "2026-12-16T04:13:43.618+00:00"}
+{"kind": "send", "line": "REQ 26 EXEC RUN", "ts": "2026-12-16T04:13:43.619+00:00"}
+{"kind": "recv", "line": "BEGIN 26 OK", "ts": "2026-12-16T04:13:43.669+00:00"}
+{"kind": "recv", "line": "OK", "ts": "2026-12-16T04:13:43.669+00:00"}
+{"kind": "recv", "line": "END 26", "ts": "2026-12-16T04:13:43.669+00:00"}
+{"kind": "send", "line": "REQ 27 BREAK", "ts": "2026-12-16T04:13:44.170+00:00"}
+{"kind": "recv", "line": "BEGIN 27 OK", "ts": "2026-12-16T04:13:44.220+00:00"}
+{"kind": "recv", "line": "END 27", "ts": "2026-12-16T04:13:44.220+00:00"}
+{"kind": "send", "line": "REQ 28 EXEC EV CS IP DS ES SS SP BP SI DI AX BX CX DX", "ts": "2026-12-16T04:13:44.221+00:00"}
+{"kind": "recv", "line": "BEGIN 28 OK", "ts": "2026-12-16T04:13:44.271+00:00"}
+{"kind": "recv", "line": "EV of 'CS IP DS ES SS SP BP SI DI AX BX CX DX' is:", "ts": "2026-12-16T04:13:44.271+00:00"}
+{"kind": "recv", "line": "2bc4 1e3 575b 66dd 66dd 27d6 27e6 1 ca5e 1 150 7dce 9f54", "ts": "2026-12-16T04:13:44.271+00:00"}
+{"kind": "recv", "line": "END 28", "ts": "2026-12-16T04:13:44.271+00:00"}
+{"kind": "send", "line": "REQ 29 EXEC MEMREAD 2BC4:01E3 10", "ts": "2026-12-16T04:13:44.272+00:00"}
+{"kind": "recv", "line": "BEGIN 29 OK", "ts": "2026-12-16T04:13:44.322+00:00"}
+{"kind": "recv", "line": "DEBUG: MEMREAD 2BC4:01E3 LEN=0010 HEX=5968C42B6804009A0F16230883C4049A", "ts": "2026-12-16T04:13:44.322+00:00"}
+{"kind": "recv", "line": "END 29", "ts": "2026-12-16T04:13:44.322+00:00"}
+{"kind": "send", "line": "REQ 30 EXEC MEMREAD 575B:EA12 C8", "ts": "2026-12-16T04:13:44.323+00:00"}
+{"kind": "recv", "line": "BEGIN 30 OK", "ts": "2026-12-16T04:13:44.373+00:00"}
+{"kind": "recv", "line": "DEBUG: MEMREAD 575B:EA12 LEN=00C8 HEX=05C41E4B8AA5CBC7F69E9B1E9C1F61DD4E12C79B5C6CBC1AB41013EB4665DE2C3C0F7294ADEE10E3CD34B038CADF5BE1D3151234055544D227482FC682D8CB733B5B0E9BEF8CA69B8A1081D18D46BA8E3FF0C19A7D3EDBC724D64B4F4D4CC509CE52FA14C3D15AD807DD65F2E8C41E357C8F7CCB5804F03AA82E5E83CAE10B7500F37D3FDB0E3D0D60E3F4031FD866ADB5CB28C16A5A3330EC9B9E3A5B1E1C7D1B011D4F2BC69C2BEF1A0452B4B9B0C95697EE45C5FC93006DEE8418A51BB89AAC5CA1DFE5590892", "ts": "2026-12-16T04:13:44.373+00:00"}
+{"kind": "recv", "line": "END 30", "ts": "2026-12-16T04:13:44.373+00:00"}
+{"kind": "send", "line": "REQ 31 EXEC MEMREAD 575B:EADA C8", "ts": "2026-12-16T04:13:44.374+00:00"}
+{"kind": "recv", "line": "BEGIN 31 OK", "ts": "2026-12-16T04:13:44.424+00:00"}
+{"kind": "recv", "line": "DEBUG: MEMREAD 575B:EADA LEN=00C8 HEX=4F29ADD36B005D4508AF3383BC5F3E2EE4ACC5FB8937DCE77CEB32007DBC4E7C5D8245C3461B09B5B849A071E2DFA38A1E0059EE2B44C98F968DB516A6A07EF3319863FA886B0E0091481B490AF27270E5377795EFB7FDBE472B11690600E73D298BDEE5B50A21A1FC66CB7047539ACE2351020076DD3813189FEEF3B51919CFDD59CEF58F2F0AF5010017EFED3848F9C54F6CBEA403778BD56553674205E1B72B11898D1A6DF0CB7953A6598D80EE99C419F2829BADFBF7894E867AABFF4F962BFCA7F39862B208", "ts": "2026-12-16T04:13:44.424+00:00"}
+{"kind": "recv", "line": "END 31", "ts": "2026-12-16T04:13:44.424+00:00"}
+{"kind": "send", "line": "REQ 32 EXEC MEMREAD 575B:EBA2 64", "ts": "2026-12-16T04:13:44.424+00:00"}
+{"kind": "recv", "line": "BEGIN 32 OK", "ts": "2026-12-16T04:13:44.475+00:00"}
+{"kind": "recv", "line": "DEBUG: MEMREAD 575B:EBA2 LEN=0064 HEX=A10B5FC5FC5F381F5D6B5D61C0C242EA7F2A0F5CE4CCB2053BD4FDC18CEB6E87871769B64C9517AD0A072597B5BE0B2541FDB4A12011990EF3F0A5D5BACF838DD8452B10D096BA8C8565011D5CE1558C9BAC7D38D100D3963178F3BE24F392B97EDF4D05", "ts": "2026-12-16T04:13:44.475+00:00"}
+{"kind": "recv", "line": "END 32", "ts": "2026-12-16T04:13:44.476+00:00"}
+{"kind": "send", "line": "REQ 33 EXEC MEMREAD 575B:EC06 2", "ts": "2026-12-16T04:13:44.476+00:00"}
+{"kind": "recv", "line": "BEGIN 33 OK", "ts": "2026-12-16T04:13:44.526+00:00"}
+{"kind": "recv", "line": "DEBUG: MEMREAD 575B:EC06 LEN=0002 HEX=0000", "ts": "2026-12-16T04:13:44.527+00:00"}
+{"kind": "recv", "line": "END 33", "ts": "2026-12-16T04:13:44.527+00:00"}
+{"kind": "send", "line": "REQ 34 EXEC MEMREAD 575B:C2E6 2", "ts": "2026-12-16T04:13:44.527+00:00"}
+{"kind": "recv", "line": "BEGIN 34 OK", "ts": "2026-12-16T04:13:44.578+00:00"}
+{"kind": "recv", "line": "DEBUG: MEMREAD 575B:C2E6 LEN=0002 HEX=801A", "ts": "2026-12-16T04:13:44.578+00:00"}
+{"kind": "recv", "line": "END 34", "ts": "2026-12-16T04:13:44.578+00:00"}
+{"kind": "send", "line": "REQ 35 EXEC MEMREAD 575B:C2E8 2", "ts": "2026-12-16T04:13:44.578+00:00"}
+{"kind": "recv", "line": "BEGIN 35 OK", "ts": "2026-12-16T04:13:44.629+00:00"}
+{"kind": "recv", "line": "DEBUG: MEMREAD 575B:C2E8 LEN=0002 HEX=549F", "ts": "2026-12-16T04:13:44.629+00:00"}
+{"kind": "recv", "line": "END 35", "ts": "2026-12-16T04:13:44.629+00:00"}
+{"kind": "send", "line": "REQ 36 EXEC DATE", "ts": "2026-12-16T04:13:44.629+00:00"}
+{"kind": "recv", "line": "BEGIN 36 OK", "ts": "2026-12-16T04:13:44.680+00:00"}
+{"kind": "recv", "line": "Internal date: 12/16/2026", "ts": "2026-12-16T04:13:44.680+00:00"}
+{"kind": "recv", "line": "END 36", "ts": "2026-12-16T04:13:44.680+00:00"}
+{"kind": "send", "line": "REQ 37 EXEC TIME", "ts": "2026-12-16T04:13:44.680+00:00"}
+{"kind": "recv", "line": "BEGIN 37 OK", "ts": "2026-12-16T04:13:44.731+00:00"}
+{"kind": "recv", "line": "Internal time: 7:13:40", "ts": "2026-12-16T04:13:44.731+00:00"}
+{"kind": "recv", "line": "END 37", "ts": "2026-12-16T04:13:44.731+00:00"}
+{"kind": "send", "line": "REQ 38 EXEC QUIT", "ts": "2026-12-16T04:13:44.732+00:00"}
+{"debugger_state": {"AX": 1, "BP": 10214, "BX": 336, "CS": 11204, "CX": 32206, "DI": 51806, "DS": 22363, "DX": 40788, "ES": 26333, "IP": 483, "SI": 1, "SP": 10198, "SS": 26333}, "id": 38, "kind": "quit_request", "line": "REQ 38 EXEC QUIT", "pid": 55947, "poll": null, "ts": "2026-12-16T04:13:44.732+00:00"}
+{"key": "Return", "kind": "quit_confirmation", "meaning": "default Yes in zenity --question", "title": "Quit DOSBox-X warning", "ts": "2026-12-16T04:13:45.157+00:00", "window": "0x3c00004"}
+{"exit_code": 0, "framed_response": null, "id": 38, "kind": "quit_response", "lines": [], "mcp_eof": true, "poll_after": 0, "ts": "2026-12-16T04:13:45.357+00:00"}
+{"kind": "disconnected", "ts": "2026-12-16T04:13:45.357+00:00"}
+{"kind": "disconnected", "ts": "2026-12-16T04:13:45.357+00:00"}
+{"kind": "listen_closed", "ts": "2026-12-16T04:13:45.358+00:00"}
