@@ -69,4 +69,6 @@ int main(int argc, char** argv) {
     if (a.game.current >= 0 && static_cast<size_t>(a.game.current) < a.game.tanks.size()) std::printf("fluids %zu cur %d wpn %d\\n", a.game.fluids.size(), a.game.current, a.game.tanks[a.game.current].weapon);
     else std::printf("fluids %zu cur %d (no active tank)\\n", a.game.fluids.size(), a.game.current);
     std::printf("screen=%d round=%d state=%d alive=%d\n", int(a.screen), a.game.round, int(a.game.state), a.game.aliveCount());
+    std::printf("screenshot failures: %d\n", screenshotFailures);
+    return screenshotFailures ? 1 : 0;
 }
