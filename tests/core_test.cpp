@@ -263,7 +263,7 @@ static void testLegacyDelays() {
         g.state = State::Settling;
         g.update(0.1f);
         int count = 0;
-        for (int y = 0; y < 100; ++y)
+        for (int y = 0; y < 30; ++y)
             for (int x = 0; x < FIELD_W; ++x)
                 count += g.terrain.solid(x, y);
         return count;
