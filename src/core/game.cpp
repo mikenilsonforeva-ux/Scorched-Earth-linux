@@ -297,10 +297,13 @@ void Game::tankFall() {
 void Game::tick() {
     // Firing Delay controls the projectile clock. Falling Delay has its own
     // clock so changing one never silently changes the other.
-    fallingAccum += float(std::clamp(set.firingDelay, 1, 1000)) /
-                    (10.0f * float(std::clamp(set.fallingDelay, 1, 1000)));
-    int fallSteps = int(fallingAccum);
-    fallingAccum -= float(fallSteps);
+    int fallSteps = 0;
+    if (state == State::Projectiles || state == State::Settling) {
+        fallingAccum += float(std::clamp(set.firingDelay, 1, 1000)) /
+                        (10.0f * float(std::clamp(set.fallingDelay, 1, 1000)));
+        fallSteps = int(fallingAccum);
+        fallingAccum -= float(fallSteps);
+    }
 
     switch (state) {
     case State::Projectiles: {
@@ -374,7 +377,7 @@ void Game::update(float realDt) {
         if (aiThink <= 0) aiAct();
     }
     if (state == State::Projectiles || state == State::Settling || state == State::TurnDelay) {
-        float speed = timeScale * firingRate * (fast && aliveCount() > 0 && [&] { for (size_t i = 0; i < tanks.size(); i++) if (tanks[i].alive && players[i].ai == AiType::Human) return false; return true; }() ? 4.0f : 1.0f);
+        float speed = timeScale * ((state == State::Projectiles || state == State::Settling) ? firingRate : 1.0f) * (fast && aliveCount() > 0 && [&] { for (size_t i = 0; i < tanks.size(); i++) if (tanks[i].alive && players[i].ai == AiType::Human) return false; return true; }() ? 4.0f : 1.0f);
         accum += realDt * speed;
         int steps = 0;
         while (accum >= PhysParams::DT && steps < 400) { tick(); accum -= PhysParams::DT; steps++; }
