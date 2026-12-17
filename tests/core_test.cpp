@@ -242,10 +242,12 @@ static void testConfig() {
     std::printf("[config] save/load round trip + key bindings\n");
     Config c;
     c.s.gravity = 0.45f; c.s.walls = Walls::Rubber; c.s.musicVol = 12; c.s.gfx = GfxMode::Classic;
+    c.s.firingDelay = 137; c.s.fallingDelay = 23;
     c.keys.primary[int(Action::Fire)] = Key::F; c.keys.secondary[int(Action::Fire)] = Key::None;
     CHECK(c.save("/tmp/se_test.cfg"), "save");
     Config d; CHECK(d.load("/tmp/se_test.cfg"), "load");
     CHECK(std::fabs(d.s.gravity - 0.45f) < 1e-4 && d.s.walls == Walls::Rubber && d.s.musicVol == 12 && d.s.gfx == GfxMode::Classic, "settings round-trip");
+    CHECK(d.s.firingDelay == 137 && d.s.fallingDelay == 23, "legacy delay settings round-trip");
     CHECK(d.keys.matches(Action::Fire, Key::F) && !d.keys.matches(Action::Fire, Key::Space), "rebinding persists");
 }
 
