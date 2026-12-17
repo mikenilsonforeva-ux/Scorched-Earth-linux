@@ -222,6 +222,7 @@ public:
 private:
     friend struct GameTest;
     int orderPos = 0;
+    float fallingAccum = 0; // independent cadence for legacy Falling Delay
     void buildOrder();
     void nextTurn();
     void endTurnChecks();
