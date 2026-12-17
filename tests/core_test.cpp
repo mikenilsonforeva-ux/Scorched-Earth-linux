@@ -197,6 +197,26 @@ static void testShields() {
     }
 }
 
+static void testAiDecisions() {
+    std::printf("[ai] decision validity across all computer profiles\\n");
+    const AiType types[] = {AiType::Moron, AiType::Shooter, AiType::Poolshark,
+                            AiType::Tosser, AiType::Chooser, AiType::Spoiler, AiType::Cyborg};
+    for (AiType type : types) {
+        Game g = makeGame(2, type, 4400 + int(type));
+        g.current = 0;
+        g.state = State::Aiming;
+        g.tanks[1].alive = true;
+        AiDecision d = aiDecide(g, 0);
+        CHECK(d.target == 1, "%s selects the only enemy (target=%d)", aiName(type), d.target);
+        CHECK(d.angle >= 0 && d.angle <= 180, "%s angle is in bounds (%d)", aiName(type), d.angle);
+        CHECK(d.power >= 20 && d.power <= g.tanks[0].maxPower(),
+              "%s power is in bounds (%d)", aiName(type), d.power);
+        CHECK(isWeapon(d.weapon), "%s chooses a valid weapon (%d)", aiName(type), d.weapon);
+        CHECK(d.useShield == (type != AiType::Moron),
+              "%s shield policy is consistent", aiName(type));
+    }
+}
+
 static void testEconomy() {
     std::printf("[economy] buying/selling/99 cap/arms level\n");
     Game g = makeGame(2, AiType::Human, 30);
@@ -259,7 +279,7 @@ static void testAiGames() {
 int main(int argc, char** argv) {
     setvbuf(stdout, nullptr, _IONBF, 0);
     if (argc > 1) assets = argv[1];
-    testMtn(); testTerrainAndTanks(); testBallistics(); testWeapons(); testShields(); testEconomy(); testConfig(); testAiGames();
+    testMtn(); testTerrainAndTanks(); testBallistics(); testWeapons(); testShields(); testAiDecisions(); testEconomy(); testConfig(); testAiGames();
     std::printf("\n%d checks, %d failures\n", checks, fails);
     return fails ? 1 : 0;
 }
