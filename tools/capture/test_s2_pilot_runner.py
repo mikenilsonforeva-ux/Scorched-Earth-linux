@@ -397,6 +397,111 @@ def test_quit_failure_is_reported_not_masked() -> None:
         assert any("quit_failed" in err for err in runner.state.errors)
 
 
+def test_bp_arm_failure_dict_ok_false_stops_before_hits() -> None:
+    with tempfile.TemporaryDirectory() as td:
+        runner, client, logger = _mk_runner(Path(td), mode="wrapper")
+        # arm response as dict with explicit ok=False
+        client.responses["exec"] = [{"ok": False, "error": "bp rejected"}]
+        client.responses["quit"] = [{"ok": True, "exit_code": 0, "mcp_eof": True}]
+        w = make_default_points()["rng_wrapper"]
+        hits = [{"bp_id":"rng_wrapper", "regs":_regs(0x341C,0x048B), "code_hex": w.expected_bytes.hex()}]
+        try:
+            runner.run_mock_script(hits)
+            assert False, "expected arm failure"
+        except PilotError as e:
+            assert "BP arm failed" in str(e)
+        assert client.quit_called is True
+        assert runner.state.stopped_reason == "bp_arm_failure"
+        assert any("BP arm failed" in err for err in runner.state.errors)
+        assert logger.events_written == 0
+        assert not any(c.get("method") == "memread" for c in client.calls)
+
+
+def test_bp_arm_missing_ok_is_error() -> None:
+    with tempfile.TemporaryDirectory() as td:
+        runner, client, logger = _mk_runner(Path(td), mode="wrapper")
+        client.responses["exec"] = [{"result": "maybe"}]  # missing explicit ok
+        client.responses["quit"] = [{"ok": True, "exit_code": 0, "mcp_eof": True}]
+        w = make_default_points()["rng_wrapper"]
+        hits = [{"bp_id":"rng_wrapper", "regs":_regs(0x341C,0x048B), "code_hex": w.expected_bytes.hex()}]
+        try:
+            runner.run_mock_script(hits)
+            assert False, "expected arm failure"
+        except PilotError as e:
+            assert "invalid response" in str(e) or "missing required" in str(e)
+        assert runner.state.stopped_reason == "bp_arm_failure"
+        assert logger.events_written == 0
+        assert not any(c.get("method") == "memread" for c in client.calls)
+
+
+def test_quit_failure_dict_ok_false() -> None:
+    with tempfile.TemporaryDirectory() as td:
+        runner, client, logger = _mk_runner(Path(td), mode="anchors")
+        client.responses["exec"] = [MockResponse(ok=True), MockResponse(ok=True)]
+        client.responses["quit"] = [{"ok": False, "exit_code": 0, "mcp_eof": False}]
+        try:
+            runner.run_mock_script([])
+            assert False, "expected quit failure"
+        except PilotError as e:
+            assert "run failed" in str(e) or "QUIT reported failure" in str(e)
+        assert client.quit_called is True
+        assert runner.state.stopped_reason == "quit_failed"
+        assert any("QUIT reported failure" in err or "quit_failed" in err for err in runner.state.errors)
+
+
+def test_quit_failure_nonzero_exit_code() -> None:
+    with tempfile.TemporaryDirectory() as td:
+        runner, client, logger = _mk_runner(Path(td), mode="anchors")
+        client.responses["exec"] = [MockResponse(ok=True), MockResponse(ok=True)]
+        client.responses["quit"] = [{"ok": True, "exit_code": 1, "mcp_eof": True}]
+        try:
+            runner.run_mock_script([])
+            assert False, "expected quit failure"
+        except PilotError as e:
+            assert "run failed" in str(e) or "non-zero exit_code" in str(e)
+        assert client.quit_called is True
+        assert runner.state.stopped_reason == "quit_failed"
+        assert any("non-zero exit_code" in err or "quit_failed" in err for err in runner.state.errors)
+
+
+def test_quit_missing_required_fields_is_error() -> None:
+    with tempfile.TemporaryDirectory() as td:
+        runner, client, logger = _mk_runner(Path(td), mode="anchors")
+        client.responses["exec"] = [MockResponse(ok=True), MockResponse(ok=True)]
+        client.responses["quit"] = [{"ok": True}]  # missing exit_code
+        try:
+            runner.run_mock_script([])
+            assert False, "expected quit failure"
+        except PilotError as e:
+            assert "exit_code" in str(e) or "run failed" in str(e)
+        assert runner.state.stopped_reason == "quit_failed"
+        assert any("exit_code" in err for err in runner.state.errors)
+
+    with tempfile.TemporaryDirectory() as td:
+        runner, client, logger = _mk_runner(Path(td), mode="anchors")
+        client.responses["exec"] = [MockResponse(ok=True), MockResponse(ok=True)]
+        client.responses["quit"] = [{"exit_code": 0}]  # missing ok
+        try:
+            runner.run_mock_script([])
+            assert False, "expected quit failure"
+        except PilotError as e:
+            assert "ok" in str(e).lower()
+        assert runner.state.stopped_reason == "quit_failed"
+
+
+def test_quit_successful_response_contract() -> None:
+    with tempfile.TemporaryDirectory() as td:
+        runner, client, logger = _mk_runner(Path(td), mode="anchors")
+        client.responses["exec"] = [MockResponse(ok=True), MockResponse(ok=True)]
+        client.responses["quit"] = [{"ok": True, "exit_code": 0, "mcp_eof": True, "confirmation": "Quit DOSBox-X warning"}]
+        res = runner.run_mock_script([])
+        assert res["status"] == "ok"
+        assert res["stopped_reason"] is None
+        assert res["quit"]["status"] == "quit"
+        assert res["quit"]["response"]["ok"] is True
+        assert res["quit"]["response"]["exit_code"] == 0
+
+
 def test_mock_quit_on_error_and_no_post_error_events() -> None:
     with tempfile.TemporaryDirectory() as td:
         runner, client, logger = _mk_runner(Path(td), mode="wrapper", max_events=10)
@@ -708,7 +813,13 @@ def main() -> int:
         test_mcp_error,
         test_graceful_shutdown_protocol_mock,
         test_bp_arm_failure_stops_before_hits,
+        test_bp_arm_failure_dict_ok_false_stops_before_hits,
+        test_bp_arm_missing_ok_is_error,
         test_quit_failure_is_reported_not_masked,
+        test_quit_failure_dict_ok_false,
+        test_quit_failure_nonzero_exit_code,
+        test_quit_missing_required_fields_is_error,
+        test_quit_successful_response_contract,
         test_mock_quit_on_error_and_no_post_error_events,
         test_event_limit_blocks_next_event,
         test_no_write_commands,

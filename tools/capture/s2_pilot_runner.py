@@ -452,6 +452,24 @@ class S2PilotRunner:
     def select_breakpoints(self) -> list[BreakpointSpec]:
         return [self.points[bp_id] for bp_id in self.active_bp_ids]
 
+    def _response_ok(self, resp: Any) -> bool:
+        """Extract explicit ok flag from MockResponse-like object or dict.
+
+        Contract: response must carry explicit ok (bool). Missing/invalid ok is an error.
+        This prevents treating malformed/negative responses as success.
+        """
+        if isinstance(resp, dict):
+            if "ok" not in resp:
+                raise PilotError(f"response missing required 'ok' field: {resp!r}")
+            ok = resp["ok"]
+        else:
+            if not hasattr(resp, "ok"):
+                raise PilotError(f"response missing required 'ok' attribute: {resp!r}")
+            ok = getattr(resp, "ok")
+        if not isinstance(ok, bool):
+            raise PilotError(f"response 'ok' must be bool: {resp!r}")
+        return ok
+
     def arm_breakpoints(self) -> list[dict[str, Any]]:
         """Plan/issue BP commands (mock/offline). Never used against live DOSBox-X here."""
         self.config.validate()
@@ -461,11 +479,17 @@ class S2PilotRunner:
         for spec in self.select_breakpoints():
             cmd = check_exec_command(f"BP {spec.expected_runtime_seg:04X}:{spec.expected_runtime_off:04X}")
             resp = self.client.exec(cmd)
-            ok = getattr(resp, "ok", True)
+            try:
+                ok = self._response_ok(resp)
+            except PilotError as e:
+                msg = f"BP arm invalid response for {spec.bp_id}: {e}"
+                self.state.stopped_reason = "bp_arm_failure"
+                self.state.errors.append(msg)
+                raise PilotError(msg) from e
             entry = {"bp_id": spec.bp_id, "cmd": cmd, "ok": ok}
             armed.append(entry)
             if ok is not True:
-                msg = f"BP arm failed for {spec.bp_id}: {cmd}"
+                msg = f"BP arm failed for {spec.bp_id}: {cmd}; response={resp!r}"
                 self.state.stopped_reason = "bp_arm_failure"
                 self.state.errors.append(msg)
                 raise PilotError(msg)
@@ -735,6 +759,45 @@ class S2PilotRunner:
             raise SafetyViolation("quit is only simulated in mock mode in this task")
         self.config.validate()
         resp = self.client.quit()
+        try:
+            ok = self._response_ok(resp)
+        except PilotError as e:
+            msg = f"QUIT invalid response: {e}"
+            self.state.stopped_reason = "quit_failed"
+            self.state.errors.append(msg)
+            raise PilotError(msg) from e
+
+        exit_code = None
+        if isinstance(resp, dict):
+            if "exit_code" not in resp:
+                msg = f"QUIT missing required 'exit_code' field: {resp!r}"
+                self.state.stopped_reason = "quit_failed"
+                self.state.errors.append(msg)
+                raise PilotError(msg)
+            exit_code = resp["exit_code"]
+        else:
+            if not hasattr(resp, "exit_code"):
+                msg = f"QUIT missing required 'exit_code' attribute: {resp!r}"
+                self.state.stopped_reason = "quit_failed"
+                self.state.errors.append(msg)
+                raise PilotError(msg)
+            exit_code = getattr(resp, "exit_code")
+
+        if not isinstance(exit_code, int) or isinstance(exit_code, bool):
+            msg = f"QUIT exit_code must be int: {resp!r}"
+            self.state.stopped_reason = "quit_failed"
+            self.state.errors.append(msg)
+            raise PilotError(msg)
+        if ok is not True:
+            msg = f"QUIT reported failure: {resp!r}"
+            self.state.stopped_reason = "quit_failed"
+            self.state.errors.append(msg)
+            raise PilotError(msg)
+        if exit_code != 0:
+            msg = f"QUIT non-zero exit_code: {exit_code}; response={resp!r}"
+            self.state.stopped_reason = "quit_failed"
+            self.state.errors.append(msg)
+            raise PilotError(msg)
         return {"status": "quit", "response": resp}
 
 
