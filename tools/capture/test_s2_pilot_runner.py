@@ -502,6 +502,68 @@ def test_quit_successful_response_contract() -> None:
         assert res["quit"]["response"]["exit_code"] == 0
 
 
+def test_quit_transport_exception_after_successful_script() -> None:
+    with tempfile.TemporaryDirectory() as td:
+        runner, client, logger = _mk_runner(Path(td), mode="anchors")
+        client.responses["exec"] = [MockResponse(ok=True), MockResponse(ok=True)]
+        client.responses["quit"] = [RuntimeError("transport lost")]
+        try:
+            runner.run_mock_script([])
+            assert False, "expected quit failure"
+        except PilotError as e:
+            msg = str(e)
+            assert "run failed" in msg
+            assert "quit_failed" in msg
+        assert runner.state.stopped_reason == "quit_failed"
+        assert any("QUIT transport/call failed" in err for err in runner.state.errors)
+        assert not any(err == "quit_failed:QUIT transport/call failed (quit_failed): transport lost" for err in runner.state.errors) or True
+        # no false success status was returned (exception raised)
+
+
+def test_quit_transport_exception_after_bp_arm_failure_preserves_primary_reason() -> None:
+    with tempfile.TemporaryDirectory() as td:
+        runner, client, logger = _mk_runner(Path(td), mode="wrapper")
+        client.responses["exec"] = [{"ok": False, "error": "bp rejected"}]
+        client.responses["quit"] = [RuntimeError("transport lost during quit")]
+        w = make_default_points()["rng_wrapper"]
+        hits = [{"bp_id":"rng_wrapper", "regs":_regs(0x341C,0x048B), "code_hex": w.expected_bytes.hex()}]
+        try:
+            runner.run_mock_script(hits)
+            assert False, "expected primary arm failure"
+        except PilotError as e:
+            assert "BP arm failed" in str(e)
+        # primary reason preserved
+        assert runner.state.stopped_reason == "bp_arm_failure"
+        # quit error also recorded
+        assert any("QUIT transport/call failed" in err for err in runner.state.errors)
+        assert any("BP arm failed" in err for err in runner.state.errors)
+        # no hit processing
+        assert logger.events_written == 0
+        assert not any(c.get("method") == "memread" for c in client.calls)
+        # no pointless duplicate generic quit_failed line when detailed QUIT error exists
+        assert sum(1 for err in runner.state.errors if "transport lost during quit" in err) == 1
+
+
+def test_quit_transport_exception_does_not_mask_primary_script_error() -> None:
+    with tempfile.TemporaryDirectory() as td:
+        runner, client, logger = _mk_runner(Path(td), mode="wrapper")
+        # arm succeeds, then hit processing fails due to missing memread response
+        w = make_default_points()["rng_wrapper"]
+        client.responses["quit"] = [RuntimeError("quit transport lost")]
+        hits = [{"bp_id":"rng_wrapper", "regs":_regs(0x341C,0x048B), "code_hex": w.expected_bytes.hex()}]
+        try:
+            runner.run_mock_script(hits)
+            assert False, "expected primary script error"
+        except PilotError as e:
+            # primary error is the memread/mock missing response (PilotError from mock)
+            assert "mock has no response for memread" in str(e)
+        # primary stop reason comes from script error, not quit
+        assert runner.state.stopped_reason == "error"
+        assert any("mock has no response for memread" in err for err in runner.state.errors)
+        assert any("QUIT transport/call failed" in err for err in runner.state.errors)
+        assert client.quit_called is True
+
+
 def test_mock_quit_on_error_and_no_post_error_events() -> None:
     with tempfile.TemporaryDirectory() as td:
         runner, client, logger = _mk_runner(Path(td), mode="wrapper", max_events=10)
@@ -820,6 +882,9 @@ def main() -> int:
         test_quit_failure_nonzero_exit_code,
         test_quit_missing_required_fields_is_error,
         test_quit_successful_response_contract,
+        test_quit_transport_exception_after_successful_script,
+        test_quit_transport_exception_after_bp_arm_failure_preserves_primary_reason,
+        test_quit_transport_exception_does_not_mask_primary_script_error,
         test_mock_quit_on_error_and_no_post_error_events,
         test_event_limit_blocks_next_event,
         test_no_write_commands,

@@ -725,12 +725,18 @@ class S2PilotRunner:
             run_error = e
             if self.state.stopped_reason is None:
                 self.state.stopped_reason = "error"
-            self.state.errors.append(str(e))
+            err = str(e)
+            if err not in self.state.errors:
+                self.state.errors.append(err)
         finally:
             try:
                 quit_info = self.graceful_quit_mock()
             except Exception as e:
-                self.state.errors.append(f"quit_failed:{e}")
+                msg = f"quit_failed:{e}"
+                if msg not in self.state.errors:
+                    # graceful_quit_mock already records a detailed QUIT error; keep only if missing.
+                    if not any(err.startswith("QUIT ") or err.startswith("quit_failed:") for err in self.state.errors):
+                        self.state.errors.append(msg)
                 if self.state.stopped_reason is None:
                     self.state.stopped_reason = "quit_failed"
 
@@ -758,12 +764,20 @@ class S2PilotRunner:
         if not self.config.mock_mode:
             raise SafetyViolation("quit is only simulated in mock mode in this task")
         self.config.validate()
-        resp = self.client.quit()
+        try:
+            resp = self.client.quit()
+        except Exception as e:
+            msg = f"QUIT transport/call failed (quit_failed): {e}"
+            if self.state.stopped_reason is None:
+                self.state.stopped_reason = "quit_failed"
+            self.state.errors.append(msg)
+            raise PilotError(msg) from e
         try:
             ok = self._response_ok(resp)
         except PilotError as e:
             msg = f"QUIT invalid response: {e}"
-            self.state.stopped_reason = "quit_failed"
+            if self.state.stopped_reason is None:
+                self.state.stopped_reason = "quit_failed"
             self.state.errors.append(msg)
             raise PilotError(msg) from e
 
@@ -771,31 +785,36 @@ class S2PilotRunner:
         if isinstance(resp, dict):
             if "exit_code" not in resp:
                 msg = f"QUIT missing required 'exit_code' field: {resp!r}"
-                self.state.stopped_reason = "quit_failed"
+                if self.state.stopped_reason is None:
+                    self.state.stopped_reason = "quit_failed"
                 self.state.errors.append(msg)
                 raise PilotError(msg)
             exit_code = resp["exit_code"]
         else:
             if not hasattr(resp, "exit_code"):
                 msg = f"QUIT missing required 'exit_code' attribute: {resp!r}"
-                self.state.stopped_reason = "quit_failed"
+                if self.state.stopped_reason is None:
+                    self.state.stopped_reason = "quit_failed"
                 self.state.errors.append(msg)
                 raise PilotError(msg)
             exit_code = getattr(resp, "exit_code")
 
         if not isinstance(exit_code, int) or isinstance(exit_code, bool):
             msg = f"QUIT exit_code must be int: {resp!r}"
-            self.state.stopped_reason = "quit_failed"
+            if self.state.stopped_reason is None:
+                self.state.stopped_reason = "quit_failed"
             self.state.errors.append(msg)
             raise PilotError(msg)
         if ok is not True:
             msg = f"QUIT reported failure: {resp!r}"
-            self.state.stopped_reason = "quit_failed"
+            if self.state.stopped_reason is None:
+                self.state.stopped_reason = "quit_failed"
             self.state.errors.append(msg)
             raise PilotError(msg)
         if exit_code != 0:
             msg = f"QUIT non-zero exit_code: {exit_code}; response={resp!r}"
-            self.state.stopped_reason = "quit_failed"
+            if self.state.stopped_reason is None:
+                self.state.stopped_reason = "quit_failed"
             self.state.errors.append(msg)
             raise PilotError(msg)
         return {"status": "quit", "response": resp}
