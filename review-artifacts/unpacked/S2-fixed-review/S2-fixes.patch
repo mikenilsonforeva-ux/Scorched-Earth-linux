@@ -1,0 +1,1505 @@
+diff -ruN a/docs/reverse-engineering/S2_RUNTIME_READINESS_AUDIT.md b/docs/reverse-engineering/S2_RUNTIME_READINESS_AUDIT.md
+--- a/docs/reverse-engineering/S2_RUNTIME_READINESS_AUDIT.md	2026-12-17 02:35:12.565720099 +0000
++++ b/docs/reverse-engineering/S2_RUNTIME_READINESS_AUDIT.md	2026-12-17 02:35:12.567608491 +0000
+@@ -65,17 +65,17 @@
+ 
+ ## 5. S2 P0 pilot runner (offline/mock only; prepared)
+ 
+-Artifact: `tools/capture/s2_pilot_runner.py` (new). **No live DOSBox-X/MCP connection performed.** No import/use of sockets or `capture_harness.MCPServer`; `connect_live_forbidden()` raises; config rejects `mock_mode=False` / `allow_real_connection=True`.
++Artifact: `tools/capture/s2_pilot_runner.py`. **No live DOSBox-X/MCP connection performed.** No import/use of sockets or `capture_harness.MCPServer`; `connect_live_forbidden()` raises; `PilotConfig` rejects `mock_mode=False` / `allow_real_connection=True` **at construction**, the runner accepts only a `MockMCPClient` instance, and the config is re-validated before every client call (code review S1, see §10).
+ 
+ Architecture (future-capable, currently mock-gated):
+ - Input/config: EXE path + expected SHA256, expected `load_seg`/MZ SS, mode, hit/time/event limits, output JSONL path.
+ - Client interface (`MCPClientProtocol`): read-only methods `ping/break_/run/ev/memread/exec/quit` (injected). Only `MockMCPClient` is provided in this task.
+ - BP plan (separate modes, never all-at-once by default): `anchors` (`rng_init 341C:0004`, `post_init_return 2BC4:01E3`), `wrapper` (expected `341C:048B`), `r250_step` (expected `341C:0099`).
+ - Per-hit flow (`observe_hit` / mock script): compute/verify `load_seg` (`SS - MZ_SS`) -> gate CS:IP + bytes + DS + load_seg -> read stack return (SS:SP 4B, mock/memread response) -> read RNG metadata (R250 index/LCG low/high via MEMREAD; 2B each) -> caller attribution (wrapper/step modes) -> emit JSONL event via `S2EventLogger` -> stop on any mandatory gate/limit error.
+-- Gates are mandatory before accepting a hit as confirmed. EXPECTED runtime addresses (`341C:048B`, `341C:0099`) remain **not runtime-confirmed** until a real hit passes bytes+CS:IP+DS+load_seg.
+-- On gate mismatch: emits error event (`expected_runtime_confirmed=false`, gate detail) and raises `GateFailure` (stop). No auto-fix/retry with alternate address.
+-- Limits: `max_events`, `max_total_hits`, `max_hits_per_bp`, `max_wall_seconds`.
+-- Shutdown: `graceful_quit_mock()` records mock quit response only; real QUIT protocol remains defined by existing harness but is not executed here.
++- All four gates (CS:IP, relocated bytes, DS, load_seg) are always mandatory and cannot be disabled by configuration. `expected_runtime_confirmed=true` on an event means only: *this hit, in this run, passed all four gates* (`confirmation_scope=this_hit_this_run_only`). EXPECTED runtime addresses (`341C:048B`, `341C:0099`) remain **not runtime-confirmed** until a real hit passes them.
++- On gate mismatch (including a `load_seg` mismatch): the gates are evaluated first; no stack/RNG reads and no caller attribution happen after a failed gate; an error event is logged with every gate result (`expected_runtime_confirmed=false`, `caller.match_status=not_applicable`) and `GateFailure` is raised (stop). No auto-fix/retry with alternate address.
++- Limits: `max_events`, `max_total_hits`, `max_hits_per_bp`, `max_wall_seconds` (one wall-clock window per runner, not reset per hit). A limit stop sets `state.stopped_reason` and `state.errors` and raises `GateFailure`; it does **not** write a JSONL error event (open, see §10).
++- Shutdown: `run_mock_script` and `run_polling_session` always issue the **mock** QUIT in `finally` (a failing quit is reported, never masks the original error). Real QUIT protocol remains defined by the existing harness and is not executed here.
+ 
+ Safety guards implemented:
+ - EXE SHA-256 mandatory check (`05e4...` default).
+@@ -83,8 +83,9 @@
+ - CS:IP gate, instruction-bytes gate, DS gate.
+ - Init stack-return gate (`2BC4:01E3`) for anchor.
+ - Event/time/hit limits.
+-- No write commands: exec guard blocks write-like patterns; BP arming limited to `BP` command shape; no register/memory write API.
+-- Real connection disabled (`connect_live_forbidden`, mock-only config).
++- No write commands: every command goes through `check_exec_command`, a strict allowlist of full-line patterns (`BP SSSS:OOOO`, `BPLIST`, `EV <register names>`, `MEMREAD SSSS:OOOO <len 1..256>`, `RUN`, `QUIT`); anything else (unknown, lower-case write verbs, chained `;`/newline, `EV X=..`) raises `SafetyViolation`. The mock client uses the same guard and records blocked attempts separately. `MEMREAD` arguments are bounded like `capture_harness` (16-bit, 1..256 bytes, no 64 KiB wrap, below `A0000h`). There is no register/memory write API.
++- Real connection disabled (`connect_live_forbidden`, mock-only config, mock-only client type, config re-validated per client call).
++- Existing evidence is never appended to: the runner refuses a non-empty events file.
+ 
+ ## 6. Tests (offline)
+ 
+@@ -95,7 +96,7 @@
+ PYTHONPATH=tools/capture python3 tools/capture/test_s2_pilot_runner.py
+ ```
+ 
+-Results: **12/12 PASS** (`test_s2_attribution.py`) + **16/16 PASS** (`test_s2_pilot_runner.py`) = **28/28 PASS**.
++Results (after the code-review fixes, §10): **18/18 PASS** (`test_s2_attribution.py`) + **48/48 PASS** (`test_s2_pilot_runner.py`) = **66/66 PASS**. All offline/mock; nothing was run against DOSBox-X.
+ 
+ New runner mock coverage (`test_s2_pilot_runner.py`):
+ - successful init gate
+@@ -114,11 +115,12 @@
+ - no write commands / BP-only arming
+ - no real DOSBox-X/MCP connection (config/constructor/guard/source checks)
+ - mode separation (anchors/wrapper/r250_step)
++- review-fix coverage: strict command allowlist, MEMREAD bounds, config/client-type guards, gates not disable-able, confirmation scope, per-hit gate export, wall-clock window, seq gaps, `run_mock_script` quit/re-raise, SHA gate, failed BP arming, polling session (success, unexpected stop, MCP errors, malformed replies, gate failure, quit failure, time limit)
+ 
+ ## 7. Remaining blockers for limited P0 pilot
+ 
+ 1. **Runtime confirmation missing** for `341C:048B` and `341C:0099` (and P1 LCG points): expected only until first live BP hit + bytes/regs gate.
+-2. **Live MCP adapter/poll loop not implemented/exercised** (by design in this task). Runner has mock-only client; no real EV/MEMREAD/BP/RUN control loop against DOSBox-X.
++2. **Live MCP adapter not implemented/exercised** (by design). `run_polling_session` is only a mock-driven model of the BREAK/EV/MEMREAD/RUN loop (Stage C pattern); it has never talked to DOSBox-X, and its real timing/behaviour is unknown.
+ 3. **BP-hit volume/perf risk**: wrapper/step may be very frequent; polling BREAK/EV/RUN may miss/overload without limits and batching strategy. Real hit rate unknown.
+ 4. **Caller attribution depends on proven `load_seg` per run** (must be re-gated by init anchor/bytes every run).
+ 5. **Phase attribution risk**: gameplay scenarios can mix; needs operator markers / scenario protocol.
+@@ -139,3 +141,28 @@
+ - **Preparation status:** runner + map + attribution + logger + offline tests are prepared.
+ - **Runtime status:** NOT validated on live DOSBox-X/original game in this task. No MCP connection was made.
+ - **Go/No-Go:** **NO-GO for S2 now**. A limited P0 pilot may only be considered as a **separate explicit decision** after code review of the live adapter/poll loop and acceptance of hit-volume/stop conditions; `048b/0099` remain EXPECTED until first real hit+bytes gate passes.
++
++## 10. Independent code review follow-up (fixes applied offline; nothing run against DOSBox-X)
++
++Review findings S1-S4, M1-M3, M7 were addressed in `s2_pilot_runner.py`, `s2_caller_attribution.py` and both test files. Status per finding:
++
++| ID | Status | Note |
++|---|---|---|
++| S1 | fixed | config validated at construction and before each client call; only `MockMCPClient` accepted; gates cannot be disabled |
++| S2 | fixed (runner + mock) | strict allowlist, MEMREAD bounds, blocked attempts recorded separately. The `capture_harness` guard itself was not touched or re-reviewed |
++| S3 | fixed | confirmation independent of config, scope field, all gate results exported, fake `return_match` for `post_init_return` removed. Logger `validate_event` still accepts an empty/partial `gate` (see open items) |
++| S4 | fixed | gates first; no reads/attribution after failure; `load_seg` mismatch now logs an event |
++| M1 | partly fixed | window not reset per hit, `max_events` enforced by the runner as `GateFailure`, no `seq` gap. Limit stops are **not** logged as JSONL events |
++| M2 | fixed | mock raises queued exceptions; client errors become `MCPError`; `stopped_reason=mcp_error` |
++| M3 | fixed | quit in `finally` for `run_mock_script` and `run_polling_session`; SHA gate errors are `GateFailure`; `ok=False` on `BP` is an error. Quit is a mock call only |
++| M7 | fixed | "exact" needs `decode_status=CONFIRMED`, an accepted `return_status`, `target_matches_callee is True`, no `ambiguous_return` flag, and (via `load()`) `callee_entry == 3bf9:048b`; records without a valid `return_static` now raise at load time |
++
++Open / not addressed (not hidden):
++- **Outside the requested scope:** M4 (failed `BP` arming ignored) and M5 (unknown/inactive `bp_id`) were fixed incidentally and are tested. **M6 is unchanged:** the return address at `0099` always points into the wrapper, so the wrapper-caller map yields `unknown` and `r250_step` mode cannot name the real caller. **M8 is unchanged** (`s2_event_logger.py`: append mode on existing files at logger level, `unknown`/`ambiguous` may carry `caller_function`, empty/partial `gate` accepted); the runner only adds its own refusal to write into a non-empty events file. The minor review items are unchanged except where listed below.
++- `_parse_ev_response` still parses dict string values as decimal and `_u16_regs` still accepts `bool`; CLI defaults still point to `/home/pva/...`.
++- `post_init_return` still reads 4 bytes at `SS:SP` and records them as `stack_return`, which has no meaning at that address.
++- Unverifiable here: relocated expected bytes, `MZ_SS=0x5EBA`, SHA-256 of the EXE (no EXE available), DS at wrapper/step entry. `341C:048B` and `341C:0099` remain EXPECTED.
++- Limit stops are not JSONL events (see M1).
++
++This follow-up does **not** make a P0 pilot ready to run. Whether to attempt one in a real DOSBox-X remains a separate decision.
++
+diff -ruN a/tools/capture/s2_caller_attribution.py b/tools/capture/s2_caller_attribution.py
+--- a/tools/capture/s2_caller_attribution.py	2026-12-17 02:35:12.565645750 +0000
++++ b/tools/capture/s2_caller_attribution.py	2026-12-17 02:35:12.567477999 +0000
+@@ -8,11 +8,17 @@
+ from __future__ import annotations
+ 
+ import json
++import re
+ from dataclasses import dataclass
+ from pathlib import Path
+ from typing import Any
+ 
+ CALLSITE_MAP_DEFAULT = Path(__file__).with_name("s2_callsite_return_map.json")
++# The shipped map lists callers of the RNG wrapper only; load() enforces that callee on every record.
++DEFAULT_EXPECTED_CALLEE = "3bf9:048b"
++# return_status values that may still produce an "exact" attribution (static decode evidence only).
++EXACT_RETURN_STATUSES = frozenset({"EXPECTED_FROM_STATIC_DECODE_ONLY", "CONFIRMED"})
++_ADDR_RE = re.compile(r"^[0-9a-fA-F]{4}:[0-9a-fA-F]{4}$")
+ 
+ 
+ def _norm_u16(value: int, name: str) -> int:
+@@ -24,8 +30,8 @@
+ 
+ 
+ def _norm_addr_str(value: str, name: str) -> str:
+-    if not isinstance(value, str) or len(value) != 9 or value[4] != ":":
+-        raise ValueError(f"{name} must be formatted as HHHH:HHHH")
++    if not isinstance(value, str) or not _ADDR_RE.match(value):
++        raise ValueError(f"{name} must be formatted as HHHH:HHHH (hex digits only)")
+     seg_s, off_s = value.split(":")
+     _norm_u16(int(seg_s, 16), f"{name}.seg")
+     _norm_u16(int(off_s, 16), f"{name}.off")
+@@ -74,8 +80,10 @@
+ 
+ 
+ class CallerAttributionMap:
+-    def __init__(self, map_data: dict[str, Any]):
++    def __init__(self, map_data: dict[str, Any], expected_callee: str | None = None):
++        """expected_callee: when set, a record whose callee_entry differs can never be "exact"."""
+         self.map_data = map_data
++        self.expected_callee = _norm_addr_str(expected_callee, "expected_callee") if expected_callee else None
+         records = map_data.get("records")
+         if not isinstance(records, list):
+             raise ValueError("map_data.records must be a list")
+@@ -87,18 +95,20 @@
+ 
+     def _index_record(self, rec: dict[str, Any]) -> None:
+         static_ret = rec.get("return_static")
+-        if isinstance(static_ret, str):
+-            static_ret = _norm_addr_str(static_ret, "return_static")
+-            self._by_static_return.setdefault(static_ret, []).append(rec)
++        if not isinstance(static_ret, str):
++            # fail loudly: a record that cannot be indexed would silently shrink the attribution map
++            raise ValueError(f"map record without a return_static address: {rec.get('callsite_static')!r}")
++        static_ret = _norm_addr_str(static_ret, "return_static")
++        self._by_static_return.setdefault(static_ret, []).append(rec)
+         rt_ret = rec.get("return_runtime_expected_loadseg_0823")
+         if isinstance(rt_ret, str):
+             rt_ret = _norm_addr_str(rt_ret, "return_runtime_expected_loadseg_0823")
+             self._by_runtime_return_expected.setdefault(rt_ret, []).append(rec)
+ 
+     @classmethod
+-    def load(cls, path: str | Path = CALLSITE_MAP_DEFAULT) -> "CallerAttributionMap":
++    def load(cls, path: str | Path = CALLSITE_MAP_DEFAULT, expected_callee: str | None = DEFAULT_EXPECTED_CALLEE) -> "CallerAttributionMap":
+         data = json.loads(Path(path).read_text(encoding="utf-8"))
+-        return cls(data)
++        return cls(data, expected_callee=expected_callee)
+ 
+     @property
+     def total_records(self) -> int:
+@@ -146,10 +156,20 @@
+         }
+         if len(matches) == 1 and len(unique_keys) == 1:
+             m = matches[0]
+-            if m.get("decode_status") != "CONFIRMED" or m.get("return_status") == "UNKNOWN":
++            reason = self._not_exact_reason(m)
++            if reason == "record_flagged_ambiguous_return":
++                return CallerMatch(
++                    status="ambiguous",
++                    reason=reason,
++                    raw_return_runtime=raw,
++                    raw_return_static=static_ret,
++                    load_seg=load_seg,
++                    matches=[self._public_match(m)],
++                )
++            if reason is not None:
+                 return CallerMatch(
+                     status="unknown",
+-                    reason="matching_record_not_confirmed",
++                    reason=reason,
+                     raw_return_runtime=raw,
+                     raw_return_static=static_ret,
+                     load_seg=load_seg,
+@@ -172,6 +192,26 @@
+             matches=[self._public_match(m) for m in matches],
+         )
+ 
++    def _not_exact_reason(self, m: dict[str, Any]) -> str | None:
++        """None only if the single matching record is fully usable as an exact attribution; else why not."""
++        if m.get("decode_status") != "CONFIRMED":
++            return "matching_record_not_confirmed"  # keeps the pre-existing reason string
++        if m.get("return_status") not in EXACT_RETURN_STATUSES:
++            return "matching_record_not_confirmed"
++        if m.get("ambiguous_return") is True:
++            return "record_flagged_ambiguous_return"
++        if m.get("target_matches_callee") is not True:
++            return "target_not_confirmed_as_callee"
++        if self.expected_callee is not None:
++            callee = m.get("callee_entry")
++            try:
++                callee_norm = _norm_addr_str(callee, "callee_entry") if isinstance(callee, str) else None
++            except ValueError:
++                callee_norm = None
++            if callee_norm != self.expected_callee:
++                return "callee_mismatch"
++        return None
++
+     @staticmethod
+     def _public_match(rec: dict[str, Any]) -> dict[str, Any]:
+         keep = [
+diff -ruN a/tools/capture/s2_pilot_runner.py b/tools/capture/s2_pilot_runner.py
+--- a/tools/capture/s2_pilot_runner.py	2026-12-17 02:35:12.565539013 +0000
++++ b/tools/capture/s2_pilot_runner.py	2026-12-17 02:35:12.567370188 +0000
+@@ -18,6 +18,7 @@
+ import argparse
+ import hashlib
+ import json
++import re
+ import time
+ from dataclasses import dataclass, field
+ from pathlib import Path
+@@ -35,8 +36,53 @@
+ LCG_LOW_OFF = 0xC2E6
+ LCG_HIGH_OFF = 0xC2E8
+ 
+-READ_ONLY_EXEC = {"EV", "MEMREAD", "BPLIST", "BP"}
+-WRITE_LIKE_PATTERNS = ("SR", "SM", "WR", "SET", "POKE", "FILL", "REG", "A ", "E ")
++MEMREAD_MAX = 256  # same cap as capture_harness.MEMREAD_MAX
++REG_NAMES = frozenset({"CS", "IP", "DS", "ES", "SS", "SP", "BP", "SI", "DI", "AX", "BX", "CX", "DX"})
++
++# Strict allowlist (NOT a blacklist): anything not matching one of these full-line
++# patterns is rejected, so unknown, mixed-case, padded or chained write commands
++# (SM/SR/E/A/FILL/POKE/..., "BP 1:2; SR ...") can never reach the client.
++_BP_RE = re.compile(r"^BP [0-9A-F]{4}:[0-9A-F]{4}$")
++_MEMREAD_RE = re.compile(r"^MEMREAD ([0-9A-F]{4}):([0-9A-F]{4}) ([0-9A-F]{1,3})$")
++_EV_RE = re.compile(r"^EV [A-Z]{2}( [A-Z]{2})*$")
++_FIXED_CMDS = frozenset({"BPLIST", "RUN", "QUIT"})
++
++
++def check_exec_command(command: Any) -> str:
++    """Return the normalised command if it is on the read-only allowlist, else raise SafetyViolation."""
++    if not isinstance(command, str):
++        raise SafetyViolation(f"command must be str: {command!r}")
++    if len(command) > 80 or not command.isascii() or not command.isprintable():
++        raise SafetyViolation(f"command contains forbidden characters/length: {command!r}")
++    norm = command.strip().upper()
++    if "  " in norm or ";" in norm:
++        raise SafetyViolation(f"command not allowed: {command!r}")
++    if norm in _FIXED_CMDS or _BP_RE.match(norm):
++        return norm
++    m = _MEMREAD_RE.match(norm)
++    if m:
++        length = int(m.group(3), 16)
++        if not 1 <= length <= MEMREAD_MAX:
++            raise SafetyViolation(f"MEMREAD length outside 1..{MEMREAD_MAX}: {command!r}")
++        return norm
++    if _EV_RE.match(norm) and all(n in REG_NAMES for n in norm.split()[1:]):
++        return norm
++    raise SafetyViolation(f"command not allowed (not on read-only allowlist): {command!r}")
++
++
++def check_memread_args(seg: Any, off: Any, length: Any) -> None:
++    """Same bounds as capture_harness.MCPServer.memread (read-only, real mode, no wrap, < A0000h)."""
++    for name, v in (("seg", seg), ("off", off), ("length", length)):
++        if not isinstance(v, int) or isinstance(v, bool):
++            raise SafetyViolation(f"MEMREAD {name} must be int")
++    if not (0 <= seg <= 0xFFFF and 0 <= off <= 0xFFFF):
++        raise SafetyViolation("MEMREAD seg/off must be 16-bit")
++    if not 1 <= length <= MEMREAD_MAX:
++        raise SafetyViolation(f"MEMREAD length {length} outside 1..{MEMREAD_MAX}")
++    if off + length > 0x10000:
++        raise SafetyViolation("MEMREAD must not cross a 64 KiB segment boundary")
++    if seg * 16 + off + length > 0xA0000:
++        raise SafetyViolation("MEMREAD must stay below A0000h")
+ 
+ 
+ class PilotError(RuntimeError):
+@@ -51,6 +97,10 @@
+     pass
+ 
+ 
++class MCPError(PilotError):
++    """Any failure reported by / raised from the (mock) MCP client."""
++
++
+ class MCPClientProtocol(Protocol):
+     """Minimal read-only MCP client surface used by the runner.
+ 
+@@ -167,6 +217,10 @@
+     allow_real_connection: bool = False  # MUST remain False in this task
+     mock_mode: bool = True
+ 
++    def __post_init__(self) -> None:
++        # Fail closed at construction time, not only when a runner is built.
++        self.validate()
++
+     def validate(self) -> None:
+         if self.mode not in MODE_TO_BP_IDS:
+             raise ValueError(f"unsupported mode: {self.mode}")
+@@ -178,6 +232,15 @@
+             raise ValueError("limits must be >= 1")
+         if self.max_wall_seconds <= 0:
+             raise ValueError("max_wall_seconds must be > 0")
++        if not re.fullmatch(r"[0-9a-fA-F]{64}", self.expected_exe_sha256 or ""):
++            raise ValueError("expected_exe_sha256 must be 64 hex chars")
++        for flag in ("require_bytes_match", "require_ds_match", "require_csip_match", "require_load_seg_match"):
++            if getattr(self, flag) is not True:
++                raise SafetyViolation(f"{flag} must stay True: gates cannot be disabled in this task")
++        for name in ("expected_load_seg", "expected_mz_ss"):
++            v = getattr(self, name)
++            if v is not None and not (isinstance(v, int) and 0 <= v <= 0xFFFF):
++                raise ValueError(f"{name} must be u16")
+ 
+ 
+ @dataclass
+@@ -190,22 +253,33 @@
+ 
+ 
+ class MockMCPClient:
+-    """Scripted offline mock. No sockets, no DOSBox-X."""
++    """Scripted offline mock. No sockets, no DOSBox-X.
++
++    A queued response that is an Exception instance is RAISED (simulates an MCP/transport error).
++    """
+ 
+     def __init__(self, responses: dict[str, list[Any]] | None = None):
+         self.responses = responses or {}
+         self.calls: list[dict[str, Any]] = []
++        self.blocked: list[str] = []
+         self.connected = False
+         self.quit_called = False
+ 
+-    def _pop(self, name: str, default: Any = None) -> Any:
+-        self.calls.append({"method": name})
++    def _next(self, name: str, default: Any = None) -> Any:
+         q = self.responses.get(name)
+         if q:
+-            return q.pop(0)
+-        if default is not None:
+-            return default
+-        raise PilotError(f"mock has no response for {name}")
++            item = q.pop(0)
++        elif default is not None:
++            item = default
++        else:
++            raise PilotError(f"mock has no response for {name}")
++        if isinstance(item, BaseException):
++            raise item
++        return item
++
++    def _pop(self, name: str, default: Any = None) -> Any:
++        self.calls.append({"method": name})
++        return self._next(name, default)
+ 
+     def ping(self) -> Any:
+         return self._pop("ping", MockResponse(ok=True, lines=["PONG"]))
+@@ -218,38 +292,32 @@
+ 
+     def ev(self, names: list[str]) -> Any:
+         self.calls.append({"method": "ev", "names": list(names)})
+-        q = self.responses.get("ev")
+-        if q:
+-            return q.pop(0)
+-        raise PilotError("mock has no EV response")
++        return self._next("ev")
+ 
+     def memread(self, seg: int, off: int, length: int) -> Any:
+         self.calls.append({"method": "memread", "seg": seg, "off": off, "length": length})
+-        q = self.responses.get("memread")
+-        if q:
+-            return q.pop(0)
+-        raise PilotError("mock has no MEMREAD response")
++        return self._next("memread")
+ 
+     def exec(self, command: str) -> Any:
++        # Same strict allowlist as the runner: a write-like command never reaches the "server".
++        try:
++            check_exec_command(command)
++        except SafetyViolation:
++            self.blocked.append(command)
++            raise
+         self.calls.append({"method": "exec", "command": command})
+-        # safety: block write-like commands even in mock
+-        upper = command.strip().upper()
+-        first = upper.split(None, 1)[0] if upper else ""
+-        if first not in READ_ONLY_EXEC and first not in {"RUN", "QUIT"}:
+-            # allow RUN/QUIT through explicit methods in real adapter; exec of unknown is suspicious
+-            pass
+-        for pat in WRITE_LIKE_PATTERNS:
+-            if upper.startswith(pat):
+-                raise SafetyViolation(f"write-like command forbidden: {command}")
+         q = self.responses.get("exec")
+         if q:
+-            return q.pop(0)
++            item = q.pop(0)
++            if isinstance(item, BaseException):
++                raise item
++            return item
+         return MockResponse(ok=True, lines=[f"OK {command}"])
+ 
+     def quit(self) -> Any:
+         self.calls.append({"method": "quit"})
+         self.quit_called = True
+-        return self._pop("quit", {"ok": True, "exit_code": 0, "mcp_eof": True})
++        return self._next("quit", {"ok": True, "exit_code": 0, "mcp_eof": True})
+ 
+ 
+ def _sha256_file(path: Path) -> str:
+@@ -339,45 +407,94 @@
+         now_fn=time.monotonic,
+     ):
+         self.config = config
++        self.config.validate()
++        # mock_mode is only a flag, so the client type is checked too: nothing but the scripted mock is accepted.
++        if not isinstance(client, MockMCPClient):
++            raise SafetyViolation(f"only MockMCPClient is accepted in this task, got {type(client).__name__}")
+         self.client = client
++        self._t0: float | None = None
+         self.attribution_map = attribution_map or CallerAttributionMap.load()
+         self.logger = logger
+         self.now_fn = now_fn
+         self.state = PilotState()
+         self.points = make_default_points(config.expected_load_seg)
+-        self.config.validate()
+         if config.mode not in MODE_TO_BP_IDS:
+             raise ValueError("bad mode")
++        # Never append to / overwrite existing evidence.
++        if logger is not None:
++            existing = Path(logger.out_path)
++            if existing.exists() and existing.stat().st_size > 0:
++                raise SafetyViolation(f"refusing to write into existing evidence file: {existing}")
+ 
+     @property
+     def active_bp_ids(self) -> list[str]:
+         return list(MODE_TO_BP_IDS[self.config.mode])
+ 
+-    def _forbid_write_exec(self, command: str) -> None:
+-        upper = command.strip().upper()
+-        first = upper.split(None, 1)[0] if upper else ""
+-        if first not in READ_ONLY_EXEC and first not in {"RUN", "QUIT"}:
+-            # We do not execute arbitrary commands.
+-            raise SafetyViolation(f"command not allowed: {command}")
+-        for pat in WRITE_LIKE_PATTERNS:
+-            if upper.startswith(pat):
+-                raise SafetyViolation(f"write-like command forbidden: {command}")
++    # ---- guarded client access: every client call goes through these wrappers -------------
++    def _forbid_write_exec(self, command: str) -> str:
++        return check_exec_command(command)
++
++    def _client_call(self, what: str, fn, *args: Any) -> Any:
++        """Run a client call; any client error becomes MCPError and is recorded (SafetyViolation passes through)."""
++        self.config.validate()  # config may have been mutated after construction: re-check before every client call
++        try:
++            return fn(*args)
++        except SafetyViolation:
++            raise
++        except Exception as e:  # noqa: BLE001 - transport/protocol errors of any kind
++            msg = f"MCP error during {what}: {e}"
++            self.state.stopped_reason = "mcp_error"
++            self.state.errors.append(msg)
++            raise MCPError(msg) from e
++
++    def _exec(self, command: str) -> Any:
++        norm = check_exec_command(command)
++        resp = self._client_call(f"exec {norm}", self.client.exec, norm)
++        if getattr(resp, "ok", True) is False:
++            msg = f"MCP error response for {norm}: {getattr(resp, 'lines', resp)!r}"
++            self.state.stopped_reason = "mcp_error"
++            self.state.errors.append(msg)
++            raise MCPError(msg)
++        return resp
++
++    def _memread(self, seg: int, off: int, length: int) -> bytes:
++        check_memread_args(seg, off, length)
++        resp = self._client_call(f"memread {seg:04X}:{off:04X}", self.client.memread, seg, off, length)
++        try:
++            return _parse_memread_response(resp, expected_len=length)
++        except PilotError as e:
++            self.state.stopped_reason = "mcp_error"
++            self.state.errors.append(str(e))
++            raise MCPError(str(e)) from e
++
++    def _read_regs(self) -> dict[str, int]:
++        resp = self._client_call("ev regs", self.client.ev, sorted(REG_NAMES))
++        try:
++            return _u16_regs(_parse_ev_response(resp))
++        except PilotError as e:
++            self.state.stopped_reason = "mcp_error"
++            self.state.errors.append(str(e))
++            raise MCPError(str(e)) from e
+ 
+     def connect_live_forbidden(self, *args: Any, **kwargs: Any) -> None:
+         raise SafetyViolation("live MCP/DOSBox-X connection is disabled in this offline-only task")
+ 
+     def verify_exe_sha256(self) -> str:
+-        actual = _sha256_file(self.config.exe_path)
++        try:
++            actual = _sha256_file(self.config.exe_path)
++        except OSError as e:
++            raise GateFailure(f"cannot read EXE for SHA-256 gate: {e}") from e
+         if actual.lower() != self.config.expected_exe_sha256.lower():
+             raise GateFailure(f"EXE SHA256 mismatch: expected {self.config.expected_exe_sha256} got {actual}")
+         return actual
+ 
++    def compute_load_seg(self, regs: dict[str, int]) -> int:
++        """load_seg = SS - MZ_SS (no gating here; the gate is evaluated with the other checks)."""
++        mz_ss = self.config.expected_mz_ss if self.config.expected_mz_ss is not None else _mz_ss(self.config.exe_path)
++        return (regs["SS"] - mz_ss) & 0xFFFF
++
+     def verify_load_seg(self, regs: dict[str, int]) -> int:
+-        if self.config.expected_mz_ss is None:
+-            mz_ss = _mz_ss(self.config.exe_path)
+-        else:
+-            mz_ss = self.config.expected_mz_ss
+-        load_seg = (regs["SS"] - mz_ss) & 0xFFFF
++        load_seg = self.compute_load_seg(regs)
+         if self.config.require_load_seg_match and load_seg != self.config.expected_load_seg:
+             raise GateFailure(f"load_seg mismatch: expected 0x{self.config.expected_load_seg:04X} got 0x{load_seg:04X}")
+         self.state.load_seg = load_seg
+@@ -390,38 +507,33 @@
+         return [self.points[bp_id] for bp_id in self.active_bp_ids]
+ 
+     def arm_breakpoints(self) -> list[dict[str, Any]]:
+-        """Plan/issue BP commands (mock/offline). Never used against live DOSBox-X here."""
++        """Issue BP commands through the allowlisted client path (mock only in this task)."""
+         if not self.config.mock_mode:
+             raise SafetyViolation("arming breakpoints is allowed only in mock_mode in this task")
+         armed = []
+         for spec in self.select_breakpoints():
+             cmd = f"BP {spec.expected_runtime_seg:04X}:{spec.expected_runtime_off:04X}"
+-            self._forbid_write_exec(cmd)
+-            resp = self.client.exec(cmd)
++            resp = self._exec(cmd)
+             armed.append({"bp_id": spec.bp_id, "cmd": cmd, "ok": getattr(resp, "ok", True)})
+         return armed
+ 
+     def _gate_checks(self, spec: BreakpointSpec, regs: dict[str, int], code_bytes: bytes, load_seg: int) -> dict[str, Any]:
+         ds_expected = self.expected_data_seg(load_seg)
+-        checks = {
++        return {
+             "csip_match": regs["CS"] == spec.expected_runtime_seg and regs["IP"] == spec.expected_runtime_off,
+             "bytes_match": code_bytes == spec.expected_bytes,
+             "ds_match": regs["DS"] == ds_expected,
+             "load_seg_match": load_seg == self.config.expected_load_seg,
+         }
+-        return checks
++
++    # All four gates are ALWAYS mandatory (PilotConfig.validate() rejects any require_* flag other than True).
++    MANDATORY_GATES = ("csip_match", "bytes_match", "ds_match", "load_seg_match")
+ 
+     def _gate_mandatory_ok(self, checks: dict[str, Any]) -> bool:
+-        need = []
+-        if self.config.require_csip_match: need.append("csip_match")
+-        if self.config.require_bytes_match: need.append("bytes_match")
+-        if self.config.require_ds_match: need.append("ds_match")
+-        if self.config.require_load_seg_match: need.append("load_seg_match")
+-        return all(checks.get(k) is True for k in need)
++        return all(checks.get(k) is True for k in self.MANDATORY_GATES)
+ 
+     def read_stack_return(self, regs: dict[str, int]) -> dict[str, Any]:
+-        resp = self.client.memread(regs["SS"], regs["SP"], 4)
+-        data = _parse_memread_response(resp, expected_len=4)
++        data = self._memread(regs["SS"], regs["SP"], 4)
+         ret_ip = int.from_bytes(data[0:2], "little")
+         ret_cs = int.from_bytes(data[2:4], "little")
+         return {"ret_cs": ret_cs, "ret_ip": ret_ip, "raw_hex": data.hex(), "source": "SS:SP", "len": 4}
+@@ -430,8 +542,7 @@
+         ds = self.expected_data_seg(load_seg)
+         out: dict[str, Any] = {}
+         for name, off, ln in [("r250_index", R250_INDEX_OFF, 2), ("lcg_low", LCG_LOW_OFF, 2), ("lcg_high", LCG_HIGH_OFF, 2)]:
+-            resp = self.client.memread(ds, off, ln)
+-            blob = _parse_memread_response(resp, expected_len=ln)
++            blob = self._memread(ds, off, ln)
+             out[name] = {
+                 "seg": ds,
+                 "off": off,
+@@ -468,11 +579,8 @@
+         return caller
+ 
+     def _emit_event(self, *, spec: BreakpointSpec, regs: dict[str, int], gate: dict[str, Any], stack_return: dict[str, Any] | None, caller: dict[str, Any], rng_state: dict[str, Any] | None, notes: str) -> dict[str, Any]:
+-        if self.logger is None:
+-            # still validate/build event for tests
+-            seq = self.state.total_hits
+-        else:
+-            seq = self.logger.next_seq()
++        # seq is only consumed after the event validated, so a rejected event leaves no gap in the sequence
++        seq = self.state.total_hits if self.logger is None else self.logger.seq + 1
+         event = make_event(
+             run_id=self.config.run_id,
+             seq=seq,
+@@ -481,7 +589,7 @@
+             expected_runtime_seg=spec.expected_runtime_seg,
+             expected_runtime_off=spec.expected_runtime_off,
+             hit_regs=regs,
+-            gate={k: bool(v) for k, v in gate.items() if k in {"csip_match", "bytes_match", "ds_match"}},
++            gate={k: v for k, v in gate.items() if isinstance(v, bool)},  # every boolean gate result, incl. load_seg_match/return_match
+             caller=caller,
+             stack_return=stack_return,
+             rng_state=rng_state,
+@@ -489,81 +597,117 @@
+         )
+         # attach extra diagnostics (validator ignores unknown keys)
+         event["gate_detail"] = gate
++        # Scope: THIS hit passed all four mandatory gates (CS:IP, relocated bytes, DS, load_seg) in THIS run.
++        # It is not evidence for any other run, and 341C:048B / 341C:0099 stay EXPECTED until such a hit exists.
+         event["expected_runtime_confirmed"] = bool(self._gate_mandatory_ok(gate))
++        event["confirmation_scope"] = "this_hit_this_run_only"
+         if self.logger is not None:
++            self.logger.next_seq()
+             self.logger.log_event(event)
+         return event
+ 
++    def _window_start(self, start_mono: float | None) -> float:
++        """Wall-clock window start: explicit value, else the runner's first observation (NOT reset per hit)."""
++        if start_mono is not None:
++            return start_mono
++        if self._t0 is None:
++            self._t0 = self.now_fn()
++        return self._t0
++
+     def _check_limits(self, bp_id: str, start_mono: float) -> None:
++        def stop(reason: str, msg: str) -> None:
++            self.state.stopped_reason = reason
++            self.state.errors.append(msg)
++            raise GateFailure(msg)
+         if self.now_fn() - start_mono > self.config.max_wall_seconds:
+-            raise GateFailure(f"time limit exceeded: {self.config.max_wall_seconds}s")
++            stop("time_limit", f"time limit exceeded: {self.config.max_wall_seconds}s")
+         if self.state.total_hits > self.config.max_total_hits:
+-            raise GateFailure(f"total hit limit exceeded: {self.config.max_total_hits}")
+-        per = self.state.hits_per_bp.get(bp_id, 0)
+-        if per > self.config.max_hits_per_bp:
+-            raise GateFailure(f"per-bp hit limit exceeded for {bp_id}: {self.config.max_hits_per_bp}")
+-        if self.logger is not None and self.logger.events_written > self.config.max_events:
+-            raise GateFailure(f"event limit exceeded: {self.config.max_events}")
++            stop("total_hit_limit", f"total hit limit exceeded: {self.config.max_total_hits}")
++        if self.state.hits_per_bp.get(bp_id, 0) > self.config.max_hits_per_bp:
++            stop("per_bp_hit_limit", f"per-bp hit limit exceeded for {bp_id}: {self.config.max_hits_per_bp}")
++        if self.logger is not None and self.logger.events_written >= self.config.max_events:
++            stop("event_limit", f"event limit exceeded: {self.config.max_events}")
++
++    def _fail_gate(self, spec, regs, checks, caller, stack_return, rng_state, notes) -> None:
++        try:
++            self._emit_event(spec=spec, regs=regs, gate=checks, stack_return=stack_return, caller=caller, rng_state=rng_state, notes=notes)
++        except (RuntimeError, ValueError) as le:  # logging the failure must never mask the gate failure itself
++            self.state.errors.append(f"could not log gate-failure event: {le}")
++        self.state.stopped_reason = "gate_failure"
++        self.state.errors.append(notes)
++        raise GateFailure(notes)
+ 
+     def observe_hit(self, spec: BreakpointSpec, *, regs: dict[str, int], code_bytes: bytes, start_mono: float | None = None) -> dict[str, Any]:
+-        """Evaluate one observed breakpoint hit (offline/mock). No DOSBox-X I/O inside."""
+-        start_mono = self.now_fn() if start_mono is None else start_mono
++        """Evaluate one observed breakpoint hit. Gates are evaluated BEFORE any attribution is trusted."""
++        start_mono = self._window_start(start_mono)
++        if spec.bp_id not in self.active_bp_ids:
++            raise GateFailure(f"hit at bp {spec.bp_id} which is not armed in mode {self.config.mode}")
+         regs = _u16_regs(regs)
+         self.state.total_hits += 1
+         self.state.hits_per_bp[spec.bp_id] = self.state.hits_per_bp.get(spec.bp_id, 0) + 1
+         self._check_limits(spec.bp_id, start_mono)
+ 
+-        load_seg = self.verify_load_seg(regs)
+-        checks = self._gate_checks(spec, regs, code_bytes, load_seg)
++        load_seg = self.compute_load_seg(regs)
++        checks = self._gate_checks(spec, regs, bytes(code_bytes), load_seg)
++        if not self._gate_mandatory_ok(checks):
++            failed = [k for k, v in checks.items() if not v]
++            notes = f"GATE FAILURE: {','.join(failed)}; {spec.note}"
++            # Gate failed: no guest reads at possibly-wrong segments and NO caller attribution.
++            caller = {"match_status": "not_applicable", "reason": "gate_failed_not_attributed", "raw_return_static": None}
++            self._fail_gate(spec, regs, checks, caller, None, None, notes)
++        self.state.load_seg = load_seg
++
+         stack_return = self.read_stack_return(regs)
+         rng_state = self.read_rng_state_metadata(load_seg)
+         caller = self._caller_for_hit(spec, regs, stack_return, load_seg)
+-
+         notes = spec.note
+-        if not self._gate_mandatory_ok(checks):
+-            failed = [k for k, v in checks.items() if not v]
+-            notes = f"GATE FAILURE: {','.join(failed)}; {spec.note}"
+-            event = self._emit_event(spec=spec, regs=regs, gate=checks, stack_return=stack_return, caller=caller, rng_state=rng_state, notes=notes)
+-            self.state.stopped_reason = "gate_failure"
+-            self.state.errors.append(notes)
+-            raise GateFailure(notes)
+ 
+-        # anchor bookkeeping
+         if spec.bp_id == "rng_init":
+-            # extra init return expectation from S1
+-            if not (stack_return["ret_cs"] == self.points["post_init_return"].expected_runtime_seg and stack_return["ret_ip"] == self.points["post_init_return"].expected_runtime_off):
++            ret = self.points["post_init_return"]
++            if not (stack_return["ret_cs"] == ret.expected_runtime_seg and stack_return["ret_ip"] == ret.expected_runtime_off):
+                 checks["return_match"] = False
+-                notes = "GATE FAILURE: return_match; init stack return mismatch"
+-                event = self._emit_event(spec=spec, regs=regs, gate=checks, stack_return=stack_return, caller=caller, rng_state=rng_state, notes=notes)
+-                self.state.stopped_reason = "gate_failure"
+-                self.state.errors.append(notes)
+-                raise GateFailure(notes)
++                self._fail_gate(spec, regs, checks, caller, stack_return, rng_state, "GATE FAILURE: return_match; init stack return mismatch")
+             checks["return_match"] = True
+             self.state.anchors_confirmed = True
+-        elif spec.bp_id == "post_init_return":
+-            checks["return_match"] = True
++        # post_init_return: there is no stack/return value to verify at this address, so NO return_match
++        # entry is written (it used to be set to True without any check). Its confirmation rests on the four gates.
+ 
+-        event = self._emit_event(spec=spec, regs=regs, gate=checks, stack_return=stack_return, caller=caller, rng_state=rng_state, notes=notes)
+-        return event
++        return self._emit_event(spec=spec, regs=regs, gate=checks, stack_return=stack_return, caller=caller, rng_state=rng_state, notes=notes)
+ 
+     def process_mock_hit(self, hit: dict[str, Any], start_mono: float | None = None) -> dict[str, Any]:
+-        """Offline scripted hit processing. `hit` contains regs and memread payloads."""
+-        bp_id = hit["bp_id"]
+-        spec = self.points[bp_id]
+-        regs = hit["regs"]
+-        code_hex = hit["code_hex"]
+-        return self.observe_hit(spec, regs=regs, code_bytes=bytes.fromhex(code_hex), start_mono=start_mono)
++        """Offline scripted hit processing. `hit` contains regs and the code bytes at CS:IP."""
++        bp_id = hit.get("bp_id")
++        if bp_id not in self.points:
++            raise PilotError(f"unknown bp_id in scripted hit: {bp_id!r}")
++        try:
++            code = bytes.fromhex(hit["code_hex"])
++        except (KeyError, ValueError, TypeError) as e:
++            raise PilotError(f"bad code_hex in scripted hit: {e}") from e
++        return self.observe_hit(self.points[bp_id], regs=hit["regs"], code_bytes=code, start_mono=start_mono)
+ 
+     def run_mock_script(self, hits: list[dict[str, Any]]) -> dict[str, Any]:
+-        """Run a fully offline mock script. No MCP, no DOSBox-X, no sockets."""
+-        start = self.now_fn()
+-        self.verify_exe_sha256()
+-        # arm plan only in mock mode
+-        arm_plan = self.arm_breakpoints()
+-        results = []
+-        for hit in hits:
+-            self._check_limits(hit.get("bp_id", "?"), start)
+-            results.append(self.process_mock_hit(hit, start_mono=start))
++        """Run a fully offline scripted hit list. No MCP, no DOSBox-X, no sockets.
++
++        The mock QUIT is always issued in `finally`; the original error (if any) is re-raised afterwards.
++        """
++        start = self._window_start(None)
++        results: list[dict[str, Any]] = []
++        arm_plan: list[dict[str, Any]] = []
++        quit_result: dict[str, Any] | None = None
++        try:
++            self.verify_exe_sha256()
++            arm_plan = self.arm_breakpoints()
++            for hit in hits:
++                results.append(self.process_mock_hit(hit, start_mono=start))
++        except PilotError:
++            self.state.stopped_reason = self.state.stopped_reason or "error"
++            raise
++        finally:
++            try:
++                quit_result = self.graceful_quit_mock()
++            except Exception as qe:  # noqa: BLE001 - never mask the original error
++                quit_result = {"status": "quit_failed", "error": f"{type(qe).__name__}: {qe}"}
++                self.state.errors.append(f"quit failed: {qe}")
+         return {
+             "status": "ok",
+             "mode": self.config.mode,
+@@ -572,13 +716,69 @@
+             "events": results,
+             "stopped_reason": self.state.stopped_reason,
+             "total_hits": self.state.total_hits,
++            "quit": quit_result,
++            "live_runtime_executed": False,
++        }
++
++    def run_polling_session(self, max_polls: int) -> dict[str, Any]:
++        """Offline mock session over the client surface: arm -> (RUN, BREAK, EV regs, MEMREAD code) ... -> QUIT.
++
++        Follows the Stage C polling pattern (RUN returns at once; BREAK + EV tell where the guest stopped;
++        if not at an armed address, resume). Graceful QUIT is ALWAYS attempted in `finally`, also after
++        a gate failure, limit, or MCP error. Only the mock client is allowed in this task.
++        """
++        if not self.config.mock_mode:
++            raise SafetyViolation("polling session is mock-only in this task")
++        if not isinstance(max_polls, int) or max_polls < 1:
++            raise ValueError("max_polls must be >= 1")
++        start = self._window_start(None)
++        events: list[dict[str, Any]] = []
++        error: str | None = None
++        quit_result: dict[str, Any] | None = None
++        try:
++            self.verify_exe_sha256()
++            self._client_call("ping", self.client.ping)
++            armed = self.arm_breakpoints()
++            by_addr = {(sp.expected_runtime_seg, sp.expected_runtime_off): sp for sp in self.select_breakpoints()}
++            for _ in range(max_polls):
++                if self.now_fn() - start > self.config.max_wall_seconds:
++                    self.state.stopped_reason = "time_limit"
++                    raise GateFailure(f"time limit exceeded: {self.config.max_wall_seconds}s")
++                self._client_call("run", self.client.run)
++                self._client_call("break", self.client.break_)
++                regs = self._read_regs()
++                spec = by_addr.get((regs["CS"], regs["IP"]))
++                if spec is None:
++                    continue  # stopped somewhere else: not a hit, resume (no gate failure)
++                code = self._memread(regs["CS"], regs["IP"], len(spec.expected_bytes))
++                events.append(self.observe_hit(spec, regs=regs, code_bytes=code, start_mono=start))
++            else:
++                self.state.stopped_reason = self.state.stopped_reason or "max_polls"
++        except PilotError as e:
++            error = f"{type(e).__name__}: {e}"
++            self.state.stopped_reason = self.state.stopped_reason or "error"
++        finally:
++            try:
++                quit_result = self.graceful_quit_mock()
++            except Exception as qe:  # noqa: BLE001 - report, never mask the original error
++                quit_result = {"status": "quit_failed", "error": f"{type(qe).__name__}: {qe}"}
++                self.state.errors.append(f"quit failed: {qe}")
++        return {
++            "status": "ok" if error is None else "error",
++            "error": error,
++            "mode": self.config.mode,
++            "events": events,
++            "stopped_reason": self.state.stopped_reason,
++            "total_hits": self.state.total_hits,
++            "quit": quit_result,
++            "live_runtime_executed": False,
+         }
+ 
+     def graceful_quit_mock(self) -> dict[str, Any]:
+         """Mock-only shutdown protocol record."""
+         if not self.config.mock_mode:
+             raise SafetyViolation("quit is only simulated in mock mode in this task")
+-        resp = self.client.quit()
++        resp = self._client_call("quit", self.client.quit)
+         return {"status": "quit", "response": resp}
+ 
+ 
+diff -ruN a/tools/capture/test_s2_attribution.py b/tools/capture/test_s2_attribution.py
+--- a/tools/capture/test_s2_attribution.py	2026-12-17 02:35:12.565663723 +0000
++++ b/tools/capture/test_s2_attribution.py	2026-12-17 02:35:12.567500371 +0000
+@@ -218,6 +218,92 @@
+     assert runtime_to_static(0x341C, 0x0004, 0x0823) == "3bf9:0004"
+ 
+ 
++# ---- review fixes (M7): "exact" requires a fully usable record --------------------------------
++def _real_first_record() -> dict:
++    import copy
++    m = json.loads(Path(__file__).with_name("s2_callsite_return_map.json").read_text())
++    return copy.deepcopy(m["records"][0])
++
++
++def _lookup_single(rec: dict, expected_callee=None):
++    m = CallerAttributionMap({"records": [rec]}, expected_callee=expected_callee)
++    rs, ro = rec["return_static"].split(":")
++    seg = (0x0823 + int(rs, 16) - 0x1000) & 0xFFFF
++    return m.lookup_by_runtime_return(seg, int(ro, 16), 0x0823)
++
++
++def test_exact_requires_target_matches_callee() -> None:
++    assert _lookup_single(_real_first_record()).status == "exact"
++    for bad in (False, None):
++        rec = _real_first_record(); rec["target_matches_callee"] = bad
++        res = _lookup_single(rec)
++        assert res.status == "unknown" and res.reason == "target_not_confirmed_as_callee", bad
++
++
++def test_exact_requires_expected_callee_when_configured() -> None:
++    rec = _real_first_record()
++    assert _lookup_single(rec, expected_callee="3bf9:048b").status == "exact"
++    rec["callee_entry"] = "1111:2222"
++    res = _lookup_single(rec, expected_callee="3bf9:048b")
++    assert res.status == "unknown" and res.reason == "callee_mismatch"
++    rec["callee_entry"] = None
++    assert _lookup_single(rec, expected_callee="3bf9:048b").reason == "callee_mismatch"
++    # the default loader enforces the wrapper callee on the shipped map (all 104 records still usable)
++    m = CallerAttributionMap.load()
++    assert m.expected_callee == "3bf9:048b" and m.total_records == 104
++
++
++def test_flagged_ambiguous_single_record_is_ambiguous() -> None:
++    rec = _real_first_record(); rec["ambiguous_return"] = True
++    res = _lookup_single(rec)
++    assert res.status == "ambiguous" and res.reason == "record_flagged_ambiguous_return"
++
++
++def test_unconfirmed_return_status_is_unknown() -> None:
++    for st in ("UNKNOWN", "UNCONFIRMED", "", None):
++        rec = _real_first_record(); rec["return_status"] = st
++        res = _lookup_single(rec)
++        assert res.status == "unknown" and res.reason == "matching_record_not_confirmed", st
++    rec = _real_first_record(); rec["decode_status"] = "UNKNOWN"
++    assert _lookup_single(rec).status == "unknown"
++
++
++def test_record_without_return_static_fails_loudly() -> None:
++    for bad in (None, 5, "+123:0000", "0x12:0000", " 123:0000", "1_23:0000", "12345:000"):
++        rec = _real_first_record(); rec["return_static"] = bad
++        try:
++            CallerAttributionMap({"records": [rec]})
++            assert False, f"expected ValueError for {bad!r}"
++        except ValueError:
++            pass
++    rec = _real_first_record(); del rec["return_static"]
++    try:
++        CallerAttributionMap({"records": [rec]}); assert False
++    except ValueError:
++        pass
++
++
++def test_shipped_map_is_internally_consistent() -> None:
++    data = json.loads(Path(__file__).with_name("s2_callsite_return_map.json").read_text())
++    recs = data["records"]
++    assert len(recs) == 104
++    rets = [r["return_static"] for r in recs]
++    assert len(set(rets)) == len(rets), "duplicate return_static"
++    for r in recs:
++        cs, co = r["callsite_static"].split(":"); rs, ro = r["return_static"].split(":")
++        assert cs == rs and int(co, 16) + r["instr_len"] == int(ro, 16)
++        assert r["callee_entry"] == "3bf9:048b" and r["target_matches_callee"] is True
++    # a wrong load_seg (+-1) must never turn a known return into a DIFFERENT exact caller
++    m = CallerAttributionMap.load()
++    for r in recs:
++        sseg, soff = int(r["return_static"][:4], 16), int(r["return_static"][5:], 16)
++        seg = (0x0823 + sseg - 0x1000) & 0xFFFF
++        for ls in (0x0822, 0x0824):
++            res = m.lookup_by_runtime_return(seg, soff, ls)
++            assert not (res.status == "exact" and res.matches[0]["callsite_static"] != r["callsite_static"])
++            assert res.status != "exact" or res.matches[0]["callsite_static"] == r["callsite_static"]
++
++
+ def main() -> int:
+     tests = [
+         test_exact_match_far_call,
+@@ -232,6 +318,12 @@
+         test_jsonl_and_event_limit,
+         test_validation_rejects_bad_event,
+         test_runtime_static_conversion_roundtrip,
++        test_exact_requires_target_matches_callee,
++        test_exact_requires_expected_callee_when_configured,
++        test_flagged_ambiguous_single_record_is_ambiguous,
++        test_unconfirmed_return_status_is_unknown,
++        test_record_without_return_static_fails_loudly,
++        test_shipped_map_is_internally_consistent,
+     ]
+     failures = []
+     for t in tests:
+diff -ruN a/tools/capture/test_s2_pilot_runner.py b/tools/capture/test_s2_pilot_runner.py
+--- a/tools/capture/test_s2_pilot_runner.py	2026-12-17 02:35:12.565577180 +0000
++++ b/tools/capture/test_s2_pilot_runner.py	2026-12-17 02:35:12.567407328 +0000
+@@ -12,14 +12,21 @@
+ 
+ from s2_caller_attribution import CallerAttributionMap
+ from s2_event_logger import S2EventLogger
++import hashlib
++
+ from s2_pilot_runner import (
+     DEFAULT_EXE_SHA256,
+     GateFailure,
++    MCPError,
+     MockMCPClient,
+     MockResponse,
+     PilotConfig,
++    PilotError,
+     S2PilotRunner,
+     SafetyViolation,
++    check_exec_command,
++    check_memread_args,
++    main as runner_main,
+     make_default_points,
+ )
+ 
+@@ -254,8 +261,10 @@
+         try:
+             runner.observe_hit(w, regs=_regs(0x341C, 0x048B), code_bytes=w.expected_bytes)
+             assert False, "expected mcp error"
+-        except RuntimeError as e:
++        except MCPError as e:
+             assert "MCP disconnected" in str(e)
++        assert runner.state.stopped_reason == "mcp_error"
++        assert not (Path(td) / "events.jsonl").exists()  # no half-built event on transport error
+ 
+ 
+ def test_graceful_shutdown_protocol_mock() -> None:
+@@ -292,14 +301,12 @@
+ def test_no_real_dosbox_connection() -> None:
+     # config rejects real connection when validated
+     try:
+-        cfg = PilotConfig(exe_path=EXE_PATH, out_dir=Path("/tmp/x"), allow_real_connection=True, mock_mode=False)
+-        cfg.validate()
++        PilotConfig(exe_path=EXE_PATH, out_dir=Path("/tmp/x"), allow_real_connection=True, mock_mode=False)  # must raise HERE
+         assert False, "expected safety violation"
+     except SafetyViolation:
+         pass
+     try:
+-        cfg = PilotConfig(exe_path=EXE_PATH, out_dir=Path("/tmp/x"), allow_real_connection=False, mock_mode=False)
+-        cfg.validate()
++        PilotConfig(exe_path=EXE_PATH, out_dir=Path("/tmp/x"), allow_real_connection=False, mock_mode=False)  # must raise HERE
+         assert False, "expected safety violation"
+     except SafetyViolation:
+         pass
+@@ -341,6 +348,468 @@
+         assert runner3.active_bp_ids == ["rng_step"]
+ 
+ 
++# ----------------------------------------------------------------------------- new tests
++def _expect(exc, fn, *a, **kw):
++    try:
++        fn(*a, **kw)
++    except exc as e:
++        return e
++    raise AssertionError(f"expected {exc.__name__}")
++
++
++def _ev(regs):
++    return dict(regs)
++
++
++def _queue_hit(client, spec, regs, stack=(0x1967, 0x00F2), code=None, rng=True):
++    """Queue what one polled hit consumes: EV regs, MEMREAD code, then stack return + 3 RNG words."""
++    client.responses.setdefault("ev", []).append(_ev(regs))
++    client.responses.setdefault("memread", []).append(_memread_bytes(spec.expected_bytes if code is None else code))
++    client.responses["memread"].append(_memread_bytes(int(stack[1]).to_bytes(2, "little") + int(stack[0]).to_bytes(2, "little")))
++    if rng:
++        client.responses["memread"].extend([_memread_bytes(b"\x00\x00")] * 3)
++
++
++def _session_runner(td, mode="wrapper", **kw):
++    runner, client, logger = _mk_runner(Path(td), mode=mode, **kw)
++    # session tests need the SHA gate to pass without the (absent) original EXE: use a temp stand-in file
++    fake = Path(td) / "fake.exe"
++    fake.write_bytes(b"MZ-standin")
++    runner.config.exe_path = fake
++    runner.config.expected_exe_sha256 = hashlib.sha256(b"MZ-standin").hexdigest()
++    return runner, client, logger
++
++
++def test_allowlist_accepts_only_read_only_commands() -> None:
++    ok = ["BP 341C:048B", "bp 341c:048b", "BPLIST", "EV CS IP DS", "MEMREAD 575B:EC06 2", "RUN", "QUIT"]
++    for c in ok:
++        check_exec_command(c)
++    bad = [
++        "", "   ", "SM 0000:0000 1", "SR AX 1", "sr ax 1", " E 0000:0000 90", "A 0000:0000", "FILL 0 10 0", "POKE 0 1",
++        "MEMDUMPBIN 0:0 10", "MEMWRITE 0:0 90", "W 0 1", "SET CS 1", "REG AX 1", "BP 341C:048B; SR AX 1",
++        "BP 341C:048B\nSR AX 1", "BP 341C", "BP 341C:048B extra", "EV AX=1", "EV AX+1", "EV FOO", "EV",
++        "MEMREAD 575B:EC06 0", "MEMREAD 575B:EC06 101", "MEMREAD 575B:EC06", "BPDEL 1", "BPCLEAR", "RUNWATCH",
++        "BР 341C:048B",  # Cyrillic Р
++        None, 5, b"BP 341C:048B",
++    ]
++    for c in bad:
++        _expect(SafetyViolation, check_exec_command, c)
++
++
++def test_mock_client_blocks_write_commands_and_records_them() -> None:
++    client = MockMCPClient()
++    for c in ("SM 0000:0000 90", "SR AX 1", "e 0000:0000 90", "BP 1:2; SR AX 1"):
++        _expect(SafetyViolation, client.exec, c)
++    assert client.blocked == ["SM 0000:0000 90", "SR AX 1", "e 0000:0000 90", "BP 1:2; SR AX 1"]
++    assert client.calls == []  # a blocked command never reaches the scripted "server"
++
++
++def test_runner_exec_wrapper_blocks_writes() -> None:
++    with tempfile.TemporaryDirectory() as td:
++        runner, client, _ = _mk_runner(Path(td))
++        for c in ("SR AX 1", "sm 0000:0000 1", "FILL 0 1 0", "A 0 90"):
++            _expect(SafetyViolation, runner._exec, c)
++        _expect(SafetyViolation, runner._forbid_write_exec, "poke 0 1")
++        assert client.calls == []
++
++
++def test_memread_bounds_guard() -> None:
++    check_memread_args(0x575B, 0xEC06, 2)
++    check_memread_args(0x1000, 0xFFFE, 2)
++    for args in [(0x575B, 0xFFFF, 2), (0x575B, 0, 0), (0x575B, 0, 257), (0xA000, 0, 1), (0x10000, 0, 1),
++                 (-1, 0, 1), (0x575B, 0x10000, 1), ("575B", 0, 1), (True, 0, 1)]:
++        _expect(SafetyViolation, check_memread_args, *args)
++    with tempfile.TemporaryDirectory() as td:
++        runner, client, _ = _mk_runner(Path(td))
++        _expect(SafetyViolation, runner._memread, 0xA000, 0, 4)
++        assert client.calls == []
++
++
++def test_config_validation_at_construction() -> None:
++    kw = dict(exe_path=EXE_PATH, out_dir=Path("/tmp/x"))
++    _expect(SafetyViolation, PilotConfig, allow_real_connection=True, **kw)
++    _expect(SafetyViolation, PilotConfig, mock_mode=False, **kw)
++    _expect(ValueError, PilotConfig, mode="live", **kw)
++    _expect(ValueError, PilotConfig, max_events=0, **kw)
++    _expect(ValueError, PilotConfig, max_hits_per_bp=0, **kw)
++    _expect(ValueError, PilotConfig, max_total_hits=0, **kw)
++    _expect(ValueError, PilotConfig, max_wall_seconds=0, **kw)
++    _expect(ValueError, PilotConfig, expected_exe_sha256="xyz", **kw)
++    _expect(ValueError, PilotConfig, expected_load_seg=0x10000, **kw)
++
++
++def test_exe_sha256_gate() -> None:
++    with tempfile.TemporaryDirectory() as td:
++        runner, client, _ = _session_runner(td)
++        assert runner.verify_exe_sha256() == hashlib.sha256(b"MZ-standin").hexdigest()
++        runner.config.expected_exe_sha256 = DEFAULT_EXE_SHA256
++        e = _expect(GateFailure, runner.verify_exe_sha256)
++        assert "SHA256 mismatch" in str(e)
++        runner.config.exe_path = Path(td) / "missing.exe"
++        e = _expect(GateFailure, runner.verify_exe_sha256)
++        assert "cannot read EXE" in str(e)
++
++
++def test_unknown_or_inactive_bp_hit_rejected() -> None:
++    with tempfile.TemporaryDirectory() as td:
++        runner, client, _ = _mk_runner(Path(td), mode="wrapper")
++        _expect(PilotError, runner.process_mock_hit, {"bp_id": "nope", "regs": _regs(1, 1), "code_hex": "00"})
++        _expect(PilotError, runner.process_mock_hit, {"bp_id": "rng_wrapper", "regs": _regs(0x341C, 0x048B), "code_hex": "zz"})
++        step = make_default_points()["rng_step"]  # armed only in r250_step mode
++        e = _expect(GateFailure, runner.observe_hit, step, regs=_regs(0x341C, 0x0099), code_bytes=step.expected_bytes)
++        assert "not armed" in str(e)
++        assert runner.state.total_hits == 0
++        assert client.calls == []
++
++
++def test_gate_failure_logs_event_without_attribution_or_guest_reads() -> None:
++    cases = [
++        ("csip", dict(cs=0x341C, ip=0x048C), None, "csip_match"),
++        ("ds", dict(cs=0x341C, ip=0x048B, ds=0x1234), None, "ds_match"),
++        ("bytes", dict(cs=0x341C, ip=0x048B), b"\x90" * 32, "bytes_match"),
++        ("load_seg", dict(cs=0x341C, ip=0x048B, ss=0x66DE), None, "load_seg_match"),
++    ]
++    for name, rk, code, needle in cases:
++        with tempfile.TemporaryDirectory() as td:
++            runner, client, _ = _mk_runner(Path(td), mode="wrapper")
++            w = make_default_points()["rng_wrapper"]
++            e = _expect(GateFailure, runner.observe_hit, w, regs=_regs(**rk), code_bytes=code or w.expected_bytes)
++            assert needle in str(e), (name, str(e))
++            assert client.calls == [], name  # nothing read from the guest after a failed gate
++            events = [json.loads(l) for l in (Path(td) / "events.jsonl").read_text().splitlines()]
++            assert len(events) == 1 and events[0]["expected_runtime_confirmed"] is False, name
++            assert events[0]["caller"]["match_status"] == "not_applicable", name
++            assert "caller_function" not in events[0]["caller"], name
++            assert runner.state.stopped_reason == "gate_failure", name
++
++
++def test_init_return_mismatch_fails() -> None:
++    with tempfile.TemporaryDirectory() as td:
++        runner, client, _ = _mk_runner(Path(td), mode="anchors")
++        init = make_default_points()["rng_init"]
++        _queue_stack_return(client, 0x2BC4, 0x01E4)  # wrong return offset
++        _queue_rng_state(client)
++        e = _expect(GateFailure, runner.observe_hit, init, regs=_regs(0x341C, 0x0004), code_bytes=init.expected_bytes)
++        assert "return_match" in str(e)
++        assert runner.state.anchors_confirmed is False
++
++
++def test_unknown_and_ambiguous_never_assign_caller() -> None:
++    with tempfile.TemporaryDirectory() as td:
++        runner, client, _ = _mk_runner(Path(td), mode="wrapper")
++        w = make_default_points()["rng_wrapper"]
++        _queue_stack_return(client, 0xDEAD, 0xBEEF); _queue_rng_state(client)
++        ev = runner.observe_hit(w, regs=_regs(0x341C, 0x048B), code_bytes=w.expected_bytes)
++        assert ev["caller"]["match_status"] == "unknown"
++        for k in ("caller_function", "caller_entry", "matched_callsite_static"):
++            assert k not in ev["caller"]
++        assert ev["caller"]["raw_return_runtime"]["seg_int"] == 0xDEAD  # raw return preserved
++
++
++def test_total_hit_and_event_limits() -> None:
++    with tempfile.TemporaryDirectory() as td:
++        runner, client, _ = _mk_runner(Path(td), mode="wrapper", max_total_hits=1, max_hits_per_bp=10)
++        w = make_default_points()["rng_wrapper"]
++        _queue_stack_return(client, 0x1967, 0x00F2); _queue_rng_state(client)
++        runner.observe_hit(w, regs=_regs(0x341C, 0x048B), code_bytes=w.expected_bytes)
++        e = _expect(GateFailure, runner.observe_hit, w, regs=_regs(0x341C, 0x048B), code_bytes=w.expected_bytes)
++        assert "total hit limit" in str(e) and runner.state.stopped_reason == "total_hit_limit"
++    with tempfile.TemporaryDirectory() as td:
++        runner, client, _ = _mk_runner(Path(td), mode="wrapper", max_events=1, max_total_hits=10, max_hits_per_bp=10)
++        w = make_default_points()["rng_wrapper"]
++        _queue_stack_return(client, 0x1967, 0x00F2); _queue_rng_state(client)
++        runner.observe_hit(w, regs=_regs(0x341C, 0x048B), code_bytes=w.expected_bytes)
++        e = _expect(GateFailure, runner.observe_hit, w, regs=_regs(0x341C, 0x048B), code_bytes=w.expected_bytes)
++        assert "event limit" in str(e) and runner.state.stopped_reason == "event_limit"
++        lines = (Path(td) / "events.jsonl").read_text().splitlines()
++        assert len(lines) == 1  # the limit never lets an extra event through
++
++
++def test_refuses_existing_evidence_file() -> None:
++    with tempfile.TemporaryDirectory() as td:
++        ev = Path(td) / "events.jsonl"
++        ev.write_text('{"keep":"me"}\n')
++        before = ev.read_bytes()
++        cfg = PilotConfig(exe_path=EXE_PATH, out_dir=Path(td), run_id="t", mode="wrapper")
++        logger = S2EventLogger(run_id="t", out_path=ev, max_events=5)
++        _expect(SafetyViolation, S2PilotRunner, cfg, MockMCPClient(), attribution_map=CallerAttributionMap.load(), logger=logger)
++        assert ev.read_bytes() == before
++
++
++def test_session_success_anchors_and_graceful_quit() -> None:
++    with tempfile.TemporaryDirectory() as td:
++        runner, client, _ = _session_runner(td, mode="anchors")
++        pts = make_default_points()
++        _queue_hit(client, pts["rng_init"], _regs(0x341C, 0x0004), stack=(0x2BC4, 0x01E3))
++        _queue_hit(client, pts["post_init_return"], _regs(0x2BC4, 0x01E3), stack=(0x2BC4, 0x01E3))
++        res = runner.run_polling_session(max_polls=2)
++        assert res["status"] == "ok" and res["live_runtime_executed"] is False
++        assert [e["bp_id"] for e in res["events"]] == ["rng_init", "post_init_return"]
++        assert runner.state.anchors_confirmed is True
++        assert client.quit_called is True and res["quit"]["status"] == "quit"
++        assert [c["method"] for c in client.calls][-1] == "quit"
++        sent = [c["command"] for c in client.calls if c["method"] == "exec"]
++        assert sent == ["BP 341C:0004", "BP 2BC4:01E3"]
++        assert client.blocked == []
++
++
++def test_session_unexpected_stop_resumes_then_stops_at_max_polls() -> None:
++    with tempfile.TemporaryDirectory() as td:
++        runner, client, _ = _session_runner(td, mode="wrapper")
++        for _ in range(3):
++            client.responses.setdefault("ev", []).append(_ev(_regs(0x1234, 0x0000)))
++        res = runner.run_polling_session(max_polls=3)
++        assert res["status"] == "ok" and res["events"] == []
++        assert res["stopped_reason"] == "max_polls"
++        assert client.quit_called and sum(1 for c in client.calls if c["method"] == "run") == 3
++
++
++def test_session_mcp_error_still_quits() -> None:
++    for where in ("ev", "memread", "run", "break", "ping"):
++        with tempfile.TemporaryDirectory() as td:
++            runner, client, _ = _session_runner(td, mode="wrapper")
++            w = make_default_points()["rng_wrapper"]
++            if where == "ev":
++                client.responses["ev"] = [ConnectionError("socket closed")]
++            elif where == "memread":
++                client.responses["ev"] = [_ev(_regs(0x341C, 0x048B))]
++                client.responses["memread"] = [TimeoutError("timeout")]
++            else:
++                client.responses[where] = [ConnectionError("socket closed")]
++            res = runner.run_polling_session(max_polls=1)
++            assert res["status"] == "error" and "MCPError" in res["error"], (where, res)
++            assert res["stopped_reason"] == "mcp_error", where
++            assert client.quit_called is True, where
++
++
++def test_session_malformed_responses_are_mcp_errors() -> None:
++    with tempfile.TemporaryDirectory() as td:
++        runner, client, _ = _session_runner(td, mode="wrapper")
++        client.responses["ev"] = [MockResponse(ok=True, lines=["garbage"])]
++        res = runner.run_polling_session(max_polls=1)
++        assert res["status"] == "error" and res["stopped_reason"] == "mcp_error" and client.quit_called
++    with tempfile.TemporaryDirectory() as td:
++        runner, client, _ = _session_runner(td, mode="wrapper")
++        bad = _regs(0x341C, 0x048B); bad["AX"] = 0x10000
++        client.responses["ev"] = [_ev(bad)]
++        res = runner.run_polling_session(max_polls=1)
++        assert res["status"] == "error" and client.quit_called
++
++
++def test_session_gate_failure_logs_and_quits() -> None:
++    with tempfile.TemporaryDirectory() as td:
++        runner, client, _ = _session_runner(td, mode="wrapper")
++        w = make_default_points()["rng_wrapper"]
++        client.responses["ev"] = [_ev(_regs(0x341C, 0x048B))]
++        client.responses["memread"] = [_memread_bytes(b"\x90" * len(w.expected_bytes))]  # wrong bytes at BP address
++        res = runner.run_polling_session(max_polls=2)
++        assert res["status"] == "error" and "bytes_match" in res["error"]
++        assert res["stopped_reason"] == "gate_failure" and client.quit_called
++        lines = (Path(td) / "events.jsonl").read_text().splitlines()
++        assert len(lines) == 1 and json.loads(lines[0])["expected_runtime_confirmed"] is False
++        assert sum(1 for c in client.calls if c["method"] == "memread") == 1  # no stack/RNG reads after failure
++
++
++def test_session_quit_failure_reported_not_masked() -> None:
++    with tempfile.TemporaryDirectory() as td:
++        runner, client, _ = _session_runner(td, mode="wrapper")
++        client.responses["ev"] = [_ev(_regs(0x1234, 0))]
++        client.responses["quit"] = [ConnectionError("eof before ack")]
++        res = runner.run_polling_session(max_polls=1)
++        assert res["status"] == "ok" and res["quit"]["status"] == "quit_failed"
++        assert any("quit failed" in e for e in runner.state.errors)
++
++
++def test_session_time_limit_quits() -> None:
++    with tempfile.TemporaryDirectory() as td:
++        t = {"v": 0.0}
++        def now():
++            t["v"] += 10.0
++            return t["v"]
++        runner, client, _ = _session_runner(td, mode="wrapper", max_wall_seconds=5.0, now_fn=now)
++        res = runner.run_polling_session(max_polls=5)
++        assert res["status"] == "error" and res["stopped_reason"] == "time_limit" and client.quit_called
++
++
++def test_session_never_sends_forbidden_commands() -> None:
++    with tempfile.TemporaryDirectory() as td:
++        runner, client, _ = _session_runner(td, mode="r250_step")
++        pts = make_default_points()
++        _queue_hit(client, pts["rng_step"], _regs(0x341C, 0x0099))
++        runner.run_polling_session(max_polls=1)
++        sent = {c["command"].split()[0] for c in client.calls if c["method"] == "exec"}
++        assert sent <= {"BP", "BPLIST", "EV", "MEMREAD", "RUN", "QUIT"}
++        assert client.blocked == []
++
++
++def test_cli_refuses_real_connection_and_stays_offline() -> None:
++    _expect(SystemExit, runner_main, ["--allow-real-connection", "--mock"]) if False else None
++    try:
++        runner_main(["--allow-real-connection"])
++        raise AssertionError("expected SafetyViolation")
++    except SafetyViolation:
++        pass
++    assert runner_main(["--mode", "wrapper"]) == 0
++
++
++
++# ----------------------------------------------------------------------------- review-fix tests (S1,S3,M1,M3)
++class _FakeLiveClient:
++    """Stand-in for a real harness adapter: has the whole client surface but is NOT the trusted mock."""
++    def __init__(self):
++        self.calls = []
++    def ping(self): self.calls.append("ping")
++    def break_(self): self.calls.append("break")
++    def run(self): self.calls.append("run")
++    def ev(self, names): self.calls.append("ev")
++    def memread(self, seg, off, length): self.calls.append("memread")
++    def exec(self, command): self.calls.append(("exec", command))
++    def quit(self): self.calls.append("quit")
++
++
++def test_s1_runner_rejects_non_mock_client() -> None:
++    with tempfile.TemporaryDirectory() as td:
++        cfg = PilotConfig(exe_path=EXE_PATH, out_dir=Path(td), run_id="t", mode="wrapper")
++        fake = _FakeLiveClient()
++        e = _expect(SafetyViolation, S2PilotRunner, cfg, fake, attribution_map=CallerAttributionMap.load())
++        assert "MockMCPClient" in str(e)
++        assert fake.calls == []  # nothing was touched
++        class SubMock(MockMCPClient):  # even a subclass is allowed only because it IS the mock type; plain duck types are not
++            pass
++        S2PilotRunner(cfg, SubMock(), attribution_map=CallerAttributionMap.load())
++
++
++def test_s1_config_mutation_after_construction_is_blocked() -> None:
++    with tempfile.TemporaryDirectory() as td:
++        runner, client, _ = _mk_runner(Path(td), mode="wrapper")
++        runner.config.mock_mode = False
++        _expect(SafetyViolation, runner.arm_breakpoints)
++        runner.config.mock_mode = True
++        runner.config.allow_real_connection = True
++        _expect(SafetyViolation, runner._exec, "BPLIST")
++        _expect(SafetyViolation, runner.graceful_quit_mock)
++        assert client.calls == [] and client.quit_called is False
++
++
++def test_s3_gates_cannot_be_disabled() -> None:
++    kw = dict(exe_path=EXE_PATH, out_dir=Path("/tmp/x"))
++    for flag in ("require_bytes_match", "require_ds_match", "require_csip_match", "require_load_seg_match"):
++        e = _expect(SafetyViolation, PilotConfig, **{flag: False}, **kw)
++        assert flag in str(e)
++    # even if someone flips a flag AFTER construction the gate result does not change
++    with tempfile.TemporaryDirectory() as td:
++        runner, client, _ = _mk_runner(Path(td), mode="wrapper")
++        runner.config.require_bytes_match = False
++        runner.config.require_ds_match = False
++        w = make_default_points()["rng_wrapper"]
++        e = _expect(GateFailure, runner.observe_hit, w, regs=_regs(0x341C, 0x048B, ds=0x1111), code_bytes=b"\x90" * 32)
++        assert "bytes_match" in str(e) and "ds_match" in str(e)
++        events = [json.loads(l) for l in (Path(td) / "events.jsonl").read_text().splitlines()]
++        assert events[0]["expected_runtime_confirmed"] is False
++
++
++def test_s3_confirmation_and_gate_export() -> None:
++    with tempfile.TemporaryDirectory() as td:
++        runner, client, _ = _mk_runner(Path(td), mode="anchors")
++        pts = make_default_points()
++        _queue_stack_return(client, 0x2BC4, 0x01E3); _queue_rng_state(client)
++        ev = runner.observe_hit(pts["rng_init"], regs=_regs(0x341C, 0x0004), code_bytes=pts["rng_init"].expected_bytes)
++        assert ev["expected_runtime_confirmed"] is True and ev["confirmation_scope"] == "this_hit_this_run_only"
++        assert ev["gate"] == {"csip_match": True, "bytes_match": True, "ds_match": True, "load_seg_match": True, "return_match": True}
++        # post_init_return: nothing to verify on the stack -> NO return_match entry at all (was a fake True)
++        client.responses.setdefault("memread", []).extend([_memread_bytes(b"\0\0\0\0")] + [_memread_bytes(b"\0\0")] * 3)
++        ev2 = runner.observe_hit(pts["post_init_return"], regs=_regs(0x2BC4, 0x01E3), code_bytes=pts["post_init_return"].expected_bytes)
++        assert "return_match" not in ev2["gate"] and "return_match" not in ev2["gate_detail"]
++        assert ev2["expected_runtime_confirmed"] is True  # four gates passed for this hit only
++
++
++def test_s3_failed_event_exports_every_gate() -> None:
++    with tempfile.TemporaryDirectory() as td:
++        runner, client, _ = _mk_runner(Path(td), mode="wrapper")
++        w = make_default_points()["rng_wrapper"]
++        bad = _regs(0x341C, 0x048B); bad["SS"] = 0x66DE
++        _expect(GateFailure, runner.observe_hit, w, regs=bad, code_bytes=w.expected_bytes)
++        ev = json.loads((Path(td) / "events.jsonl").read_text().splitlines()[0])
++        assert ev["gate"]["load_seg_match"] is False and ev["gate"]["bytes_match"] is True
++        assert ev["expected_runtime_confirmed"] is False
++
++
++def test_m1_wall_clock_window_not_reset_per_hit() -> None:
++    with tempfile.TemporaryDirectory() as td:
++        t = {"v": 0.0}
++        runner, client, _ = _mk_runner(Path(td), mode="wrapper", max_wall_seconds=5.0, now_fn=lambda: t["v"])
++        w = make_default_points()["rng_wrapper"]
++        _queue_stack_return(client, 0x1967, 0x00F2); _queue_rng_state(client)
++        runner.observe_hit(w, regs=_regs(0x341C, 0x048B), code_bytes=w.expected_bytes)  # window opens at t=0
++        t["v"] = 100.0
++        e = _expect(GateFailure, runner.observe_hit, w, regs=_regs(0x341C, 0x048B), code_bytes=w.expected_bytes)
++        assert "time limit" in str(e) and runner.state.stopped_reason == "time_limit"
++
++
++def test_m1_no_seq_gap_after_rejected_event() -> None:
++    with tempfile.TemporaryDirectory() as td:
++        runner, client, logger = _mk_runner(Path(td), mode="wrapper")
++        w = make_default_points()["rng_wrapper"]
++        runner._caller_for_hit = lambda *a, **k: {"match_status": "exact"}  # invalid: exact without identity
++        _queue_stack_return(client, 0x1967, 0x00F2); _queue_rng_state(client)
++        _expect(ValueError, runner.observe_hit, w, regs=_regs(0x341C, 0x048B), code_bytes=w.expected_bytes)
++        assert logger.seq == 0 and logger.events_written == 0
++        del runner._caller_for_hit
++        _queue_stack_return(client, 0x1967, 0x00F2); _queue_rng_state(client)
++        ev = runner.observe_hit(w, regs=_regs(0x341C, 0x048B), code_bytes=w.expected_bytes)
++        assert ev["seq"] == 1 and logger.seq == 1
++
++
++def _script_hit(spec, regs, code=None):
++    return {"bp_id": spec.bp_id, "regs": regs, "code_hex": (spec.expected_bytes if code is None else code).hex()}
++
++
++def test_m3_run_mock_script_success_quits() -> None:
++    with tempfile.TemporaryDirectory() as td:
++        runner, client, _ = _session_runner(td, mode="wrapper")
++        w = make_default_points()["rng_wrapper"]
++        _queue_stack_return(client, 0x1967, 0x00F2); _queue_rng_state(client)
++        res = runner.run_mock_script([_script_hit(w, _regs(0x341C, 0x048B))])
++        assert res["status"] == "ok" and len(res["events"]) == 1 and res["live_runtime_executed"] is False
++        assert res["quit"]["status"] == "quit" and client.quit_called is True
++        assert [c["command"] for c in client.calls if c["method"] == "exec"] == ["BP 341C:048B"]
++
++
++def test_m3_run_mock_script_failure_quits_and_reraises() -> None:
++    with tempfile.TemporaryDirectory() as td:
++        runner, client, _ = _session_runner(td, mode="wrapper")
++        w = make_default_points()["rng_wrapper"]
++        e = _expect(GateFailure, runner.run_mock_script, [_script_hit(w, _regs(0x341C, 0x048B), code=b"\x90" * 32)])
++        assert "bytes_match" in str(e) and client.quit_called is True
++        assert runner.state.stopped_reason == "gate_failure"
++    with tempfile.TemporaryDirectory() as td:  # unknown bp id in the script
++        runner, client, _ = _session_runner(td, mode="wrapper")
++        _expect(PilotError, runner.run_mock_script, [{"bp_id": "nope", "regs": _regs(1, 1), "code_hex": "00"}])
++        assert client.quit_called is True
++
++
++def test_m3_sha_mismatch_stops_before_any_exec_and_quits() -> None:
++    with tempfile.TemporaryDirectory() as td:
++        runner, client, _ = _session_runner(td, mode="wrapper")
++        runner.config.expected_exe_sha256 = DEFAULT_EXE_SHA256  # stand-in file does not match
++        _expect(GateFailure, runner.run_mock_script, [])
++        assert [c for c in client.calls if c["method"] == "exec"] == [] and client.quit_called is True
++        runner2, client2, _ = _session_runner(td + "/b", mode="wrapper")
++        runner2.config.expected_exe_sha256 = DEFAULT_EXE_SHA256
++        res = runner2.run_polling_session(max_polls=1)
++        assert res["status"] == "error" and "SHA256 mismatch" in res["error"] and client2.quit_called
++        assert [c for c in client2.calls if c["method"] == "exec"] == []
++
++
++def test_m3_failed_bp_arming_is_an_error() -> None:
++    with tempfile.TemporaryDirectory() as td:
++        runner, client, _ = _session_runner(td, mode="wrapper")
++        client.responses["exec"] = [MockResponse(ok=False, lines=["ERR no such breakpoint"])]
++        res = runner.run_polling_session(max_polls=1)
++        assert res["status"] == "error" and res["stopped_reason"] == "mcp_error" and client.quit_called
++        assert not any(c["method"] == "run" for c in client.calls)  # never resumed the guest with no BP armed
++
++
+ def main() -> int:
+     tests = [
+         test_successful_init_gate,
+@@ -359,6 +828,38 @@
+         test_no_write_commands,
+         test_no_real_dosbox_connection,
+         test_mode_separation,
++        test_allowlist_accepts_only_read_only_commands,
++        test_mock_client_blocks_write_commands_and_records_them,
++        test_runner_exec_wrapper_blocks_writes,
++        test_memread_bounds_guard,
++        test_config_validation_at_construction,
++        test_exe_sha256_gate,
++        test_unknown_or_inactive_bp_hit_rejected,
++        test_gate_failure_logs_event_without_attribution_or_guest_reads,
++        test_init_return_mismatch_fails,
++        test_unknown_and_ambiguous_never_assign_caller,
++        test_total_hit_and_event_limits,
++        test_refuses_existing_evidence_file,
++        test_session_success_anchors_and_graceful_quit,
++        test_session_unexpected_stop_resumes_then_stops_at_max_polls,
++        test_session_mcp_error_still_quits,
++        test_session_malformed_responses_are_mcp_errors,
++        test_session_gate_failure_logs_and_quits,
++        test_session_quit_failure_reported_not_masked,
++        test_session_time_limit_quits,
++        test_session_never_sends_forbidden_commands,
++        test_cli_refuses_real_connection_and_stays_offline,
++        test_s1_runner_rejects_non_mock_client,
++        test_s1_config_mutation_after_construction_is_blocked,
++        test_s3_gates_cannot_be_disabled,
++        test_s3_confirmation_and_gate_export,
++        test_s3_failed_event_exports_every_gate,
++        test_m1_wall_clock_window_not_reset_per_hit,
++        test_m1_no_seq_gap_after_rejected_event,
++        test_m3_run_mock_script_success_quits,
++        test_m3_run_mock_script_failure_quits_and_reraises,
++        test_m3_sha_mismatch_stops_before_any_exec_and_quits,
++        test_m3_failed_bp_arming_is_an_error,
+     ]
+     failures = []
+     for t in tests:
