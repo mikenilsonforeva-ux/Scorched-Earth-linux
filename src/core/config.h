@@ -26,6 +26,8 @@ struct Settings {
     int airViscosity = 0;        // 0..20
     int suspendDirt = 0;         // 0..100 %
     bool tanksFall = true;
+    int firingDelay = 100;       // legacy Scorched Earth timing: projectile / firing effects
+    int fallingDelay = 10;       // legacy Scorched Earth timing: terrain and tank falling
     int bordersExtend = 75;
     Walls walls = Walls::Wrap;
     Sky sky = Sky::Random;
