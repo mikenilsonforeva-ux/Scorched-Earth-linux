@@ -2,6 +2,8 @@
 #include "../src/core/game.h"
 #include <cstdio>
 #include <cstdlib>
+#include <cerrno>
+#include <cstring>
 #include <dirent.h>
 using namespace se;
 
@@ -25,7 +27,12 @@ static int solidCount(const Terrain& t) { int n = 0; for (auto c : t.cell) n += 
 
 static void testMtn() {
     std::printf("[mtn] decoding all original .MTN files\n");
-    DIR* d = opendir((assets + "/mountains").c_str());
+    const std::string mountainDir = assets + "/mountains";
+    DIR* d = opendir(mountainDir.c_str());
+    if (!d) {
+        CHECK(false, "cannot open %s: %s", mountainDir.c_str(), std::strerror(errno));
+        return;
+    }
     int n = 0;
     while (auto* e = readdir(d)) {
         std::string f = e->d_name;
@@ -75,7 +82,7 @@ static void testBallistics() {
     g.roundWalls = Walls::None; g.phys.walls = Walls::None;
     auto L0 = g.predict(20, 329, 45, 600, -1);
     // analytic: v=330 px/s, g=200 -> range = v^2*sin(90)/g (to same height) = 544 px
-    CHECK(std::fabs((L0.x - 20) - 544) < 25, "range %f", L0.x - 100);
+    CHECK(std::fabs((L0.x - 20) - 544) < 25, "range %f", L0.x - 20);
     g.phys.windAccel = 16;   // wind pushes right
     auto L1 = g.predict(20, 329, 45, 600, -1);
     CHECK(L1.x > L0.x + 10, "wind carries the shot right: %f vs %f", L1.x, L0.x);
