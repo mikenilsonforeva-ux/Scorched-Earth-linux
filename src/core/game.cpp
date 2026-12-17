@@ -295,6 +295,13 @@ void Game::tankFall() {
 
 // ---------------------------------------------------------------- main tick
 void Game::tick() {
+    // Firing Delay controls the projectile clock. Falling Delay has its own
+    // clock so changing one never silently changes the other.
+    fallingAccum += float(std::clamp(set.firingDelay, 1, 1000)) /
+                    (10.0f * float(std::clamp(set.fallingDelay, 1, 1000)));
+    int fallSteps = int(fallingAccum);
+    fallingAccum -= float(fallSteps);
+
     switch (state) {
     case State::Projectiles: {
         size_t n = projs.size();   // newly spawned children are stepped next tick
@@ -304,24 +311,29 @@ void Game::tick() {
             projs[i] = std::move(cur);
         }
         projs.erase(std::remove_if(projs.begin(), projs.end(), [](const Proj& p) { return p.life < 0 && p.life <= -999000; }), projs.end());
-        stepFluids();
-        tankFall();
+        for (int i = 0; i < fallSteps; ++i) {
+            stepFluids();
+            tankFall();
+        }
         flightTime += PhysParams::DT;
         if (projs.empty() && fluids.empty()) { state = State::Settling; settleTicks = 0; }
         break;
     }
     case State::Settling: {
-        bool moved = false;
         bool suspend = set.suspendDirt > 0 && !disruptNow && rng.uni() * 100 < set.suspendDirt && settleTicks == 0 && (dirtSuspended = true);
         if (settleTicks == 0 && !suspend) dirtSuspended = false;
         if (disruptNow) { terrain.settleAll(); disruptNow = false; dirtSuspended = false; }
-        if (!dirtSuspended) { moved |= terrain.settleStep(); moved |= terrain.settleStep(); }
-        tankFall();
-        for (auto& t : tanks) moved |= (t.alive && t.falling);
-        if (!fluids.empty()) { stepFluids(); moved = true; }
-        settleTicks = moved ? 1 : settleTicks + 1;
-        if (!moved && settleTicks > 18) {
-            if (state == State::Settling) endTurnChecks();
+        for (int i = 0; i < fallSteps; ++i) {
+            bool moved = false;
+            if (!dirtSuspended) { moved |= terrain.settleStep(); moved |= terrain.settleStep(); }
+            tankFall();
+            for (auto& t : tanks) moved |= (t.alive && t.falling);
+            if (!fluids.empty()) { stepFluids(); moved = true; }
+            settleTicks = moved ? 1 : settleTicks + 1;
+            if (!moved && settleTicks > 18) {
+                if (state == State::Settling) endTurnChecks();
+                break;
+            }
         }
         break;
     }
@@ -349,9 +361,11 @@ void Game::endTurnChecks() {
 }
 
 void Game::update(float realDt) {
-    for (auto& e : effects) e.age += realDt;
+    const float firingRate = 100.0f / float(std::clamp(set.firingDelay, 1, 1000));
+    const float firingDt = realDt * firingRate;
+    for (auto& e : effects) e.age += firingDt;
     effects.erase(std::remove_if(effects.begin(), effects.end(), [](const Effect& e) { return e.age >= e.life; }), effects.end());
-    for (auto& p : particles) { p.life -= realDt; p.vy += 260 * realDt; p.x += p.vx * realDt; p.y += p.vy * realDt; }
+    for (auto& p : particles) { p.life -= firingDt; p.vy += 260 * firingDt; p.x += p.vx * firingDt; p.y += p.vy * firingDt; }
     particles.erase(std::remove_if(particles.begin(), particles.end(), [](const Particle& p) { return p.life <= 0; }), particles.end());
     for (auto& t : tanks) t.flash = std::max(0.0f, t.flash - realDt);
     wallFlash = std::max(0.0f, wallFlash - realDt);
@@ -360,7 +374,7 @@ void Game::update(float realDt) {
         if (aiThink <= 0) aiAct();
     }
     if (state == State::Projectiles || state == State::Settling || state == State::TurnDelay) {
-        float speed = timeScale * (fast && aliveCount() > 0 && [&] { for (size_t i = 0; i < tanks.size(); i++) if (tanks[i].alive && players[i].ai == AiType::Human) return false; return true; }() ? 4.0f : 1.0f);
+        float speed = timeScale * firingRate * (fast && aliveCount() > 0 && [&] { for (size_t i = 0; i < tanks.size(); i++) if (tanks[i].alive && players[i].ai == AiType::Human) return false; return true; }() ? 4.0f : 1.0f);
         accum += realDt * speed;
         int steps = 0;
         while (accum >= PhysParams::DT && steps < 400) { tick(); accum -= PhysParams::DT; steps++; }
