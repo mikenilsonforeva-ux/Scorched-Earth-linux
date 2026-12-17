@@ -235,6 +235,115 @@ def test_logger_rejects_existing_file_and_runid_seq_mismatch() -> None:
             assert "seq" in str(e)
 
 
+def test_logger_partial_write_rollback_restores_file() -> None:
+    with tempfile.TemporaryDirectory() as td:
+        out = Path(td) / "events.jsonl"
+        logger = S2EventLogger(run_id="run_test", out_path=out, max_events=10)
+        logger.log_event(_sample_event(seq=logger.next_seq()))
+        before = out.read_bytes()
+        real_open = Path.open
+
+        class PartialWriter:
+            def __init__(self, f):
+                self.f = f
+            def write(self, s):
+                # write a partial fragment then fail
+                n = self.f.write(s[:10])
+                self.f.flush()
+                raise OSError("disk full mid-write")
+            def flush(self):
+                return self.f.flush()
+            def __enter__(self):
+                self.f.__enter__()
+                return self
+            def __exit__(self, exc_type, exc, tb):
+                return self.f.__exit__(exc_type, exc, tb)
+
+        def fake_open(self, mode="r", *a, **k):
+            f = real_open(self, mode, *a, **k)
+            if self == out and "a" in mode:
+                return PartialWriter(f)
+            return f
+
+        Path.open = fake_open  # type: ignore
+        try:
+            try:
+                logger.log_event(_sample_event(seq=logger.next_seq()))
+                assert False, "expected OSError"
+            except OSError as e:
+                assert "disk full" in str(e)
+        finally:
+            Path.open = real_open  # type: ignore
+
+        after = out.read_bytes()
+        assert after == before
+        assert logger.events_written == 1
+        assert logger.seq == 1
+        # next write works and file remains valid JSONL
+        logger.log_event(_sample_event(seq=logger.next_seq()))
+        lines = out.read_text().strip().splitlines()
+        assert len(lines) == 2
+        assert [json.loads(l)["seq"] for l in lines] == [1, 2]
+
+
+def test_logger_failed_rollback_fails_closed() -> None:
+    with tempfile.TemporaryDirectory() as td:
+        out = Path(td) / "events.jsonl"
+        logger = S2EventLogger(run_id="run_test", out_path=out, max_events=10)
+        logger.log_event(_sample_event(seq=logger.next_seq()))
+        real_open = Path.open
+        state = {"partial": False}
+
+        class PartialWriter:
+            def __init__(self, f):
+                self.f = f
+            def write(self, s):
+                n = self.f.write(s[:10])
+                self.f.flush()
+                state["partial"] = True
+                raise OSError("disk full mid-write")
+            def flush(self):
+                return self.f.flush()
+            def __enter__(self):
+                self.f.__enter__()
+                return self
+            def __exit__(self, exc_type, exc, tb):
+                return self.f.__exit__(exc_type, exc, tb)
+
+        def fake_open(self, mode="r", *a, **k):
+            if self == out and "r+b" in mode and state["partial"]:
+                raise OSError("truncate failed")
+            f = real_open(self, mode, *a, **k)
+            if self == out and "a" in mode:
+                return PartialWriter(f)
+            return f
+
+        Path.open = fake_open  # type: ignore
+        try:
+            try:
+                logger.log_event(_sample_event(seq=logger.next_seq()))
+                assert False, "expected fail-closed error"
+            except RuntimeError as e:
+                msg = str(e)
+                assert "fail-closed" in msg
+                assert "rollback failed" in msg
+        finally:
+            Path.open = real_open  # type: ignore
+
+        assert logger._failed_closed is True
+        assert logger.closed is True
+        assert logger.events_written == 1
+        # no further writes allowed
+        try:
+            logger.log_event(_sample_event(seq=2))
+            assert False, "expected fail-closed rejection"
+        except RuntimeError as e:
+            assert "fail-closed" in str(e) or "logger is closed" in str(e)
+        # file contains original valid line plus partial bytes (cannot be trusted/repaired) but logger blocks further appends
+        content = out.read_bytes()
+        assert content.startswith(b'{"ts_utc"')
+
+
 def test_validation_rejects_bad_event() -> None:
     bad = _sample_event(seq=1)
     bad["hit"]["CS"] = 70000  # out of range
@@ -299,6 +408,8 @@ def main() -> int:
         test_raw_return_preserved,
         test_jsonl_and_event_limit,
         test_logger_rejects_existing_file_and_runid_seq_mismatch,
+        test_logger_partial_write_rollback_restores_file,
+        test_logger_failed_rollback_fails_closed,
         test_validation_rejects_bad_event,
         test_runtime_static_conversion_roundtrip,
     ]

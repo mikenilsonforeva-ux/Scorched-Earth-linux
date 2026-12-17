@@ -218,6 +218,26 @@ def test_wrong_load_seg() -> None:
             assert False, "expected gate failure"
         except GateFailure as e:
             assert "load_seg" in str(e).lower()
+        # gate failure event must be written with required fields
+        events = [json.loads(l) for l in (Path(td)/"events.jsonl").read_text().splitlines()]
+        assert len(events) == 1
+        ev = events[0]
+        assert ev["gate"]["load_seg_match"] is False
+        assert ev["expected_runtime_confirmed"] is False
+        assert ev["gate_detail"]["load_seg_match"] is False
+        # no stack/RNG reads on load_seg gate failure
+        assert not any(c.get("method") == "memread" for c in client.calls)
+        assert "stack_return" not in ev
+        assert "rng_state" not in ev
+        # runner state reflects stop and no new events accepted
+        assert runner.state.stopped_reason == "gate_failure"
+        assert any("load_seg" in err.lower() for err in runner.state.errors)
+        try:
+            runner.observe_hit(w, regs=_regs(0x341C, 0x048B), code_bytes=w.expected_bytes)
+            assert False, "expected refusal after gate failure"
+        except PilotError as e:
+            assert "refusing new events" in str(e)
+        assert len((Path(td)/"events.jsonl").read_text().splitlines()) == 1
 
 
 def test_hit_limit_exceeded() -> None:
@@ -238,15 +258,16 @@ def test_hit_limit_exceeded() -> None:
         assert logger.events_written == 1
         assert runner.state.total_hits == 1
         assert runner.state.hits_per_bp["rng_wrapper"] == 1
-        # rejected hit must not create a gap/extra event
+        assert runner.state.stopped_reason == "limit_exceeded"
+        # rejected hit must not create a gap/extra event; runner is stopped
         _queue_stack_return(client, 0x1967, 0x00F2); _queue_rng_state(client)
-        # still blocked
         try:
             runner.observe_hit(w, regs=_regs(0x341C, 0x048B), code_bytes=w.expected_bytes)
-            assert False, "expected limit failure"
-        except GateFailure:
-            pass
+            assert False, "expected refusal after limit stop"
+        except PilotError as e:
+            assert "refusing new events" in str(e)
         assert logger.events_written == 1
+        assert runner.state.total_hits == 1
 
     # total hits boundary N=2 allows 2 then rejects 3rd
     with tempfile.TemporaryDirectory() as td:
@@ -263,6 +284,7 @@ def test_hit_limit_exceeded() -> None:
             assert "total hit limit exceeded" in str(e)
         assert logger.events_written == 2
         assert runner.state.total_hits == 2
+        assert runner.state.stopped_reason == "limit_exceeded"
 
 
 def test_time_limit_exceeded() -> None:
@@ -287,6 +309,35 @@ def test_time_limit_exceeded() -> None:
         assert runner.state.total_hits == 1
 
 
+def test_wall_clock_limit_persists_without_start_mono() -> None:
+    with tempfile.TemporaryDirectory() as td:
+        t = {"v": 0.0}
+        def now():
+            return t["v"]
+        runner, client, logger = _mk_runner(Path(td), mode="wrapper", max_wall_seconds=5.0, now_fn=now)
+        w = make_default_points()["rng_wrapper"]
+        t["v"] = 1.0
+        _queue_stack_return(client, 0x1967, 0x00F2); _queue_rng_state(client)
+        ev1 = runner.observe_hit(w, regs=_regs(0x341C, 0x048B), code_bytes=w.expected_bytes)  # sets run start to 1.0
+        assert ev1["seq"] == 1
+        t["v"] = 4.0
+        _queue_stack_return(client, 0x1967, 0x00F2); _queue_rng_state(client)
+        ev2 = runner.observe_hit(w, regs=_regs(0x341C, 0x048B), code_bytes=w.expected_bytes)  # still within 5s of start
+        assert ev2["seq"] == 2
+        t["v"] = 6.1
+        before_calls = len(client.calls)
+        try:
+            runner.observe_hit(w, regs=_regs(0x341C, 0x048B), code_bytes=w.expected_bytes)  # must NOT reset timer
+            assert False, "expected time limit failure"
+        except GateFailure as e:
+            assert "time limit exceeded" in str(e)
+        assert logger.events_written == 2
+        assert runner.state.total_hits == 2
+        assert runner.state.stopped_reason == "limit_exceeded"
+        # no memread happened for rejected hit
+        assert len([c for c in client.calls[before_calls:] if c.get("method") == "memread"]) == 0
+
+
 def test_mcp_error() -> None:
     with tempfile.TemporaryDirectory() as td:
         runner, client, logger = _mk_runner(Path(td), mode="wrapper")
@@ -309,6 +360,41 @@ def test_graceful_shutdown_protocol_mock() -> None:
         assert res["response"]["exit_code"] == 0
         assert client.quit_called is True
         assert any(c["method"] == "quit" for c in client.calls)
+
+
+def test_bp_arm_failure_stops_before_hits() -> None:
+    with tempfile.TemporaryDirectory() as td:
+        runner, client, logger = _mk_runner(Path(td), mode="wrapper")
+        # arm response reports failure
+        client.responses["exec"] = [MockResponse(ok=False, lines=["ERR BP"])]
+        client.responses["quit"] = [{"ok": True, "exit_code": 0, "mcp_eof": True}]
+        w = make_default_points()["rng_wrapper"]
+        hits = [{"bp_id":"rng_wrapper", "regs":_regs(0x341C,0x048B), "code_hex": w.expected_bytes.hex()}]
+        try:
+            runner.run_mock_script(hits)
+            assert False, "expected arm failure"
+        except PilotError as e:
+            assert "BP arm failed" in str(e)
+        assert client.quit_called is True
+        assert runner.state.stopped_reason == "bp_arm_failure"
+        assert logger.events_written == 0
+        assert not any(c.get("method") == "memread" for c in client.calls)
+
+
+def test_quit_failure_is_reported_not_masked() -> None:
+    with tempfile.TemporaryDirectory() as td:
+        runner, client, logger = _mk_runner(Path(td), mode="anchors")
+        # no hits; arm ok, quit fails
+        client.responses["exec"] = [MockResponse(ok=True), MockResponse(ok=True)]
+        client.responses["quit"] = [RuntimeError("quit failed")]
+        try:
+            runner.run_mock_script([])
+            assert False, "expected quit failure"
+        except PilotError as e:
+            assert "run failed" in str(e)
+        assert client.quit_called is True
+        assert runner.state.stopped_reason == "quit_failed"
+        assert any("quit_failed" in err for err in runner.state.errors)
 
 
 def test_mock_quit_on_error_and_no_post_error_events() -> None:
@@ -412,24 +498,16 @@ def test_memread_validation_before_client() -> None:
     assert check_memread_args(0x575B, 0xEC06, 2) == (0x575B, 0xEC06, 2)
 
     with tempfile.TemporaryDirectory() as td:
-        runner, client, _ = _mk_runner(Path(td), mode="wrapper")
-        before = len(client.calls)
-        try:
-            runner.client.memread(0x575B, 0xFFFF, 2)  # crosses boundary
-            # this direct call bypasses runner validation but MockMCPClient should still be safe in real design;
-            # key property is runner validates before its own memread calls:
-        except Exception:
-            pass
         # runner-initiated invalid read must not hit client
-        runner2, client2, _ = _mk_runner(Path(td + "/2"), mode="wrapper")
+        runner, client, _ = _mk_runner(Path(td), mode="wrapper")
         bad_regs = _regs(0x341C, 0x048B)
-        bad_regs["SP"] = 0xFFFF
+        bad_regs["SP"] = 0xFFFF  # 0xFFFF + 4 crosses segment boundary
         try:
-            runner2.read_stack_return(bad_regs)
+            runner.read_stack_return(bad_regs)
             assert False, "expected memread validation failure"
         except SafetyViolation:
             pass
-        assert not any(c.get("method") == "memread" for c in client2.calls)
+        assert not any(c.get("method") == "memread" for c in client.calls)
 
 
 
@@ -626,8 +704,11 @@ def main() -> int:
         test_wrong_load_seg,
         test_hit_limit_exceeded,
         test_time_limit_exceeded,
+        test_wall_clock_limit_persists_without_start_mono,
         test_mcp_error,
         test_graceful_shutdown_protocol_mock,
+        test_bp_arm_failure_stops_before_hits,
+        test_quit_failure_is_reported_not_masked,
         test_mock_quit_on_error_and_no_post_error_events,
         test_event_limit_blocks_next_event,
         test_no_write_commands,

@@ -218,6 +218,7 @@ class S2EventLogger:
     max_events: int = 10000
     seq: int = 0
     _closed: bool = False
+    _failed_closed: bool = False
     events_written: int = 0
     allow_append_existing_empty: bool = False
 
@@ -247,9 +248,12 @@ class S2EventLogger:
     def log_event(self, event: dict[str, Any]) -> dict[str, Any]:
         if self._closed:
             raise RuntimeError("logger is closed")
+        if self._failed_closed:
+            raise RuntimeError("logger is fail-closed after write/rollback failure")
         if self.events_written >= self.max_events:
             raise RuntimeError(f"event limit reached: {self.max_events}")
         reserved_seq = self.seq
+        original_size = self.out_path.stat().st_size if self.out_path.exists() else 0
         try:
             # enforce run_id/seq consistency before any write
             if event.get("run_id") != self.run_id:
@@ -260,15 +264,27 @@ class S2EventLogger:
                 raise ValueError("event.seq must equal events_written+1")
             validate_event(event)
             line = json.dumps(event, ensure_ascii=False, separators=(",", ":")) + "\n"
-            # Write only after full validation; rollback sequence on any failure.
+            # Write only after full validation; protect against partial writes.
             with self.out_path.open("a", encoding="utf-8") as f:
                 f.write(line)
                 f.flush()
-        except Exception:
-            # seq was already advanced by next_seq(); keep it consistent with events_written
-            # so callers cannot silently skip a sequence number after a failed write/validation.
+        except Exception as e:
+            # seq was already advanced by next_seq(); keep it consistent with events_written.
             if self.seq == reserved_seq and reserved_seq == self.events_written + 1:
                 self.seq = self.events_written
+            # Attempt to roll back partial bytes. If rollback fails, fail closed.
+            try:
+                current_size = self.out_path.stat().st_size if self.out_path.exists() else 0
+                if current_size != original_size:
+                    with self.out_path.open("r+b") as f:
+                        f.truncate(original_size)
+                        f.flush()
+            except Exception as rollback_err:
+                self._failed_closed = True
+                self._closed = True
+                raise RuntimeError(
+                    f"event write failed and rollback failed; logger is fail-closed: write={e!r}; rollback={rollback_err!r}"
+                ) from e
             raise
         self.events_written += 1
         return event

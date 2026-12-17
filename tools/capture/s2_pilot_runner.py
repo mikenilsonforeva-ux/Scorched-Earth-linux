@@ -392,6 +392,7 @@ class PilotState:
     hits_per_bp: dict[str, int] = field(default_factory=dict)
     stopped_reason: str | None = None
     errors: list[str] = field(default_factory=list)
+    run_start_mono: float | None = None
 
 
 class S2PilotRunner:
@@ -430,12 +431,16 @@ class S2PilotRunner:
             raise GateFailure(f"EXE SHA256 mismatch: expected {self.config.expected_exe_sha256} got {actual}")
         return actual
 
-    def verify_load_seg(self, regs: dict[str, int]) -> int:
+    def compute_load_seg(self, regs: dict[str, int]) -> tuple[int, int]:
         if self.config.expected_mz_ss is None:
             mz_ss = _mz_ss(self.config.exe_path)
         else:
             mz_ss = self.config.expected_mz_ss
         load_seg = (regs["SS"] - mz_ss) & 0xFFFF
+        return load_seg, mz_ss
+
+    def verify_load_seg(self, regs: dict[str, int]) -> int:
+        load_seg, _mz_ss = self.compute_load_seg(regs)
         if self.config.require_load_seg_match and load_seg != self.config.expected_load_seg:
             raise GateFailure(f"load_seg mismatch: expected 0x{self.config.expected_load_seg:04X} got 0x{load_seg:04X}")
         self.state.load_seg = load_seg
@@ -456,7 +461,14 @@ class S2PilotRunner:
         for spec in self.select_breakpoints():
             cmd = check_exec_command(f"BP {spec.expected_runtime_seg:04X}:{spec.expected_runtime_off:04X}")
             resp = self.client.exec(cmd)
-            armed.append({"bp_id": spec.bp_id, "cmd": cmd, "ok": getattr(resp, "ok", True)})
+            ok = getattr(resp, "ok", True)
+            entry = {"bp_id": spec.bp_id, "cmd": cmd, "ok": ok}
+            armed.append(entry)
+            if ok is not True:
+                msg = f"BP arm failed for {spec.bp_id}: {cmd}"
+                self.state.stopped_reason = "bp_arm_failure"
+                self.state.errors.append(msg)
+                raise PilotError(msg)
         return armed
 
     def _gate_checks(self, spec: BreakpointSpec, regs: dict[str, int], code_bytes: bytes, load_seg: int) -> dict[str, Any]:
@@ -556,6 +568,14 @@ class S2PilotRunner:
             self.logger.log_event(event)
         return event
 
+    def _ensure_run_start(self, start_mono: float | None = None) -> float:
+        # Fixed run start: once set, never reset. Explicit start_mono can only set
+        # the anchor on first use (for tests); later calls use the stored anchor so
+        # wall-clock boundary cannot be bypassed by omitting/changing start_mono.
+        if self.state.run_start_mono is None:
+            self.state.run_start_mono = self.now_fn() if start_mono is None else start_mono
+        return self.state.run_start_mono
+
     def _check_limits(self, bp_id: str, start_mono: float, *, next_per_bp: int, next_total: int, next_event: int) -> None:
         # Boundaries: 1 means only first hit/event allowed; N means N allowed, N+1 rejected.
         if self.now_fn() - start_mono > self.config.max_wall_seconds:
@@ -572,7 +592,9 @@ class S2PilotRunner:
 
     def observe_hit(self, spec: BreakpointSpec, *, regs: dict[str, int], code_bytes: bytes, start_mono: float | None = None) -> dict[str, Any]:
         """Evaluate one observed breakpoint hit (offline/mock). No DOSBox-X I/O inside."""
-        start_mono = self.now_fn() if start_mono is None else start_mono
+        if self.state.stopped_reason is not None:
+            raise PilotError(f"runner is stopped ({self.state.stopped_reason}); refusing new events")
+        start_mono = self._ensure_run_start(start_mono)
         self.config.validate()  # fail closed even if caller mutates config after construction
         regs = _u16_regs(regs)
 
@@ -580,22 +602,42 @@ class S2PilotRunner:
         next_total = self.state.total_hits + 1
         next_per_bp = self.state.hits_per_bp.get(spec.bp_id, 0) + 1
         next_event = (self.logger.events_written + 1) if self.logger is not None else next_total
-        self._check_limits(spec.bp_id, start_mono, next_per_bp=next_per_bp, next_total=next_total, next_event=next_event)
+        try:
+            self._check_limits(spec.bp_id, start_mono, next_per_bp=next_per_bp, next_total=next_total, next_event=next_event)
+        except GateFailure as e:
+            self.state.stopped_reason = "limit_exceeded"
+            self.state.errors.append(str(e))
+            raise
 
-        # Commit counters only after limit preflight passes.
-        self.state.total_hits = next_total
-        self.state.hits_per_bp[spec.bp_id] = next_per_bp
-
-        load_seg = self.verify_load_seg(regs)
+        # Compute load_seg first but treat mismatch as a gate failure event (no stack/RNG/caller reads).
+        load_seg, _mz_ss = self.compute_load_seg(regs)
         checks = self._gate_checks(spec, regs, code_bytes, load_seg)
+        if not checks["load_seg_match"]:
+            notes = f"GATE FAILURE: load_seg_match; load_seg=0x{load_seg:04X} expected=0x{self.config.expected_load_seg:04X}; {spec.note}"
+            event = self._emit_event(spec=spec, regs=regs, gate=checks, stack_return=None, caller={"match_status":"not_applicable","reason":"gate_failed_before_stack_read"}, rng_state=None, notes=notes)
+            # Commit counters only after event was emitted/recorded.
+            self.state.total_hits = next_total
+            self.state.hits_per_bp[spec.bp_id] = next_per_bp
+            self.state.stopped_reason = "gate_failure"
+            self.state.errors.append(notes)
+            raise GateFailure(notes)
+
+        self.state.load_seg = load_seg
+
         if not self._gate_mandatory_ok(checks):
             failed = [k for k, v in checks.items() if not v]
             notes = f"GATE FAILURE: {','.join(failed)}; {spec.note}"
             # Do NOT read stack/RNG or attribute caller after a failed gate.
             event = self._emit_event(spec=spec, regs=regs, gate=checks, stack_return=None, caller={"match_status":"not_applicable","reason":"gate_failed_before_stack_read"}, rng_state=None, notes=notes)
+            self.state.total_hits = next_total
+            self.state.hits_per_bp[spec.bp_id] = next_per_bp
             self.state.stopped_reason = "gate_failure"
             self.state.errors.append(notes)
             raise GateFailure(notes)
+
+        # All gates passed: commit counters before reads/logging of success event.
+        self.state.total_hits = next_total
+        self.state.hits_per_bp[spec.bp_id] = next_per_bp
 
         stack_return = self.read_stack_return(regs)
         rng_state = self.read_rng_state_metadata(load_seg)
@@ -630,13 +672,15 @@ class S2PilotRunner:
 
     def run_mock_script(self, hits: list[dict[str, Any]]) -> dict[str, Any]:
         """Run a fully offline mock script. No MCP, no DOSBox-X, no sockets."""
-        start = self.now_fn()
-        self.verify_exe_sha256()
-        # arm plan only in mock mode
-        arm_plan = self.arm_breakpoints()
-        results = []
+        start = self._ensure_run_start()
+        arm_plan: list[dict[str, Any]] = []
+        results: list[dict[str, Any]] = []
         quit_info = None
+        run_error: Exception | None = None
         try:
+            self.verify_exe_sha256()
+            # arm plan only in mock mode
+            arm_plan = self.arm_breakpoints()
             for hit in hits:
                 bp_id = hit.get("bp_id", "?")
                 spec = self.points.get(bp_id)
@@ -646,28 +690,44 @@ class S2PilotRunner:
                 next_total = self.state.total_hits + 1
                 next_per_bp = self.state.hits_per_bp.get(bp_id, 0) + 1
                 next_event = (self.logger.events_written + 1) if self.logger is not None else next_total
-                self._check_limits(bp_id, start, next_per_bp=next_per_bp, next_total=next_total, next_event=next_event)
+                try:
+                    self._check_limits(bp_id, start, next_per_bp=next_per_bp, next_total=next_total, next_event=next_event)
+                except GateFailure as e:
+                    self.state.stopped_reason = "limit_exceeded"
+                    self.state.errors.append(str(e))
+                    raise
                 results.append(self.process_mock_hit(hit, start_mono=start))
         except Exception as e:
+            run_error = e
             if self.state.stopped_reason is None:
                 self.state.stopped_reason = "error"
             self.state.errors.append(str(e))
-            raise
         finally:
             try:
                 quit_info = self.graceful_quit_mock()
             except Exception as e:
                 self.state.errors.append(f"quit_failed:{e}")
-        return {
-            "status": "ok",
+                if self.state.stopped_reason is None:
+                    self.state.stopped_reason = "quit_failed"
+
+        status = "ok" if (run_error is None and self.state.stopped_reason is None) else "error"
+        result = {
+            "status": status,
             "mode": self.config.mode,
             "active_bp_ids": self.active_bp_ids,
             "armed": arm_plan,
             "events": results,
             "stopped_reason": self.state.stopped_reason,
             "total_hits": self.state.total_hits,
+            "errors": list(self.state.errors),
             "quit": quit_info,
         }
+        if run_error is not None:
+            raise run_error
+        if status != "ok":
+            # Quit failure or other stop condition: explicit failure, not masked as ok.
+            raise PilotError(f"run failed: {self.state.stopped_reason}; errors={self.state.errors}")
+        return result
 
     def graceful_quit_mock(self) -> dict[str, Any]:
         """Mock-only shutdown protocol record."""
