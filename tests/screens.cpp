@@ -2,14 +2,16 @@
 #include "../src/app/app.h"
 #include <cstdio>
 #include <filesystem>
-using namespace se;\n\nstatic int screenshotFailures = 0;
+using namespace se;
+
+static int screenshotFailures = 0;
 
 static bool shot(App& a, const std::string& dir, const std::string& name) {
     a.draw();
     std::string p = dir + "/" + name + ".ppm";
     FILE* f = std::fopen(p.c_str(), "wb");
     if (!f) { std::perror(p.c_str()); screenshotFailures++; return false; }
-    if (std::fprintf(f, "P6\n%d %d\n255\n", a.ren.W, a.ren.H) < 0) { std::fclose(f); return false; }
+    if (std::fprintf(f, "P6\n%d %d\n255\n", a.ren.W, a.ren.H) < 0) { std::fclose(f); screenshotFailures++; return false; }
     for (int i = 0; i < a.ren.W * a.ren.H; i++) { uint32_t c = a.ren.px[i]; unsigned char b[3] = {(unsigned char)cr(c), (unsigned char)cg(c), (unsigned char)cb(c)}; if (std::fwrite(b, 1, 3, f) != 3) { std::fclose(f); screenshotFailures++; return false; } }
     const bool ok = std::ferror(f) == 0;
     if (std::fclose(f) != 0 || !ok) { screenshotFailures++; return false; }
