@@ -1,23 +1,30 @@
 // Scripted headless run of the full App (menus, shop, gameplay) that dumps screenshots as PPM.
 #include "../src/app/app.h"
 #include <cstdio>
+#include <filesystem>
 using namespace se;
 
-static void shot(App& a, const std::string& dir, const std::string& name) {
+static bool shot(App& a, const std::string& dir, const std::string& name) {
     a.draw();
     std::string p = dir + "/" + name + ".ppm";
     FILE* f = std::fopen(p.c_str(), "wb");
     std::fprintf(f, "P6\n%d %d\n255\n", a.ren.W, a.ren.H);
     for (int i = 0; i < a.ren.W * a.ren.H; i++) { uint32_t c = a.ren.px[i]; unsigned char b[3] = {(unsigned char)cr(c), (unsigned char)cg(c), (unsigned char)cb(c)}; std::fwrite(b, 1, 3, f); }
-    std::fclose(f);
+    const bool ok = std::ferror(f) == 0;
+    if (std::fclose(f) != 0) return false;
+    return ok;
 }
 static void key(App& a, Key k) { InputEvent e; e.type = InputEvent::KeyDown; e.key = k; a.event(e); InputEvent u = e; u.type = InputEvent::KeyUp; a.event(u); }
+static bool humanTurn(const App& a) { return a.game.current >= 0 && static_cast<size_t>(a.game.current) < a.game.players.size() && a.game.state == State::Aiming && a.game.players[a.game.current].ai == AiType::Human; }
 static void run(App& a, float sec) { for (float t = 0; t < sec; t += 1 / 60.0f) a.update(1 / 60.0f); }
 
 int main(int argc, char** argv) {
     std::string assets = argc > 1 ? argv[1] : "assets", out = argc > 2 ? argv[2] : "/tmp";
     GfxMode mode = argc > 3 && std::string(argv[3]) == "classic" ? GfxMode::Classic : GfxMode::Enhanced;
     std::string tag = mode == GfxMode::Classic ? "c_" : "e_";
+    std::error_code ec;
+    std::filesystem::create_directories(out, ec);
+    if (ec) { std::fprintf(stderr, "cannot create screenshot directory %s: %s\\n", out.c_str(), ec.message().c_str()); return 2; }
     App a(assets, "", 4242);
     a.cfg.s.gfx = mode; a.ren.setMode(mode);
     a.cfg.s.initialCash = 300000; a.cfg.s.numPlayers = 5; a.cfg.s.sky = Sky::Sunset; a.cfg.s.percentMountains = 100; a.cfg.s.rounds = 2;
@@ -39,7 +46,8 @@ int main(int argc, char** argv) {
     run(a, 0.1f);
     shot(a, out, tag + "06_play");
     // wait for the human turn, then fire
-    for (int i = 0; i < 4000 && !(a.game.state == State::Aiming && a.game.players[a.game.current].ai == AiType::Human); i++) a.update(1 / 60.0f);
+    for (int i = 0; i < 4000 && !humanTurn(a); i++) a.update(1 / 60.0f);
+    if (!humanTurn(a)) { std::printf("no human turn reached (screen %d state %d current %d)\\n", int(a.screen), int(a.game.state), a.game.current); return 1; }
     shot(a, out, tag + "07_aim");
     key(a, Key::T); shot(a, out, tag + "08_panel"); key(a, Key::Escape);
     key(a, Key::I); shot(a, out, tag + "09_inventory"); key(a, Key::Escape);
@@ -53,7 +61,7 @@ int main(int argc, char** argv) {
     }
     run(a, 2.0f);
     // let the AIs play for a while, screenshot mid-game
-    for (int f = 0; f < 60 * 25; f++) { a.update(1 / 60.0f); if (a.game.state == State::Aiming && a.game.players[a.game.current].ai == AiType::Human) key(a, Key::Space); }
+    for (int f = 0; f < 60 * 25; f++) { a.update(1 / 60.0f); if (humanTurn(a)) key(a, Key::Space); }
     shot(a, out, tag + "11_later");
     key(a, Key::F1); shot(a, out, tag + "12_system"); key(a, Key::Escape);
     for (auto& p : a.game.projs) std::printf(" proj item %d mode %d life %d x %.1f y %.1f vx %.1f vy %.1f own %d\n", p.item, int(p.mode), p.life, p.x, p.y, p.vx, p.vy, p.owner);
