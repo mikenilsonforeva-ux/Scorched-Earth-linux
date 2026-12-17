@@ -8,6 +8,12 @@ if(NOT CMAKE_BUILD_TYPE)
 endif()
 add_compile_options(-Wall -Wextra)
 
+option(ENABLE_SANITIZERS "Build with AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
+if(ENABLE_SANITIZERS AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+  add_compile_options(-fsanitize=address,undefined -fno-omit-frame-pointer)
+  add_link_options(-fsanitize=address,undefined)
+endif()
+
 # Everything except the window/audio device is SDL-free, so the simulation can be tested headless.
 add_library(scorched_core STATIC
   src/core/weapons.cpp src/core/config.cpp src/core/terrain.cpp src/core/physics.cpp
@@ -41,3 +47,5 @@ target_link_libraries(screens PRIVATE scorched_core)
 
 enable_testing()
 add_test(NAME core COMMAND core_test ${CMAKE_SOURCE_DIR}/assets)
+add_test(NAME screens COMMAND screens ${CMAKE_SOURCE_DIR}/assets ${CMAKE_CURRENT_BINARY_DIR}/screenshots)
+set_tests_properties(core screens PROPERTIES TIMEOUT 120)
