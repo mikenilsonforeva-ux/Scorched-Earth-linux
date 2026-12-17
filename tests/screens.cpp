@@ -12,8 +12,8 @@ static bool shot(App& a, const std::string& dir, const std::string& name) {
     if (std::fprintf(f, "P6\n%d %d\n255\n", a.ren.W, a.ren.H) < 0) { std::fclose(f); return false; }
     for (int i = 0; i < a.ren.W * a.ren.H; i++) { uint32_t c = a.ren.px[i]; unsigned char b[3] = {(unsigned char)cr(c), (unsigned char)cg(c), (unsigned char)cb(c)}; if (std::fwrite(b, 1, 3, f) != 3) { std::fclose(f); screenshotFailures++; return false; } }
     const bool ok = std::ferror(f) == 0;
-    if (std::fclose(f) != 0) return false;
-    return ok;
+    if (std::fclose(f) != 0 || !ok) { screenshotFailures++; return false; }
+    return true;
 }
 static void key(App& a, Key k) { InputEvent e; e.type = InputEvent::KeyDown; e.key = k; a.event(e); InputEvent u = e; u.type = InputEvent::KeyUp; a.event(u); }
 static bool humanTurn(const App& a) { return a.game.current >= 0 && static_cast<size_t>(a.game.current) < a.game.players.size() && a.game.state == State::Aiming && a.game.players[a.game.current].ai == AiType::Human; }
