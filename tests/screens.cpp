@@ -8,8 +8,9 @@ static bool shot(App& a, const std::string& dir, const std::string& name) {
     a.draw();
     std::string p = dir + "/" + name + ".ppm";
     FILE* f = std::fopen(p.c_str(), "wb");
-    std::fprintf(f, "P6\n%d %d\n255\n", a.ren.W, a.ren.H);
-    for (int i = 0; i < a.ren.W * a.ren.H; i++) { uint32_t c = a.ren.px[i]; unsigned char b[3] = {(unsigned char)cr(c), (unsigned char)cg(c), (unsigned char)cb(c)}; std::fwrite(b, 1, 3, f); }
+    if (!f) { std::perror(p.c_str()); return false; }
+    if (std::fprintf(f, "P6\n%d %d\n255\n", a.ren.W, a.ren.H) < 0) { std::fclose(f); return false; }
+    for (int i = 0; i < a.ren.W * a.ren.H; i++) { uint32_t c = a.ren.px[i]; unsigned char b[3] = {(unsigned char)cr(c), (unsigned char)cg(c), (unsigned char)cb(c)}; if (std::fwrite(b, 1, 3, f) != 3) { std::fclose(f); return false; } }
     const bool ok = std::ferror(f) == 0;
     if (std::fclose(f) != 0) return false;
     return ok;
