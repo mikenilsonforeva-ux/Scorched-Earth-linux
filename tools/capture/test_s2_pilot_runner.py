@@ -516,8 +516,9 @@ def test_quit_transport_exception_after_successful_script() -> None:
             assert "quit_failed" in msg
         assert runner.state.stopped_reason == "quit_failed"
         assert any("QUIT transport/call failed" in err for err in runner.state.errors)
-        assert not any(err == "quit_failed:QUIT transport/call failed (quit_failed): transport lost" for err in runner.state.errors) or True
-        # no false success status was returned (exception raised)
+        transport_errs = [err for err in runner.state.errors if "transport lost" in err]
+        assert len(transport_errs) == 1
+        assert transport_errs[0] == "QUIT transport/call failed (quit_failed): transport lost"
 
 
 def test_quit_transport_exception_after_bp_arm_failure_preserves_primary_reason() -> None:
