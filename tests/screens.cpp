@@ -52,7 +52,7 @@ int main(int argc, char** argv) {
     shot(a, out, tag + "07_aim");
     key(a, Key::T); shot(a, out, tag + "08_panel"); key(a, Key::Escape);
     key(a, Key::I); shot(a, out, tag + "09_inventory"); key(a, Key::Escape);
-    if (a.game.current < 0) { std::printf("no human turn reached (screen %d state %d)\n", int(a.screen), int(a.game.state)); return 1; }
+    if (!humanTurn(a) || static_cast<size_t>(a.game.current) >= a.game.tanks.size()) { std::printf("invalid human turn before firing\\n"); return 1; }
     a.game.tanks[a.game.current].power = 520;
     key(a, Key::Space);
     int n = 0;
@@ -66,6 +66,7 @@ int main(int argc, char** argv) {
     shot(a, out, tag + "11_later");
     key(a, Key::F1); shot(a, out, tag + "12_system"); key(a, Key::Escape);
     for (auto& p : a.game.projs) std::printf(" proj item %d mode %d life %d x %.1f y %.1f vx %.1f vy %.1f own %d\n", p.item, int(p.mode), p.life, p.x, p.y, p.vx, p.vy, p.owner);
-    std::printf("fluids %zu cur %d wpn %d\n", a.game.fluids.size(), a.game.current, a.game.tanks[a.game.current].weapon);
+    if (a.game.current >= 0 && static_cast<size_t>(a.game.current) < a.game.tanks.size()) std::printf("fluids %zu cur %d wpn %d\\n", a.game.fluids.size(), a.game.current, a.game.tanks[a.game.current].weapon);
+    else std::printf("fluids %zu cur %d (no active tank)\\n", a.game.fluids.size(), a.game.current);
     std::printf("screen=%d round=%d state=%d alive=%d\n", int(a.screen), a.game.round, int(a.game.state), a.game.aliveCount());
 }
