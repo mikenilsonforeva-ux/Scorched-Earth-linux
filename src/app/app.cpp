@@ -85,7 +85,8 @@ Menu App::build(MenuId id) {
         m.title = "PHYSICS";
         m.items = {floatItem("Gravity", s.gravity, 0.05f, 10, 0.05f), intItem("Air viscosity", s.airViscosity, 0, 20, 1),
                    enumItem("Effect of walls", s.walls, {"None", "Concrete", "Padded", "Rubber", "Spring", "Wrap-around", "Random", "Erratic"}),
-                   intItem("Suspend dirt %", s.suspendDirt, 0, 100, 5), boolItem("Tanks fall", s.tanksFall), intItem("Borders extend", s.bordersExtend, 0, 10000, 25)};
+                   intItem("Suspend dirt %", s.suspendDirt, 0, 100, 5), boolItem("Tanks fall", s.tanksFall),
+                   intItem("Firing delay", s.firingDelay, 1, 1000, 1), intItem("Falling delay", s.fallingDelay, 1, 1000, 1), intItem("Borders extend", s.bordersExtend, 0, 10000, 25)};
         break;
     case MenuId::Landscape:
         m.title = "LANDSCAPE";

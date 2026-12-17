@@ -60,7 +60,7 @@ bool Config::save(const std::string& file) const {
     f << "PLAYERS=" << c.numPlayers << "\nROUNDS=" << c.rounds << "\nINITIAL_CASH=" << c.initialCash
       << "\nINTEREST_RATE=" << c.interest << "\nCOMPUTERS_BUY=" << c.computersBuy << "\nFREE_MARKET=" << c.freeMarket
       << "\nSCORING=" << int(c.scoring) << "\nGRAVITY=" << c.gravity << "\nAIR_VISCOSITY=" << c.airViscosity
-      << "\nSUSPEND_DIRT=" << c.suspendDirt << "\nFALLING_TANKS=" << c.tanksFall << "\nEDGES_EXTEND=" << c.bordersExtend
+      << "\nSUSPEND_DIRT=" << c.suspendDirt << "\nFALLING_TANKS=" << c.tanksFall << "\nFIRING_DELAY=" << c.firingDelay << "\nFALLING_DELAY=" << c.fallingDelay << "\nEDGES_EXTEND=" << c.bordersExtend
       << "\nWALLS=" << kWalls[int(c.walls)] << "\nSKY=" << kSky[int(c.sky)] << "\nMAX_WIND=" << c.maxWind
       << "\nCHANGING_WIND=" << c.changingWind << "\nHOSTILE_ENVIRONMENT=" << c.hostileEnv
       << "\nBUMPINESS=" << c.bumpiness << "\nSLOPE=" << c.slope << "\nFLATTEN_PEAKS=" << c.flattenPeaks
@@ -102,6 +102,8 @@ bool Config::load(const std::string& file) {
         else if (k == "AIR_VISCOSITY") c.airViscosity = I(0, 20, 0);
         else if (k == "SUSPEND_DIRT") c.suspendDirt = I(0, 100, 0);
         else if (k == "FALLING_TANKS") c.tanksFall = B();
+        else if (k == "FIRING_DELAY") c.firingDelay = I(1, 1000, 100);
+        else if (k == "FALLING_DELAY") c.fallingDelay = I(1, 1000, 10);
         else if (k == "EDGES_EXTEND") c.bordersExtend = I(0, 10000, 75);
         else if (k == "WALLS") c.walls = parseEnum(v, kWalls, Walls::Wrap);
         else if (k == "SKY") c.sky = parseEnum(v, kSky, Sky::Random);
