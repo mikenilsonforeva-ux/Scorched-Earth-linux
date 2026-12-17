@@ -25,7 +25,7 @@ int main(int argc, char** argv) {
     std::string tag = mode == GfxMode::Classic ? "c_" : "e_";
     std::error_code ec;
     std::filesystem::create_directories(out, ec);
-    if (ec) { std::fprintf(stderr, "cannot create screenshot directory %s: %s\\n", out.c_str(), ec.message().c_str()); return 2; }
+    if (ec) { std::fprintf(stderr, "cannot create screenshot directory %s: %s\n", out.c_str(), ec.message().c_str()); return 2; }
     App a(assets, "", 4242);
     a.cfg.s.gfx = mode; a.ren.setMode(mode);
     a.cfg.s.initialCash = 300000; a.cfg.s.numPlayers = 5; a.cfg.s.sky = Sky::Sunset; a.cfg.s.percentMountains = 100; a.cfg.s.rounds = 2;
@@ -48,7 +48,7 @@ int main(int argc, char** argv) {
     shot(a, out, tag + "06_play");
     // wait for the human turn, then fire
     for (int i = 0; i < 4000 && !humanTurn(a); i++) a.update(1 / 60.0f);
-    if (!humanTurn(a)) { std::printf("no human turn reached (screen %d state %d current %d)\\n", int(a.screen), int(a.game.state), a.game.current); return 1; }
+    if (!humanTurn(a)) { std::printf("no human turn reached (screen %d state %d current %d)\n", int(a.screen), int(a.game.state), a.game.current); return 1; }
     shot(a, out, tag + "07_aim");
     key(a, Key::T); shot(a, out, tag + "08_panel"); key(a, Key::Escape);
     key(a, Key::I); shot(a, out, tag + "09_inventory"); key(a, Key::Escape);
