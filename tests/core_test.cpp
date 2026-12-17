@@ -238,6 +238,41 @@ static void testEconomy() {
     CHECK(g.unitPrice(MISSILE) > 1875, "free market raises price with demand (%d)", g.unitPrice(MISSILE));
 }
 
+
+static void testLegacyDelays() {
+    std::printf("[timing] independent firing and falling delays\n");
+    auto projectileX = [](int delay) {
+        Settings settings; settings.firingDelay = delay; settings.fallingDelay = 10;
+        Game g = makeGame(2, AiType::Human, 71, settings);
+        g.wind = 0; g.phys.windAccel = 0; g.phys.gravity = 0;
+        g.roundWalls = Walls::None; g.phys.walls = Walls::None;
+        g.projs.clear();
+        Proj p; p.x = 40; p.y = 20; p.vx = 120; p.vy = 0; p.owner = 0;
+        g.projs.push_back(p); g.state = State::Projectiles;
+        g.update(0.1f);
+        return g.projs.empty() ? 40.0f : g.projs.front().x;
+    };
+    float normalShot = projectileX(100);
+    float slowShot = projectileX(200);
+    CHECK(normalShot > slowShot + 5.0f, "Firing Delay slows projectile motion (%f vs %f)", normalShot, slowShot);
+
+    auto upperDirt = [](int delay) {
+        Settings settings; settings.firingDelay = 100; settings.fallingDelay = delay; settings.tanksFall = false;
+        Game g = makeGame(2, AiType::Human, 72, settings);
+        g.terrain.addCircle(320, 8, 5, 0xFF804020);
+        g.state = State::Settling;
+        g.update(0.1f);
+        int count = 0;
+        for (int y = 0; y < 100; ++y)
+            for (int x = 0; x < FIELD_W; ++x)
+                count += g.terrain.solid(x, y);
+        return count;
+    };
+    int fastFall = upperDirt(10);
+    int slowFall = upperDirt(20);
+    CHECK(fastFall < slowFall, "Falling Delay slows terrain settling (%d vs %d)", fastFall, slowFall);
+}
+
 static void testConfig() {
     std::printf("[config] save/load round trip + key bindings\n");
     Config c;
@@ -281,7 +316,7 @@ static void testAiGames() {
 int main(int argc, char** argv) {
     setvbuf(stdout, nullptr, _IONBF, 0);
     if (argc > 1) assets = argv[1];
-    testMtn(); testTerrainAndTanks(); testBallistics(); testWeapons(); testShields(); testAiDecisions(); testEconomy(); testConfig(); testAiGames();
+    testMtn(); testTerrainAndTanks(); testBallistics(); testWeapons(); testShields(); testAiDecisions(); testEconomy(); testLegacyDelays(); testConfig(); testAiGames();
     std::printf("\n%d checks, %d failures\n", checks, fails);
     return fails ? 1 : 0;
 }
