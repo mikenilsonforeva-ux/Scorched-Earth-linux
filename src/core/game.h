@@ -13,13 +13,29 @@ enum class AiType { Human, Moron, Shooter, Poolshark, Tosser, Chooser, Spoiler, 
 const char* aiName(AiType t);
 
 // Physics constants shared by the live simulation and the AI predictor.
+//
+// CONFIRMED from the original DOS binary (segments 2a4a:01c4 / 2a4a:0b1f):
+//   position += velocity * 0.02   (per simulation frame, dt coefficient)
+//   velocity *= (1 - viscosity / 10000)  (air viscosity per frame)
+//   velocity.y -= 50 * GRAVITY    (per frame; GRAVITY is the .05..10 setting)
+//   velocity.x += WIND / 40       (per frame; WIND is the 0..max wind value)
+//   launch: velocity = power * (cos angle, sin angle)
+// The port runs a 640-wide world (2x the original 320) and integrates in
+// seconds, so every value is converted with the world scale and a 30 Hz
+// reference frame rate.  The trajectory shape is independent of that frame
+// rate; only real-time playback speed and the wind/gravity ratio depend on it.
 struct PhysParams {
-    float gravity = 200;     // px/s^2 (Settings::gravity * 1000)
-    float windAccel = 0;     // px/s^2
-    float viscosity = 0;     // 1/s drag
+    float gravity = 360;     // px/s^2; startRound sets set.gravity * GRAVITY_PER_SETTING
+    float windAccel = 0;     // px/s^2; startRound sets wind * WIND_PER_UNIT
+    float viscosity = 0;     // original 0..20 air-viscosity setting
     Walls walls = Walls::Wrap;
     int ext = 75;
-    static constexpr float SPEED_PER_POWER = 0.55f;  // px/s per power unit
+
+    static constexpr float WORLD_SCALE = 2.0f;      // 640 / 320 original pixels
+    static constexpr float ORIGINAL_FPS = 30.0f;    // reference frame rate
+    static constexpr float SPEED_PER_POWER = WORLD_SCALE * 0.02f * ORIGINAL_FPS;      // 1.2 px/s
+    static constexpr float GRAVITY_PER_SETTING = WORLD_SCALE * ORIGINAL_FPS * ORIGINAL_FPS; // 1800
+    static constexpr float WIND_PER_UNIT = GRAVITY_PER_SETTING / 2000.0f;             // 0.9 px/s per wind unit
     static constexpr float DT = 1.0f / 120.0f;
 };
 
@@ -109,7 +125,7 @@ struct Fluid {
 };
 
 struct Effect {
-    enum Type { Explosion, Beam, Lightning, Puff, Text, Chute, Plasma, Wedge } type;
+    enum Type { Explosion, Beam, Lightning, Puff, Text, Chute, Plasma, Wedge, Ring } type;
     float x, y, x2, y2, r, age, life;
     uint32_t color;
     std::string text;
@@ -152,7 +168,7 @@ public:
     Sky roundSky = Sky::Stars;
     PhysParams phys;
     float timer = 0;
-    float timeScale = 1.6f;
+    float timeScale = 1.0f;      // matches the original 30 Hz simulation cadence
     bool fast = false;
     float wallFlash = 0;
     std::string log;              // last notable event line (for the HUD)

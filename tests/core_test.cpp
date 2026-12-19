@@ -1,6 +1,7 @@
 // Headless tests for the simulation core (no SDL). Build: see CMakeLists (target core_test).
 #include "../src/core/game.h"
 #include "../src/core/i18n.h"
+#include "../src/app/app.h"
 #include <cstdio>
 #include <cstdlib>
 #include <dirent.h>
@@ -73,21 +74,25 @@ static void testBallistics() {
     std::printf("[physics] trajectory, wind, gravity, viscosity\n");
     Game g = makeGame(2, AiType::Human, 9);
     g.wind = 0; g.phys.windAccel = 0;
+    g.phys.gravity = 360.0f; // deterministic: 0.2 setting * GRAVITY_PER_SETTING
     g.terrain = Terrain(); // flat empty field with solid floor at bottom
     for (int y = 330; y < FIELD_H; y++) for (int x = 0; x < FIELD_W; x++) g.terrain.cell[y * FIELD_W + x] = 0xFF804020;
     g.roundWalls = Walls::None; g.phys.walls = Walls::None;
-    auto L0 = g.predict(20, 329, 45, 600, -1);
-    // analytic: v=330 px/s, g=200 -> range = v^2*sin(90)/g (to same height) = 544 px
-    CHECK(std::fabs((L0.x - 20) - 544) < 25, "range %f", L0.x - 100);
-    g.phys.windAccel = 16;   // wind pushes right
-    auto L1 = g.predict(20, 329, 45, 600, -1);
+    auto L0 = g.predict(20, 329, 45, 300, -1);
+    // Math-only check (not a DOS-measured reference): v = power*SPEED_PER_POWER,
+    // range on level ground = v^2*sin(2a)/g. For 300*1.2, g=360 => 360 px.
+    const float v = 300.0f * PhysParams::SPEED_PER_POWER;
+    const float expectRange = (v * v) / g.phys.gravity;
+    CHECK(std::fabs((L0.x - 20) - expectRange) < 20, "range %f expect %f", L0.x - 20, expectRange);
+    g.phys.windAccel = 16.0f;   // wind pushes right
+    auto L1 = g.predict(20, 329, 45, 300, -1);
     CHECK(L1.x > L0.x + 10, "wind carries the shot right: %f vs %f", L1.x, L0.x);
-    g.phys.windAccel = 0; g.phys.gravity = 400;
-    auto L2 = g.predict(20, 329, 45, 600, -1);
+    g.phys.windAccel = 0; g.phys.gravity = 720.0f;
+    auto L2 = g.predict(20, 329, 45, 300, -1);
     CHECK(L2.x - 20 < (L0.x - 20) * 0.6f, "double gravity halves range");
-    g.phys.gravity = 200; g.phys.viscosity = 10;
-    auto L3 = g.predict(20, 329, 45, 600, -1);
-    CHECK(L3.x < L0.x - 50, "viscous air shortens shots");
+    g.phys.gravity = 360.0f; g.phys.viscosity = 10;
+    auto L3 = g.predict(20, 329, 45, 300, -1);
+    CHECK(L3.x < L0.x - 10, "viscous air shortens shots");
     g.phys.viscosity = 0;
     // walls
     g.roundWalls = Walls::Wrap; g.phys.walls = Walls::Wrap;
@@ -126,8 +131,10 @@ static Probe fireWeapon(int w, int angle, int power, bool placeEnemyNearImpact, 
 
 static void testWeapons() {
     std::printf("[weapons] every weapon in the table fires and does what the manual says\n");
-    // find the power that lands near x=300 for angle 45 from x=100: range 200 -> v^2/g=200 -> v=200 -> power 364
-    int ang = 45, pw = 364;
+    // Math-only (not DOS-measured): range 200px, angle 45, g=0.2*GRAVITY_PER_SETTING => power ~224.
+    int ang = 45;
+    const float g = 0.2f * PhysParams::GRAVITY_PER_SETTING;
+    int pw = int(std::lround(std::sqrt(200.0f * g) / PhysParams::SPEED_PER_POWER));
     struct Row { int w; const char* expect; };
     std::printf("  %-18s %8s %8s\n", "weapon", "dTerrain", "damage");
     for (int w = 0; w < NUM_WEAPONS; w++) {
@@ -160,6 +167,309 @@ static void testWeapons() {
     CHECK(pl.damage == 0, "plasma radius too small at range 200");
 }
 
+static void testProjectileLifecycle() {
+    std::printf("[projectile] lifecycle: spawn/flight/collision/impact/removal\n");
+    // Common deterministic setup: flat field, no wind/viscosity, no wall weirdness.
+    auto mk = [&](int wpn, bool tunneling) {
+        Settings s; s.maxWind = 0; s.walls = Walls::None; s.tunneling = tunneling; s.tanksFall = false; s.airViscosity = 0;
+        Game g = makeGame(2, AiType::Human, 77, s);
+        g.wind = 0; g.phys.windAccel = 0; g.phys.viscosity = 0; g.phys.gravity = 360.0f;
+        g.roundWalls = Walls::None; g.phys.walls = Walls::None;
+        g.terrain = Terrain();
+        g.terrain.flatten(0, FIELD_W - 1, 250);
+        g.tanks[0].x = 100; g.tanks[0].y = 250; g.tanks[0].alive = true; g.tanks[0].hp = 100; g.tanks[0].power = 224; g.tanks[0].angle = 45; g.tanks[0].weapon = wpn;
+        g.tanks[1].x = 300; g.tanks[1].y = 250; g.tanks[1].alive = true; g.tanks[1].hp = 100;
+        g.players[0].inv[wpn] = 5;
+        g.current = 0; g.state = State::Aiming;
+        return g;
+    };
+
+    // Fire -> spawn -> flight.
+    {
+        Game g = mk(MISSILE, true);
+        bool ok = g.fire(FireParams{});
+        CHECK(ok, "fire() accepted");
+        CHECK(g.state == State::Projectiles, "state is Projectiles after fire");
+        CHECK(g.projs.size() == 1, "one projectile spawned");
+        if (!g.projs.empty()) {
+            const Proj& p = g.projs.front();
+            CHECK(p.owner == 0 && p.item == MISSILE, "projectile owner/item");
+            CHECK(p.life >= 0, "projectile alive");
+            CHECK(std::fabs(p.x - g.tanks[0].x) < 20.0f, "spawn near shooter x");
+            CHECK(p.y < g.tanks[0].y, "spawn at muzzle above tank base");
+            CHECK(p.vx > 0 && p.vy < 0, "initial velocity points toward target arc");
+        }
+        g.update(1.0f / 60.0f);
+        CHECK(g.projs.size() == 1 || g.state != State::Projectiles, "projectile stepped by fixed simulation");
+    }
+
+    // Surface hit -> impact/explosion -> removal, no repeat explosion/damage.
+    {
+        Game g = mk(MISSILE, false);
+        g.tanks[1].x = 600; g.tanks[1].y = 250; // keep enemy away from impact area
+        g.terrain.flatten(580, 620, 250);
+        int beforeTerrain = solidCount(g.terrain);
+        g.fire(FireParams{});
+        g.runUntilIdle();
+        CHECK(g.state != State::Projectiles, "surface shot finished");
+        CHECK(g.projs.empty(), "projectile removed after surface impact");
+        CHECK(g.lastImpactValid, "impact point recorded");
+        CHECK(solidCount(g.terrain) < beforeTerrain, "explosion carved terrain once");
+        int afterTerrain = solidCount(g.terrain);
+        float hpAfter = g.tanks[1].hp;
+        g.update(1.0f); g.update(1.0f); // extra frames should not reapply impact
+        CHECK(g.projs.empty(), "no projectile resurrected");
+        CHECK(solidCount(g.terrain) == afterTerrain, "no repeated terrain explosion");
+        CHECK(std::fabs(g.tanks[1].hp - hpAfter) < 0.001f, "no repeated damage after removal");
+    }
+
+    // Tank hit -> single damage application.
+    {
+        Game g = mk(MISSILE, false);
+        g.fire(FireParams{});
+        g.runUntilIdle();
+        CHECK(g.projs.empty(), "projectile removed after tank hit");
+        CHECK(g.tanks[1].hp < 100.0f, "target tank damaged");
+        float hpAfter = g.tanks[1].hp;
+        g.update(1.0f); g.update(1.0f);
+        CHECK(std::fabs(g.tanks[1].hp - hpAfter) < 0.001f, "damage not applied twice");
+        CHECK(g.projs.empty(), "no stray projectile after tank hit");
+    }
+
+    // Miss / out of bounds -> removed without explosion damage.
+    {
+        Settings s; s.maxWind = 0; s.walls = Walls::None; s.tunneling = false; s.tanksFall = false;
+        Game g = makeGame(2, AiType::Human, 77, s);
+        g.wind = 0; g.phys.windAccel = 0; g.phys.viscosity = 0; g.phys.gravity = 360.0f;
+        g.roundWalls = Walls::None; g.phys.walls = Walls::None;
+        g.terrain = Terrain();
+        g.terrain.flatten(0, FIELD_W - 1, 250);
+        g.tanks[0].x = 20; g.tanks[0].y = 250; g.tanks[0].alive = true; g.tanks[0].hp = 100; g.tanks[0].angle = 170; g.tanks[0].power = 400; g.tanks[0].weapon = MISSILE;
+        g.tanks[1].x = 600; g.tanks[1].y = 250; g.tanks[1].alive = true; g.tanks[1].hp = 100;
+        g.players[0].inv[MISSILE] = 5;
+        g.current = 0; g.state = State::Aiming;
+        int beforeTerrain = solidCount(g.terrain);
+        g.fire(FireParams{});
+        g.runUntilIdle();
+        CHECK(g.projs.empty(), "out-of-bounds projectile removed");
+        CHECK(g.state != State::Projectiles, "out-of-bounds shot finished");
+        CHECK(std::fabs(g.tanks[0].hp - 100.0f) < 0.001f, "no self damage from OOB miss");
+        CHECK(std::fabs(g.tanks[1].hp - 100.0f) < 0.001f, "no enemy damage from OOB miss");
+        CHECK(solidCount(g.terrain) == beforeTerrain, "no terrain carve from OOB miss");
+    }
+
+    // Fast projectile must not tunnel through thin terrain (1px wall).
+    {
+        Game g = mk(MISSILE, false);
+        g.terrain = Terrain(); g.terrain.flatten(0, FIELD_W - 1, 250);
+        // Thin vertical wall in flight path (1px thick). Non-zero = solid.
+        for (int y = 180; y < 245; y++) g.terrain.cell[size_t(y) * FIELD_W + 200] = 0xFF805030;
+        g.tanks[0].x = 100; g.tanks[0].y = 250; g.tanks[0].angle = 20; g.tanks[0].power = 900; g.tanks[0].weapon = MISSILE;
+        g.tanks[1].x = 320; g.tanks[1].y = 250; g.tanks[1].hp = 100;
+        g.players[0].inv[MISSILE] = 5;
+        g.current = 0; g.state = State::Aiming;
+        g.fire(FireParams{});
+        g.runUntilIdle();
+        CHECK(g.projs.empty(), "fast projectile removed");
+        CHECK(g.lastImpactValid, "fast projectile impact recorded");
+        CHECK(g.lastImpact.x < 260.0f, "fast projectile hit thin wall, did not pass through (x=%.2f)", g.lastImpact.x);
+        CHECK(std::fabs(g.tanks[1].hp - 100.0f) < 0.001f, "target behind thin wall not damaged");
+    }
+
+    // Multiple simultaneous projectiles: both resolve and are removed.
+    {
+        Settings s; s.maxWind = 0; s.walls = Walls::None; s.tunneling = false; s.tanksFall = false;
+        Game g = makeGame(2, AiType::Human, 99, s);
+        g.wind = 0; g.phys.windAccel = 0; g.phys.viscosity = 0; g.phys.gravity = 360.0f;
+        g.roundWalls = Walls::None; g.phys.walls = Walls::None;
+        g.terrain = Terrain(); g.terrain.flatten(0, FIELD_W - 1, 250);
+        g.tanks[0].x = 100; g.tanks[0].y = 250; g.tanks[1].x = 500; g.tanks[1].y = 250;
+        g.current = 0; g.state = State::Projectiles;
+        Proj a; a.x = 120; a.y = 220; a.vx = 120; a.vy = -40; a.item = MISSILE; a.owner = 0; a.radius = item(MISSILE).radius * scaleFactor(g.set.scale); a.life = 5;
+        Proj b; b.x = 480; b.y = 220; b.vx = -120; b.vy = -40; b.item = MISSILE; b.owner = 1; b.radius = item(MISSILE).radius * scaleFactor(g.set.scale); b.life = 5;
+        g.projs.push_back(a); g.projs.push_back(b);
+        g.runUntilIdle();
+        CHECK(g.projs.empty(), "all simultaneous projectiles removed");
+        CHECK(g.state != State::Projectiles, "simultaneous projectiles finished");
+        CHECK(g.lastImpactValid, "impact recorded for simultaneous projectiles");
+    }
+}
+
+static void testWeaponBehaviors() {
+    std::printf("[weapons2] special weapon behaviors (deterministic)\n");
+
+    auto base = [&](int wpn, bool tunneling=true) {
+        Settings s; s.maxWind = 0; s.walls = Walls::None; s.tunneling = tunneling; s.tanksFall = false; s.airViscosity = 0;
+        Game g = makeGame(2, AiType::Human, 77, s);
+        g.wind = 0; g.phys.windAccel = 0; g.phys.viscosity = 0; g.phys.gravity = 360.0f;
+        g.roundWalls = Walls::None; g.phys.walls = Walls::None;
+        g.terrain = Terrain(); g.terrain.flatten(0, FIELD_W - 1, 250);
+        g.tanks[0].x = 100; g.tanks[0].y = 250; g.tanks[0].alive = true; g.tanks[0].hp = 100; g.tanks[0].weapon = wpn;
+        g.tanks[1].x = 320; g.tanks[1].y = 250; g.tanks[1].alive = true; g.tanks[1].hp = 100;
+        g.players[0].inv[wpn] = 10;
+        g.current = 0; g.state = State::Aiming;
+        return g;
+    };
+
+    // MIRV separation: splits at apogee once, creates expected child warheads.
+    {
+        Game g = base(MIRV, true);
+        g.tanks[0].angle = 60; g.tanks[0].power = 260;
+        g.tanks[1].x = 600; g.tanks[1].y = 250; // keep out of way
+        bool ok = g.fire(FireParams{});
+        CHECK(ok, "MIRV fire");
+        // Run until split occurs.
+        int sawSplit = 0;
+        for (int i = 0; i < 400 && g.state == State::Projectiles; i++) {
+            g.update(1.0f/120.0f);
+            if (g.projs.size() >= 5) { sawSplit = (int)g.projs.size(); break; }
+        }
+        CHECK(sawSplit == item(MIRV).p1, "MIRV splits into configured warheads (%d)", sawSplit);
+        // ensure original is gone and no further multiplication beyond children
+        int maxCount = sawSplit;
+        for (int i = 0; i < 200 && g.state == State::Projectiles; i++) { g.update(1.0f/120.0f); maxCount = std::max(maxCount, (int)g.projs.size()); }
+        CHECK(maxCount <= item(MIRV).p1, "MIRV does not keep multiplying (max %d)", maxCount);
+        g.runUntilIdle();
+        CHECK(g.projs.empty(), "MIRV children removed after completion");
+    }
+
+    // Tunneling: projectile enters dirt and exits/re-impacts without getting stuck.
+    {
+        Game g = base(MISSILE, true);
+        g.terrain = Terrain(); g.terrain.flatten(0, FIELD_W - 1, 300);
+        // Thick dirt wall in the direct path (high enough to be hit on the arc).
+        for (int x = 200; x < 230; x++) for (int y = 180; y < 300; y++) g.terrain.cell[size_t(y) * FIELD_W + x] = 0xFF805030;
+        g.tanks[0].x = 100; g.tanks[0].y = 300; g.tanks[0].angle = 20; g.tanks[0].power = 350;
+        g.tanks[1].x = 520; g.tanks[1].y = 300;
+        g.current = 0; g.state = State::Aiming;
+        g.fire(FireParams{});
+        bool sawTunneling = false;
+        for (int i = 0; i < 4000 && g.state == State::Projectiles; i++) {
+            g.update(1.0f/120.0f);
+            for (auto& p : g.projs) if (p.mode == PMode::Tunneling || p.inDirt) sawTunneling = true;
+        }
+        g.runUntilIdle();
+        CHECK(sawTunneling, "missile entered tunneling mode in dirt");
+        CHECK(g.projs.empty(), "tunneling projectile finished/removed");
+        CHECK(g.state != State::Projectiles, "tunneling shot finished");
+    }
+
+    // Guided flight (heat guidance): missile steers toward enemy tank.
+    {
+        Game g = base(MISSILE, false);
+        g.players[0].inv[HEAT_GUIDANCE] = 1;
+        g.tanks[0].guidance = HEAT_GUIDANCE;
+        g.tanks[0].angle = 80; g.tanks[0].power = 300; // would miss badly without guidance
+        g.tanks[1].x = 260; g.tanks[1].y = 250; g.tanks[1].hp = 100;
+        g.fire(FireParams{});
+        bool sawLocked = false;
+        for (int i = 0; i < 2000 && g.state == State::Projectiles; i++) {
+            g.update(1.0f/120.0f);
+            for (auto& p : g.projs) if (p.guidance == -2) sawLocked = true; // heat locks to -2
+        }
+        g.runUntilIdle();
+        CHECK(sawLocked, "heat guidance locked onto target");
+        CHECK(g.tanks[1].hp < 100.0f, "guided missile damaged target");
+        CHECK(g.projs.empty(), "guided projectile removed");
+    }
+
+    // Bouncing/deflection (force shield): projectile deflects and does not apply hit damage.
+    {
+        Game g = base(MISSILE, false);
+        g.tanks[0].angle = 45; g.tanks[0].power = 224;
+        g.tanks[1].x = 300; g.tanks[1].y = 250; g.tanks[1].hp = 100;
+        g.tanks[1].shieldType = FORCE_SHIELD; g.tanks[1].shieldEnergy = float(shieldStrength(FORCE_SHIELD));
+        g.fire(FireParams{});
+        bool sawDeflect = false;
+        for (int i = 0; i < 4000 && g.state == State::Projectiles; i++) {
+            float hp = g.tanks[1].hp;
+            g.update(1.0f/120.0f);
+            // Deflection changes projectile velocity away and keeps it alive; detect shield energy drop
+            if (g.tanks[1].shieldEnergy < float(shieldStrength(FORCE_SHIELD))) sawDeflect = true;
+            CHECK(std::fabs(g.tanks[1].hp - hp) < 0.001f || g.tanks[1].hp == hp, "no direct HP damage from deflected hit in this step");
+        }
+        g.runUntilIdle();
+        CHECK(sawDeflect, "force shield deflected projectile (energy consumed)");
+        CHECK(std::fabs(g.tanks[1].hp - 100.0f) < 0.001f, "deflected projectile did not damage shielded tank HP");
+        CHECK(g.projs.empty(), "deflected projectile eventually removed");
+    }
+
+    // Multiple projectiles can exist simultaneously and all resolve.
+    {
+        Game g = base(MISSILE, false);
+        g.tanks[1].x = 600; g.tanks[1].y = 250;
+        g.current = 0; g.state = State::Projectiles;
+        for (int i = 0; i < 3; i++) {
+            Proj p; p.x = 120 + i*20; p.y = 220; p.vx = 120; p.vy = -60 - i*10; p.item = MISSILE; p.owner = 0;
+            p.radius = item(MISSILE).radius * scaleFactor(g.set.scale); p.life = 5; p.color = g.players[0].color;
+            g.projs.push_back(p);
+        }
+        CHECK(g.projs.size() == 3, "3 projectiles active");
+        g.runUntilIdle();
+        CHECK(g.projs.empty(), "all multiple projectiles removed");
+        CHECK(g.state != State::Projectiles, "multi-projectile volley finished");
+    }
+
+    // No repeat special-effect trigger: MIRV split happens once.
+    {
+        Game g = base(MIRV, true);
+        g.tanks[0].angle = 70; g.tanks[0].power = 260; g.tanks[1].x = 620; g.tanks[1].y = 250;
+        g.fire(FireParams{});
+        int maxCount = 0;
+        for (int i = 0; i < 4000 && g.state == State::Projectiles; i++) {
+            g.update(1.0f/120.0f);
+            maxCount = std::max(maxCount, (int)g.projs.size());
+        }
+        g.runUntilIdle();
+        CHECK(maxCount <= item(MIRV).p1, "MIRV split not repeated (max %d)", maxCount);
+        CHECK(g.projs.empty(), "MIRV fully resolved");
+    }
+}
+
+static void testVisualEffectLifecycle() {
+    std::printf("[fx] visual effect lifecycle (no physics impact)\n");
+    Game g = makeGame(2, AiType::Human, 123);
+    g.terrain = Terrain(); g.terrain.flatten(0, FIELD_W - 1, 250);
+    g.tanks[0].x = 100; g.tanks[0].y = 250; g.tanks[0].alive = true; g.tanks[0].hp = 100;
+    g.tanks[1].x = 300; g.tanks[1].y = 250; g.tanks[1].alive = true; g.tanks[1].hp = 100;
+    g.state = State::TurnDelay; g.timer = 10.0f; // update() will age effects/particles
+
+    // Creation
+    g.effects.push_back({Effect::Explosion, 100, 200, 0, 0, 20, 0, 0.2f, 0xFFFF0000, ""});
+    g.effects.push_back({Effect::Puff, 120, 200, 0, 0, 8, 0, 0.1f, 0xFFFFFFFF, ""});
+    g.particles.push_back({100, 200, 10, -20, 0.2f, 0.2f, 0xFFAA8866, 2.0f});
+    CHECK(g.effects.size() == 2, "effects created");
+    CHECK(g.particles.size() == 1, "particle created");
+
+    // Update/expiry/removal (time-based, FPS-independent in meaning: age uses realDt)
+    g.update(0.05f);
+    CHECK(g.effects.size() == 2, "effects not expired early");
+    CHECK(g.particles.size() == 1, "particle not expired early");
+    g.update(0.20f); // total 0.25s
+    CHECK(g.effects.empty(), "expired effects removed");
+    CHECK(g.particles.empty(), "expired particles removed");
+
+    // Cap: excessive particles are trimmed (visual-only safety cap)
+    for (int i = 0; i < 1605; i++) g.particles.push_back({float(i%100), 100, 0, 0, 10.0f, 10.0f, 0xFFAA8866, 1.0f});
+    g.update(0.0f);
+    CHECK(g.particles.size() <= 1500, "particle cap enforced (%zu)", g.particles.size());
+
+    // Visual effects must not alter combat/physics state.
+    int terrainBefore = solidCount(g.terrain);
+    float hp0 = g.tanks[0].hp, hp1 = g.tanks[1].hp;
+    float x0 = g.tanks[0].x, y0 = g.tanks[0].y;
+    g.effects.clear(); g.particles.clear();
+    g.effects.push_back({Effect::Explosion, 300, 250, 2, 0, 80, 0, 1.0f, 0xFFFF0000, ""});
+    g.effects.push_back({Effect::Beam, 100, 200, 300, 200, 0, 0, 1.0f, 0xFF00FFFF, ""});
+    g.effects.push_back({Effect::Ring, 150, 200, 0, 0, 30, 0, 1.0f, 0xFF88CCFF, ""});
+    for (int i = 0; i < 200; i++) g.particles.push_back({200, 200, 50, -10, 1.0f, 1.0f, 0xFFAA5500, 2.0f});
+    g.update(0.5f);
+    CHECK(solidCount(g.terrain) == terrainBefore, "fx do not carve terrain");
+    CHECK(std::fabs(g.tanks[0].hp - hp0) < 0.001f && std::fabs(g.tanks[1].hp - hp1) < 0.001f, "fx do not damage tanks");
+    CHECK(std::fabs(g.tanks[0].x - x0) < 0.001f && std::fabs(g.tanks[0].y - y0) < 0.001f, "fx do not move tanks");
+    CHECK(g.projs.empty() && g.fluids.empty(), "fx do not spawn projectiles/fluids");
+}
+
 static void testShields() {
     std::printf("[defense] shields, parachutes, falling\n");
     Settings s; s.maxWind = 0;
@@ -170,7 +480,9 @@ static void testShields() {
         g.tanks[0].x = 100; g.tanks[1].x = 300;
         g.current = 0; g.state = State::Aiming; g.phys.windAccel = 0;
         if (shield >= 0) { g.tanks[1].shieldType = shield; g.tanks[1].shieldEnergy = float(shieldStrength(shield)); }
-        g.players[0].inv[NUKE] = 1; g.tanks[0].weapon = NUKE; g.tanks[0].angle = 45; g.tanks[0].power = 364;
+        const float g0 = 0.2f * PhysParams::GRAVITY_PER_SETTING;
+        const int pwr = int(std::lround(std::sqrt(200.0f * g0) / PhysParams::SPEED_PER_POWER));
+        g.players[0].inv[NUKE] = 1; g.tanks[0].weapon = NUKE; g.tanks[0].angle = 45; g.tanks[0].power = pwr;
         g.fire(); g.runUntilIdle();
         return 100 - g.tanks[1].hp;
     };
@@ -214,6 +526,186 @@ static void testEconomy() {
     CHECK(g.unitPrice(MISSILE) > 1875, "free market raises price with demand (%d)", g.unitPrice(MISSILE));
 }
 
+static void testNewGameToShoppingRegression() {
+    std::printf("[ui/regression] New Game -> Shopping transition\n");
+    I18n* prevI18n = getI18n();
+    for (int numPlayers : {2, 10}) {
+        App app(assets, "/tmp/scorch-test-config.cfg", 12345u + (uint64_t)numPlayers);
+        app.screen = Screen::Menu;
+        app.cfg.s.numPlayers = numPlayers;
+        app.cfg.s.rounds = 3;
+        app.cfg.s.initialCash = 50000;
+        app.setup.clear();
+        for (int i = 0; i < 10; i++) {
+            Player p;
+            p.name = "P" + std::to_string(i + 1);
+            p.ai = (i == 0) ? AiType::Human : AiType::Cyborg;
+            p.team = i;
+            app.setup.push_back(p);
+        }
+        // Reproduces the reported flow: New Game menu action -> startNewGame() -> beginShopping().
+        app.startNewGame();
+
+        CHECK((int)app.game.players.size() == numPlayers, "new game creates %d players (got %zu)", numPlayers, app.game.players.size());
+        CHECK((int)app.setup.size() >= numPlayers, "setup has at least %d slots", numPlayers);
+        CHECK(app.game.tanks.empty(), "shopping happens before tanks are created (no premature tank access)");
+        CHECK(app.game.round == 0, "round not started before shopping completes");
+
+        if (app.screen == Screen::Shop) {
+            CHECK(!app.game.players.empty(), "shop has players");
+            // Draw shop while tanks are intentionally empty (regression for SIGSEGV at drawShop).
+            app.draw();
+            // Should remain on shop screen with valid state (or move only via explicit actions).
+            CHECK(app.screen == Screen::Shop || app.screen == Screen::Play, "shop draw keeps valid screen state");
+        } else {
+            // No human shoppers: shopping should be skipped cleanly and round started.
+            CHECK(app.screen == Screen::Play, "no-shop path enters play");
+        }
+
+        // Complete shopping via key events (public API). Esc/D skips a shopper.
+        for (int guard = 0; guard < 32 && app.screen == Screen::Shop; guard++) {
+            InputEvent e{}; e.type = InputEvent::KeyDown; e.key = Key::Escape;
+            app.event(e);
+        }
+        CHECK(app.game.round == 1, "shopping completes and starts round 1");
+        CHECK((int)app.game.tanks.size() == numPlayers, "startRound creates %d tanks (got %zu)", numPlayers, app.game.tanks.size());
+        for (int i = 0; i < numPlayers; i++) {
+            CHECK(app.game.tanks[i].player == i, "tank player index matches %d", i);
+            CHECK(app.game.tanks[i].hp > 0.0f, "tank %d has HP", i);
+        }
+
+        // Shop drawing must also be safe when tanks exist.
+        app.screen = Screen::Shop;
+        app.startNewGame();
+        if (app.screen == Screen::Shop) app.draw();
+        else { app.screen = Screen::Shop; app.draw(); } // drawShop guard must handle mismatch safely
+    }
+
+    // Invalid/empty state must not crash drawShop.
+    App bad(assets, "/tmp/scorch-test-config.cfg", 99);
+    bad.cfg.s.numPlayers = 2;
+    bad.setup.clear();
+    for (int i = 0; i < 2; i++) { Player p; p.name = i==0?"A":"B"; p.ai = AiType::Human; bad.setup.push_back(p); }
+    bad.startNewGame();                // enters shop with valid shopPlayer
+    bad.game.players.clear();          // force invalid state (players removed while screen still Shop)
+    bad.game.tanks.clear();
+    bad.screen = Screen::Shop;
+    bad.draw();
+    CHECK(true, "drawShop handles empty players/tanks safely");
+    setI18n(prevI18n);
+}
+
+static void testUiLogicAndLocalization() {
+    std::printf("[ui/logic] shop, settings, HUD state, localization keys\n");
+    // Shop purchase: sufficient funds.
+    Settings s; s.initialCash = 20000; s.numPlayers = 2; s.armsLevel = 4; s.freeMarket = false;
+    Game g(1); g.assetDir = assets; std::vector<Player> pl(2);
+    pl[0].name = "P1"; pl[0].ai = AiType::Human; pl[1].name = "P2"; pl[1].ai = AiType::Human;
+    g.newGame(s, pl);
+    int beforeMoney = int(g.players[0].money);
+    int beforeInv = g.players[0].inv[MISSILE];
+    CHECK(g.canBuy(0, MISSILE), "can buy missile with enough cash");
+    CHECK(g.buy(0, MISSILE), "buy succeeds");
+    CHECK(g.players[0].inv[MISSILE] == beforeInv + item(MISSILE).bundle, "inventory increased by bundle");
+    CHECK(g.players[0].money == beforeMoney - g.unitPrice(MISSILE), "money deducted by unit price");
+
+    // Insufficient funds / unavailable.
+    g.players[0].money = 10;
+    beforeInv = g.players[0].inv[NUKE];
+    CHECK(!g.canBuy(0, NUKE), "cannot buy expensive item without cash");
+    CHECK(!g.buy(0, NUKE), "buy fails without cash");
+    CHECK(g.players[0].inv[NUKE] == beforeInv, "inventory unchanged on failed buy");
+    CHECK(g.players[0].money == 10, "money unchanged on failed buy");
+
+    // Unavailable by arms level.
+    Settings s2 = s; s2.armsLevel = 0; s2.initialCash = 100000;
+    Game g2(2); g2.assetDir = assets; g2.newGame(s2, pl);
+    CHECK(!g2.itemAvailable(NUKE), "nuke unavailable at low arms level");
+    CHECK(!g2.canBuy(0, NUKE), "cannot buy unavailable item");
+    CHECK(!g2.buy(0, NUKE), "buy unavailable item fails");
+
+    // Match settings application.
+    Settings s3; s3.numPlayers = 3; s3.rounds = 7; s3.initialCash = 12345; s3.gravity = 0.35f; s3.maxWind = 90; s3.walls = Walls::Concrete;
+    std::vector<Player> pl3(3); for(int i=0;i<3;i++){ pl3[i].name="P"+std::to_string(i); pl3[i].ai = (i==0?AiType::Human:AiType::Shooter); }
+    Game g3(3); g3.assetDir = assets; g3.newGame(s3, pl3);
+    CHECK(g3.players.size() == 3, "num players applied");
+    CHECK(g3.set.rounds == 7, "rounds setting applied");
+    CHECK(g3.players[0].money == 12345, "initial cash applied");
+    g3.startRound();
+    CHECK(std::fabs(g3.phys.gravity - 0.35f * PhysParams::GRAVITY_PER_SETTING) < 0.001f, "gravity setting applied to physics");
+    CHECK(std::fabs(g3.wind) <= 90.0f, "wind within maxWind");
+    CHECK(g3.roundWalls == Walls::Concrete, "walls setting applied");
+
+    // Active player/HUD-facing state.
+    g3.state = State::Aiming; g3.current = 0; g3.tanks[0].alive = true; g3.tanks[0].angle = 77; g3.tanks[0].power = 333; g3.tanks[0].weapon = MISSILE; g3.players[0].inv[MISSILE] = 4;
+    CHECK(g3.current == 0, "active player index");
+    CHECK(g3.tanks[g3.current].angle == 77 && g3.tanks[g3.current].power == 333, "hud angle/power source");
+    CHECK(g3.tanks[g3.current].weapon == MISSILE && g3.players[g3.current].inv[MISSILE] == 4, "hud weapon/inventory source");
+
+    // Localization keys for new UI strings exist in both locales.
+    I18n en, ru;
+    CHECK(en.load(assets + "/lang/en.txt"), "load en locale");
+    CHECK(ru.load(assets + "/lang/ru.txt"), "load ru locale");
+    const char* keys[] = {"hud.hp","hud.gravity","state.aiming","state.projectiles","state.settling","state.turndelay","state.roundover","state.gameover","shop.not_enough","shop.unavailable"};
+    for (const char* k : keys) {
+        CHECK(en.has(k), "en has %s", k);
+        CHECK(ru.has(k), "ru has %s", k);
+        CHECK(en.t(k) != k, "en resolves %s", k);
+        CHECK(ru.t(k) != k, "ru resolves %s", k);
+    }
+}
+
+static void testGraphicsConfigAndPresentation() {
+    std::printf("[config/gfx] resolution/font/detail settings persist and renderer scales safely\n");
+    Config c;
+    c.s.gfx = GfxMode::Enhanced;
+    c.s.resolution = ScreenRes::FHD1080;
+    c.s.fontQuality = FontQuality::Smooth;
+    c.s.tankDetail = DetailQuality::High;
+    c.s.terrainDetail = DetailQuality::High;
+    c.s.fullscreen = true;
+    c.s.language = "ru";
+    const char* path = "/tmp/scorch_cfg_gfx_test.cfg";
+    CHECK(c.save(path), "save gfx config");
+
+    Config c2;
+    CHECK(c2.load(path), "load gfx config");
+    CHECK(c2.s.resolution == ScreenRes::FHD1080, "resolution persisted");
+    CHECK(c2.s.fontQuality == FontQuality::Smooth, "font quality persisted");
+    CHECK(c2.s.tankDetail == DetailQuality::High, "tank detail persisted");
+    CHECK(c2.s.terrainDetail == DetailQuality::High, "terrain detail persisted");
+    CHECK(c2.s.fullscreen == true, "fullscreen persisted");
+
+    Renderer r;
+    r.setPresentation(GfxMode::Classic, ScreenRes::HD720, FontQuality::Standard, DetailQuality::Standard, DetailQuality::Standard);
+    CHECK(r.S == 2 && r.W == 1280 && r.H == 720, "HD uses 2x framebuffer (1280x720)");
+    r.setPresentation(GfxMode::Enhanced, ScreenRes::FHD1080, FontQuality::Smooth, DetailQuality::High, DetailQuality::High);
+    CHECK(r.S == 3 && r.W == 1920 && r.H == 1080, "FHD uses 3x framebuffer (1920x1080)");
+    CHECK(r.fontQuality == FontQuality::Smooth, "renderer stores font quality");
+    CHECK(r.tankDetail == DetailQuality::High && r.terrainDetail == DetailQuality::High, "renderer stores detail settings");
+
+    // Smoke-render at FHD with high detail settings (must not crash, world coords unchanged).
+    Game g(7); g.assetDir = assets;
+    std::vector<Player> pl(2); pl[0].name="A"; pl[0].ai=AiType::Human; pl[1].name="B"; pl[1].ai=AiType::Human;
+    Settings gs; gs.numPlayers=2; gs.initialCash=10000; g.newGame(gs, pl); g.startRound();
+    g.current = 0; g.state = State::Aiming;
+    float x0 = g.tanks[0].x, y0 = g.tanks[0].y, hp0 = g.tanks[0].hp;
+    int terrainBefore = solidCount(g.terrain);
+    r.clear(0);
+    r.drawScene(g, 1.0f/60.0f);
+    r.drawHud(g, 0);
+    CHECK(r.W == 1920 && r.H == 1080, "framebuffer remains FHD after draw");
+    CHECK((int)g.tanks.size() == 2, "draw does not alter tank count");
+    CHECK(std::fabs(g.tanks[0].x - x0) < 0.001f && std::fabs(g.tanks[0].y - y0) < 0.001f, "draw does not move tanks");
+    CHECK(std::fabs(g.tanks[0].hp - hp0) < 0.001f, "draw does not change HP");
+    CHECK(solidCount(g.terrain) == terrainBefore, "draw does not alter terrain");
+
+    // Locale keys for new video settings exist.
+    I18n en, ru; CHECK(en.load(assets + "/lang/en.txt"), "load en"); CHECK(ru.load(assets + "/lang/ru.txt"), "load ru");
+    const char* keys[] = {"menu.video.resolution","menu.video.res.hd","menu.video.res.fhd","menu.video.font","menu.video.font.standard","menu.video.font.smooth","menu.video.tank_detail","menu.video.terrain_detail","menu.video.detail.standard","menu.video.detail.high"};
+    for (const char* k : keys) { CHECK(en.has(k), "en has %s", k); CHECK(ru.has(k), "ru has %s", k); }
+}
+
 static void testConfig() {
     std::printf("[config] save/load round trip + key bindings\n");
     Config c;
@@ -226,8 +718,96 @@ static void testConfig() {
 }
 
 // Full AI-vs-AI games: they must finish, and better AIs must win more often.
+static void testUnitConversionsAndScaling() {
+    std::printf("[units] conversion constants and scaleFactor (math-only, not DOS-measured)\n");
+    // World is 640px wide vs original 320px.
+    CHECK(std::fabs(PhysParams::WORLD_SCALE - 2.0f) < 1e-6f, "world scale");
+    CHECK(std::fabs(kWorldScale - PhysParams::WORLD_SCALE) < 1e-6f, "config/world scale match");
+    // Original confirmed formulas (from binary notes in code comments):
+    // position += velocity * 0.02 per frame; velocity = power*(cos,sin).
+    // => speed = WORLD_SCALE * 0.02 * ORIGINAL_FPS px/sec per power unit.
+    CHECK(std::fabs(PhysParams::SPEED_PER_POWER - 1.2f) < 1e-6f, "speed per power");
+    // gravity: velocity.y -= 50 * GRAVITY_SETTING per frame.
+    // => WORLD_SCALE * (50*0.02) * ORIGINAL_FPS^2 = 1800 px/sec^2 per setting.
+    CHECK(std::fabs(PhysParams::GRAVITY_PER_SETTING - 1800.0f) < 1e-6f, "gravity per setting");
+    // wind: velocity.x += WIND/40 per frame => 0.9 px/sec^2 per wind unit.
+    CHECK(std::fabs(PhysParams::WIND_PER_UNIT - 0.9f) < 1e-6f, "wind per unit");
+    CHECK(std::fabs(PhysParams::WIND_PER_UNIT - PhysParams::GRAVITY_PER_SETTING / 2000.0f) < 1e-6f, "wind/gravity ratio");
+
+    // scaleFactor applies world scale once, then user explosion-scale option.
+    CHECK(std::fabs(scaleFactor(0) - 2.0f) < 1e-6f, "scale normal");
+    CHECK(std::fabs(scaleFactor(1) - 2.6f) < 1e-6f, "scale medium");
+    CHECK(std::fabs(scaleFactor(2) - 3.4f) < 1e-6f, "scale large");
+
+    // Sanity: default settings produce expected phys params.
+    Game g = makeGame(2, AiType::Human, 123);
+    g.startRound(); // re-applies from settings
+    CHECK(std::fabs(g.phys.gravity - g.set.gravity * PhysParams::GRAVITY_PER_SETTING) < 1e-4f, "gravity wiring");
+    CHECK(std::fabs(g.phys.windAccel - g.wind * PhysParams::WIND_PER_UNIT) < 1e-4f, "wind wiring");
+    CHECK(std::fabs(g.phys.viscosity - float(g.set.airViscosity)) < 1e-6f, "viscosity wiring");
+}
+
+static void testFixedTimestepIndependence() {
+    std::printf("[physics] fixed timestep/frame-rate independence (math-only, not DOS-measured)\n");
+    auto run = [&](float dt, int frames) {
+        Game g = makeGame(2, AiType::Human, 77);
+        g.wind = 0; g.phys.windAccel = 0; g.phys.viscosity = 0; g.phys.gravity = 360.0f;
+        g.roundWalls = Walls::None; g.phys.walls = Walls::None;
+        g.terrain = Terrain();
+        for (int y = 330; y < FIELD_H; y++) for (int x = 0; x < FIELD_W; x++) g.terrain.cell[y * FIELD_W + x] = 0xFF804020;
+        // Place tanks out of the way.
+        g.tanks[0].x = 20; g.tanks[0].y = 329; g.tanks[0].alive = true;
+        g.tanks[1].x = 620; g.tanks[1].y = 329; g.tanks[1].alive = true;
+        g.current = 0; g.state = State::Aiming;
+        g.players[0].inv[MISSILE] = 5; g.tanks[0].weapon = MISSILE; g.tanks[0].angle = 45; g.tanks[0].power = 300;
+        g.fire(FireParams{});
+        for (int i = 0; i < frames && g.state == State::Projectiles; i++) g.update(dt);
+        // return impact/log state via last valid impact if available; else projectile pos
+        float ix = -999, iy = -999;
+        if (g.lastImpactValid) { ix = g.lastImpact.x; iy = g.lastImpact.y; }
+        else if (!g.projs.empty()) { ix = g.projs.front().x; iy = g.projs.front().y; }
+        return std::pair<float,float>(ix, iy);
+    };
+
+    // Same simulated time (2 seconds), different render FPS.
+    auto a = run(1.0f / 60.0f, 120);   // 60 FPS
+    auto b = run(1.0f / 30.0f, 60);    // 30 FPS
+    auto c = run(1.0f / 120.0f, 240);  // 120 FPS
+    std::printf("  impact/pos 60fps=(%.2f,%.2f) 30fps=(%.2f,%.2f) 120fps=(%.2f,%.2f)\n", a.first,a.second,b.first,b.second,c.first,c.second);
+    CHECK(std::fabs(a.first - b.first) < 0.01f && std::fabs(a.second - b.second) < 0.01f, "30fps matches 60fps");
+    CHECK(std::fabs(a.first - c.first) < 0.01f && std::fabs(a.second - c.second) < 0.01f, "120fps matches 60fps");
+
+    // timeScale changes real-time playback speed only (fewer/more ticks per real frame),
+    // not the per-tick trajectory. With same real dt*frames and timeScale applied, compare
+    // to manual equivalent: half timeScale for twice frames gives same result.
+    auto runScaled = [&](float dt, int frames, float timeScale) {
+        Game g = makeGame(2, AiType::Human, 77);
+        g.wind = 0; g.phys.windAccel = 0; g.phys.viscosity = 0; g.phys.gravity = 360.0f;
+        g.roundWalls = Walls::None; g.phys.walls = Walls::None;
+        g.timeScale = timeScale;
+        g.terrain = Terrain();
+        for (int y = 330; y < FIELD_H; y++) for (int x = 0; x < FIELD_W; x++) g.terrain.cell[y * FIELD_W + x] = 0xFF804020;
+        g.tanks[0].x = 20; g.tanks[0].y = 329; g.tanks[0].alive = true;
+        g.tanks[1].x = 620; g.tanks[1].y = 329; g.tanks[1].alive = true;
+        g.current = 0; g.state = State::Aiming;
+        g.players[0].inv[MISSILE] = 5; g.tanks[0].weapon = MISSILE; g.tanks[0].angle = 45; g.tanks[0].power = 300;
+        g.fire(FireParams{});
+        for (int i = 0; i < frames && g.state == State::Projectiles; i++) g.update(dt);
+        float ix = -999, iy = -999;
+        if (g.lastImpactValid) { ix = g.lastImpact.x; iy = g.lastImpact.y; }
+        else if (!g.projs.empty()) { ix = g.projs.front().x; iy = g.projs.front().y; }
+        return std::pair<float,float>(ix, iy);
+    };
+    auto t1 = runScaled(1.0f/60.0f, 120, 1.0f);
+    auto t2 = runScaled(1.0f/60.0f, 240, 0.5f); // half speed, twice real frames => same simulated time
+    std::printf("  timescale 1.0/120f=(%.2f,%.2f) 0.5/240f=(%.2f,%.2f)\n", t1.first,t1.second,t2.first,t2.second);
+    CHECK(std::fabs(t1.first - t2.first) < 0.01f && std::fabs(t1.second - t2.second) < 0.01f, "timeScale scales playback only");
+}
+
 static void testAiGames() {
     std::printf("[ai] full games, skill ordering\n");
+    // 1) FFA smoke: all AI types play complete rounds in a mixed match.
+    //    This checks operability/state-machine stability, not a fragile win ranking.
     AiType types[] = {AiType::Moron, AiType::Shooter, AiType::Tosser, AiType::Spoiler, AiType::Cyborg};
     int wins[5] = {0}; int rounds = 0; int totalTurns = 0;
     for (int seed = 1; seed <= 10; seed++) {
@@ -248,14 +828,48 @@ static void testAiGames() {
     }
     for (int i = 0; i < 5; i++) std::printf("  %-10s wins %d / %d\n", aiName(types[i]), wins[i], rounds);
     std::printf("  average turns per round: %.1f\n", rounds ? double(totalTurns) / rounds : 0.0);
-    CHECK(wins[3] + wins[4] > wins[0] + wins[1], "Spoiler+Cyborg beat Moron+Shooter");
-    CHECK(wins[0] < rounds / 4, "Moron rarely wins");
+    CHECK(rounds == 10, "all FFA rounds completed");
+    CHECK(wins[0] < rounds / 4, "Moron rarely wins FFA smoke");
+
+    // 2) Isolated 1v1 sanity: each aimed AI must beat Moron over deterministic seeds.
+    //    This is a skill/operability sanity check (not a balance proof). Threshold is
+    //    conservative (65%) to tolerate terrain/wind variance while still requiring
+    //    clear advantage over random aiming.
+    struct Pair { AiType ai; int minWins; };
+    Pair pairs[] = {{AiType::Shooter, 26}, {AiType::Tosser, 26}, {AiType::Spoiler, 26}, {AiType::Cyborg, 26}};
+    const int N = 40;
+    for (const Pair& p : pairs) {
+        int aiWins = 0, moronWins = 0, done = 0;
+        for (int seed = 1; seed <= N; seed++) {
+            Settings s; s.numPlayers = 2; s.rounds = 1; s.initialCash = 100000;
+            s.percentMountains = (seed % 3 == 0) ? 100 : 0; s.maxWind = 150; s.walls = Walls::Wrap;
+            Game g(seed * 2654435761u); g.assetDir = assets;
+            std::vector<Player> pl(2);
+            pl[0].name = "Moron";  pl[0].ai = AiType::Moron;
+            pl[1].name = aiName(p.ai); pl[1].ai = p.ai;
+            g.newGame(s, pl); g.aiBuy(0); g.aiBuy(1); g.startRound();
+            int guard = 0;
+            while (g.state != State::RoundOver && guard++ < 400) {
+                if (g.state == State::Aiming) g.aiAct();
+                g.runUntilIdle();
+            }
+            CHECK(g.state == State::RoundOver, "1v1 %s vs Moron finished (seed %d)", aiName(p.ai), seed);
+            if (g.state == State::RoundOver) {
+                done++;
+                if (g.lastRoundWinner == 1) aiWins++;
+                else if (g.lastRoundWinner == 0) moronWins++;
+            }
+        }
+        std::printf("  1v1 %-10s vs Moron: %d/%d wins (moron %d, draws %d)\n", aiName(p.ai), aiWins, done, moronWins, done - aiWins - moronWins);
+        CHECK(done == N, "all 1v1 rounds completed for %s", aiName(p.ai));
+        CHECK(aiWins >= p.minWins, "%s should clearly beat Moron in isolated 1v1 (%d/%d)", aiName(p.ai), aiWins, N);
+    }
 }
 
 int main(int argc, char** argv) {
     setvbuf(stdout, nullptr, _IONBF, 0);
     if (argc > 1) assets = argv[1];
-    testMtn(); testTerrainAndTanks(); testBallistics(); testWeapons(); testShields(); testEconomy(); testConfig(); testAiGames();
+    testMtn(); testTerrainAndTanks(); testBallistics(); testUnitConversionsAndScaling(); testFixedTimestepIndependence(); testProjectileLifecycle(); testWeapons(); testWeaponBehaviors(); testVisualEffectLifecycle(); testShields(); testEconomy(); testConfig(); testGraphicsConfigAndPresentation(); testUiLogicAndLocalization(); testNewGameToShoppingRegression(); testAiGames();
     // 6. save/load roundtrip + failure handling
     {
         Game sg(123); sg.assetDir = assets;

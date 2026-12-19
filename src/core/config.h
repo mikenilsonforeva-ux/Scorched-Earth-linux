@@ -13,6 +13,9 @@ enum class TurnMode { Sequential, Synchronous, Simultaneous }; // project mode (
 enum class Teams { None, Standard, Corporate, Vicious };
 enum class BombIcon { Invisible, Small, Big };
 enum class GfxMode { Classic, Enhanced };
+enum class ScreenRes { HD720, FHD1080 };
+enum class FontQuality { Standard, Smooth };
+enum class DetailQuality { Standard, High };
 
 // Mirrors SCORCH.CFG options (SCORCH.DOC "Customizing Scorch").
 struct Settings {
@@ -50,13 +53,21 @@ struct Settings {
     int difficulty = 1;          // 0 easy,1 normal,2 hard : default AI mix
     // presentation
     GfxMode gfx = GfxMode::Enhanced;
+    ScreenRes resolution = ScreenRes::HD720;      // window/output resolution preset
+    FontQuality fontQuality = FontQuality::Standard;
+    DetailQuality tankDetail = DetailQuality::Standard;
+    DetailQuality terrainDetail = DetailQuality::Standard;
     bool fullscreen = false;
     int musicVol = 60, sfxVol = 80;  // 0..100
     bool fastComputers = true;
     std::string language = "en";     // "en" or "ru" (assets/lang/<language>.txt)
 };
 
-inline float scaleFactor(int s) { return s == 0 ? 1.0f : (s == 1 ? 1.3f : 1.7f); }
+// The original playfield is 320x200; this port renders a 640x360 terrain grid.
+// All world-space radii are therefore scaled by 2.0 (the "normal" scale), and
+// the in-game graphics-scale option multiplies that base by 1.0/1.3/1.7.
+inline constexpr float kWorldScale = 2.0f;
+inline float scaleFactor(int s) { return kWorldScale * (s == 0 ? 1.0f : (s == 1 ? 1.3f : 1.7f)); }
 
 enum class Key {
     None, A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, Q, R, S, T, U, V, W, X, Y, Z,

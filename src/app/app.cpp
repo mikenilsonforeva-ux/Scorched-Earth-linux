@@ -58,7 +58,7 @@ App::App(const std::string& assetDir, const std::string& configPath, uint64_t se
         cfg.s.language = lang;
     }
     setI18n(&i18n);
-    ren.setMode(cfg.s.gfx);
+    ren.setPresentation(cfg.s.gfx, cfg.s.resolution, cfg.s.fontQuality, cfg.s.tankDetail, cfg.s.terrainDetail);
     setup.resize(10);
     for (int i = 0; i < 10; i++) { setup[i].name = kNames[i]; setup[i].ai = i == 0 ? AiType::Human : AiType::Shooter; setup[i].icon = i % 8; }
     applyDifficulty();
@@ -151,10 +151,37 @@ Menu App::build(MenuId id) {
     case MenuId::Video:
         m.title = tr("menu.video.title");
         m.items = {{tr("menu.video.mode"), [this] { return tr(cfg.s.gfx == GfxMode::Classic ? "menu.video.classic" : "menu.video.enhanced"); },
-                    [this](int) { cfg.s.gfx = cfg.s.gfx == GfxMode::Classic ? GfxMode::Enhanced : GfxMode::Classic; ren.setMode(cfg.s.gfx); videoChanged = true; }, nullptr},
+                    [this](int) {
+                        cfg.s.gfx = (cfg.s.gfx == GfxMode::Classic) ? GfxMode::Enhanced : GfxMode::Classic;
+                        ren.setPresentation(cfg.s.gfx, cfg.s.resolution, cfg.s.fontQuality, cfg.s.tankDetail, cfg.s.terrainDetail);
+                        videoChanged = true;
+                    }, nullptr},
+                   {tr("menu.video.resolution"), [this] { return tr(cfg.s.resolution == ScreenRes::FHD1080 ? "menu.video.res.fhd" : "menu.video.res.hd"); },
+                    [this](int) {
+                        cfg.s.resolution = (cfg.s.resolution == ScreenRes::HD720) ? ScreenRes::FHD1080 : ScreenRes::HD720;
+                        ren.setPresentation(cfg.s.gfx, cfg.s.resolution, cfg.s.fontQuality, cfg.s.tankDetail, cfg.s.terrainDetail);
+                        videoChanged = true;
+                    }, nullptr},
+                   {tr("menu.video.font"), [this] { return tr(cfg.s.fontQuality == FontQuality::Smooth ? "menu.video.font.smooth" : "menu.video.font.standard"); },
+                    [this](int) {
+                        cfg.s.fontQuality = (cfg.s.fontQuality == FontQuality::Standard) ? FontQuality::Smooth : FontQuality::Standard;
+                        ren.setPresentation(cfg.s.gfx, cfg.s.resolution, cfg.s.fontQuality, cfg.s.tankDetail, cfg.s.terrainDetail);
+                        videoChanged = true;
+                    }, nullptr},
+                   {tr("menu.video.tank_detail"), [this] { return tr(cfg.s.tankDetail == DetailQuality::High ? "menu.video.detail.high" : "menu.video.detail.standard"); },
+                    [this](int) {
+                        cfg.s.tankDetail = (cfg.s.tankDetail == DetailQuality::Standard) ? DetailQuality::High : DetailQuality::Standard;
+                        ren.setPresentation(cfg.s.gfx, cfg.s.resolution, cfg.s.fontQuality, cfg.s.tankDetail, cfg.s.terrainDetail);
+                    }, nullptr},
+                   {tr("menu.video.terrain_detail"), [this] { return tr(cfg.s.terrainDetail == DetailQuality::High ? "menu.video.detail.high" : "menu.video.detail.standard"); },
+                    [this](int) {
+                        cfg.s.terrainDetail = (cfg.s.terrainDetail == DetailQuality::Standard) ? DetailQuality::High : DetailQuality::Standard;
+                        ren.setPresentation(cfg.s.gfx, cfg.s.resolution, cfg.s.fontQuality, cfg.s.tankDetail, cfg.s.terrainDetail);
+                    }, nullptr},
                    {tr("menu.video.fullscreen"), [this] { return tr(cfg.s.fullscreen ? "common.on" : "common.off"); }, [this](int) { cfg.s.fullscreen = !cfg.s.fullscreen; videoChanged = true; }, nullptr},
                    {tr("menu.language"), [this] { return tr(cfg.s.language == "ru" ? "menu.language.ru" : "menu.language.en"); },
                     [this](int d) {
+                        (void)d;
                         cfg.s.language = (cfg.s.language == "ru") ? "en" : "ru";
                         std::string lang = cfg.s.language;
                         if (!i18n.load(game.assetDir + "/lang/" + lang + ".txt")) {
@@ -197,7 +224,7 @@ Menu App::build(MenuId id) {
                    actionItem(tr("menu.system.clear_traces"), [this] { ren.clearTraces(); overlay = Overlay::None; }),
                    actionItem(tr("menu.system.mass_kill"), [this] { overlay = Overlay::None; game.massKill(); }),
                    {tr("menu.video.mode"), [this] { return tr(cfg.s.gfx == GfxMode::Classic ? "menu.video.classic" : "menu.video.enhanced"); },
-                    [this](int) { cfg.s.gfx = cfg.s.gfx == GfxMode::Classic ? GfxMode::Enhanced : GfxMode::Classic; ren.setMode(cfg.s.gfx); videoChanged = true; }, nullptr},
+                    [this](int) { cfg.s.gfx = cfg.s.gfx == GfxMode::Classic ? GfxMode::Enhanced : GfxMode::Classic; ren.setPresentation(cfg.s.gfx, cfg.s.resolution, cfg.s.fontQuality, cfg.s.tankDetail, cfg.s.terrainDetail); videoChanged = true; }, nullptr},
                    {tr("menu.audio.music"), [this] { return std::to_string(cfg.s.musicVol); }, [this](int d) { cfg.s.musicVol = std::clamp(cfg.s.musicVol + d * 10, 0, 100); audio.setVolumes(cfg.s.musicVol, cfg.s.sfxVol); }, nullptr},
                    {tr("menu.audio.sfx"), [this] { return std::to_string(cfg.s.sfxVol); }, [this](int d) { cfg.s.sfxVol = std::clamp(cfg.s.sfxVol + d * 10, 0, 100); audio.setVolumes(cfg.s.musicVol, cfg.s.sfxVol); }, nullptr},
                    actionItem(tr("menu.system.quit_title"), [this] { overlay = Overlay::None; screen = Screen::Menu; game.state = State::Idle; openMenu(MenuId::Main); })};
@@ -247,6 +274,8 @@ void App::menuKey(Key k) {
 void App::startNewGame() {
     if (!cfgPath.empty()) cfg.save(cfgPath);
     Settings s = cfg.s;
+    s.numPlayers = std::clamp(s.numPlayers, 2, 10);
+    if (int(setup.size()) < s.numPlayers) setup.resize(s.numPlayers);
     std::vector<Player> pl(setup.begin(), setup.begin() + s.numPlayers);
     for (int i = 0; i < s.numPlayers; i++) { pl[i].team = s.teams == Teams::None ? i : i % 2; }
     // triple-turret icon is reserved for computer players; give it to the last computer
@@ -258,18 +287,23 @@ void App::startNewGame() {
 
 void App::beginShopping() {
     shopQueue.clear();
+    // Shopping happens between rounds before startRound() creates tanks.
+    // Player indices are valid here; tank HP/shield are shown only when tanks exist.
     for (size_t i = 0; i < game.players.size(); i++) {
+        if (i >= (size_t)game.set.numPlayers) continue;
         if (game.players[i].ai != AiType::Human) game.aiBuy(int(i));
         else if (game.players[i].money >= 400) shopQueue.push_back(int(i));
     }
     shopGroup = 0; shopSel = 0; shopScroll = 0;
     if (shopQueue.empty()) { finishShopping(); return; }
     shopPlayer = shopQueue.front();
+    if (shopPlayer < 0 || shopPlayer >= int(game.players.size())) { finishShopping(); return; }
     screen = Screen::Shop;
 }
 
 void App::nextShopper() {
-    shopQueue.erase(shopQueue.begin());
+    if (!shopQueue.empty()) shopQueue.erase(shopQueue.begin());
+    while (!shopQueue.empty() && (shopQueue.front() < 0 || shopQueue.front() >= int(game.players.size()))) shopQueue.erase(shopQueue.begin());
     if (shopQueue.empty()) { finishShopping(); return; }
     shopPlayer = shopQueue.front(); shopSel = 0; shopScroll = 0;
 }
@@ -282,12 +316,22 @@ void App::finishShopping() {
 
 std::vector<int> App::shopList() const {
     std::vector<int> v;
+    if (shopPlayer < 0 || shopPlayer >= int(game.players.size())) return v;
     int lo = shopGroup == 0 ? 0 : NUM_WEAPONS, hi = shopGroup == 0 ? NUM_WEAPONS : NUM_ITEMS;
-    for (int i = lo; i < hi; i++) if (game.itemAvailable(i) && (game.players[shopPlayer].money >= game.unitPrice(i) || game.players[shopPlayer].inv[i] > 0 || true)) v.push_back(i);
+    const Player& p = game.players[shopPlayer];
+    for (int i = lo; i < hi; i++) {
+        if (!game.itemAvailable(i)) continue;
+        // Show items the player can afford, already owns (for selling), or all affordable catalog entries.
+        if (game.canBuy(shopPlayer, i) || p.inv[i] > 0 || game.unitPrice(i) > 0) v.push_back(i);
+    }
     return v;
 }
 
 void App::shopKey(Key k) {
+    if (shopPlayer < 0 || shopPlayer >= int(game.players.size())) {
+        if (k == Key::Escape || k == Key::Enter || k == Key::D || k == Key::Space) nextShopper();
+        return;
+    }
     auto list = shopList();
     int n = int(list.size());
     Player& p = game.players[shopPlayer];
@@ -297,8 +341,16 @@ void App::shopKey(Key k) {
     else if (k == Key::End) shopSel = std::max(0, n - 1);
     else if (k == Key::PageDown) shopSel = std::min(n - 1, shopSel + 12);
     else if (k == Key::PageUp) shopSel = std::max(0, shopSel - 12);
-    else if (k == Key::Tab || k == Key::Left || k == Key::Right) { shopGroup ^= 1; shopSel = 0; }
-    else if ((k == Key::Space || k == Key::Enter) && n) game.buy(shopPlayer, list[shopSel]);
+    else if (k == Key::Tab || k == Key::Left || k == Key::Right) { shopGroup ^= 1; shopSel = 0; shopScroll = 0; }
+    else if ((k == Key::Space || k == Key::Enter) && n) {
+        int id = list[shopSel];
+        if (!game.canBuy(shopPlayer, id)) {
+            say(p.money < game.unitPrice(id) ? tr("shop.not_enough") : tr("shop.unavailable"));
+            audio.trigger(Snd::Error, 0, 0.5f);
+        } else if (!game.buy(shopPlayer, id)) {
+            say(tr("shop.unavailable"));
+        }
+    }
     else if (k == Key::X && n && p.inv[list[shopSel]] > 0) { game.sell(shopPlayer, list[shopSel], 1); audio.trigger(Snd::Click, 0, 0.5f); }
     else if (k == Key::Escape || k == Key::D) nextShopper();
     shopSel = std::clamp(shopSel, 0, std::max(0, n - 1));
@@ -503,8 +555,17 @@ void App::event(const InputEvent& e) {
     case Screen::Shop:
         if (e.type == InputEvent::KeyDown) shopKey(e.key);
         else if (e.type == InputEvent::MouseDown) {
+            if (shopPlayer < 0 || shopPlayer >= int(game.players.size())) { nextShopper(); break; }
             int row = int((e.y - 52) / 15) + shopScroll; auto list = shopList();
-            if (e.x < 460 && e.y > 52 && row >= 0 && row < int(list.size())) { shopSel = row; if (e.button == 3) game.sell(shopPlayer, list[row], 1); else game.buy(shopPlayer, list[row]); }
+            if (e.x < 460 && e.y > 52 && row >= 0 && row < int(list.size())) {
+                shopSel = row;
+                if (e.button == 3) game.sell(shopPlayer, list[row], 1);
+                else {
+                    int id = list[row];
+                    if (!game.canBuy(shopPlayer, id)) { say(game.players[shopPlayer].money < game.unitPrice(id) ? tr("shop.not_enough") : tr("shop.unavailable")); audio.trigger(Snd::Error, 0, 0.5f); }
+                    else game.buy(shopPlayer, id);
+                }
+            }
             else if (e.y > FIELD_H - 40 && e.x > 500) nextShopper();
             else if (e.y < 40 && e.x > 400) { shopGroup ^= 1; shopSel = 0; shopScroll = 0; }
         } else if (e.type == InputEvent::Wheel) shopKey(e.wheel > 0 ? Key::Up : Key::Down);
@@ -602,12 +663,23 @@ void App::drawTitle() {
 
 void App::drawShop() {
     ren.drawBackdrop(rgb(20, 24, 50), rgb(60, 40, 40));
+    // Defensive guard: shopping can be opened before round tanks are created (New Game -> shopping -> startRound).
+    // Never crash UI on transient/invalid state; the actual flow is fixed in beginShopping/startNewGame.
+    if (shopPlayer < 0 || shopPlayer >= int(game.players.size())) {
+        drawPanel(20, 14, 600, 332);
+        ren.text(320, 170, tr("shop.unavailable"), rgb(255, 160, 160), 2, 1);
+        ren.text(320, 194, tr("common.press_enter"), rgb(220, 220, 220), 1, 1);
+        return;
+    }
     Player& p = game.players[shopPlayer];
     drawPanel(20, 14, 600, 332);
     ren.text(34, 24, p.name + " - " + tr("shop.buying"), p.color, 2);
     ren.text(606, 28, "$" + std::to_string(p.money), rgb(120, 255, 120), 2, 2);
     ren.text(34, 42, (shopGroup == 0 ? tr("shop.group.weapons") : tr("shop.group.items")) + "      " + tr("shop.round") + " " + std::to_string(game.round + 1) + "/" + std::to_string(game.set.rounds), rgb(200, 210, 240));
     auto list = shopList();
+    shopSel = std::clamp(shopSel, 0, std::max(0, int(list.size()) - 1));
+    if (shopSel < shopScroll) shopScroll = shopSel;
+    if (shopSel >= shopScroll + 14) shopScroll = shopSel - 13;
     for (int r = 0; r < 14; r++) {
         int i = shopScroll + r; if (i >= int(list.size())) break;
         int id = list[i]; float y = 54 + r * 15;
@@ -620,12 +692,18 @@ void App::drawShop() {
         ren.text(460, y + 1, p.inv[id] ? "x" + std::to_string(p.inv[id]) : "", rgb(120, 255, 120), 1, 2);
     }
     if (!list.empty()) {
-        int id = list[shopSel];
+        int id = list[std::clamp(shopSel, 0, int(list.size()) - 1)];
         ren.text(480, 60, locItemName(id), rgb(255, 210, 90));
         ren.text(480, 76, tr("shop.cost") + " $" + std::to_string(game.unitPrice(id)) + " " + tr("shop.per") + " " + std::to_string(item(id).bundle), rgb(200, 200, 220));
         if (item(id).radius) ren.text(480, 88, tr("shop.blast_radius") + " " + std::to_string(item(id).radius), rgb(200, 200, 220));
         ren.text(480, 100, tr("shop.arms_level") + " " + std::to_string(item(id).arms), rgb(200, 200, 220));
         ren.text(480, 112, tr("shop.sells_for") + " $" + std::to_string(game.sellOffer(shopPlayer, id)) + " " + tr("shop.each"), rgb(200, 200, 220));
+        // Tanks are created by startRound() after shopping; only show tank HP/shield when a matching tank exists.
+        if (shopPlayer < int(game.tanks.size())) {
+            const Tank& tk = game.tanks[shopPlayer];
+            ren.text(480, 124, std::string(tr("hud.hp")) + ": " + std::to_string(int(tk.hp)) + "%  " + tr("hud.shield") + ": " + (tk.shieldType >= 0 ? locItemName(tk.shieldType) : tr("common.none")), rgb(200, 220, 200));
+        }
+        if (!game.canBuy(shopPlayer, id)) ren.text(480, 140, tr(p.money < game.unitPrice(id) ? "shop.not_enough" : "shop.unavailable"), rgb(255, 140, 120));
     }
     ren.text(34, 328, tr("shop.hint"), rgb(150, 160, 200));
     ren.text(606, 328, tr("shop.done"), rgb(255, 255, 255), 1, 2);

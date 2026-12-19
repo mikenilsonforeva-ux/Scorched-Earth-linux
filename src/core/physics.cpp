@@ -3,14 +3,17 @@
 namespace se {
 
 BallStatus ballStep(const PhysParams& p, Ball& b, float dt, Walls wm) {
-    b.vx += p.windAccel * dt;
-    b.vy += p.gravity * dt;
-    if (p.viscosity > 0) {
-        float k = std::max(0.0f, 1.0f - p.viscosity * 0.02f * dt);
-        b.vx *= k; b.vy *= k;
-    }
+    // Original ordering (2a4a:0b1f): move with the current velocity, then apply
+    // air viscosity (per-frame factor 1 - visc/10000), then wind and gravity.
     b.x += b.vx * dt;
     b.y += b.vy * dt;
+    if (p.viscosity > 0) {
+        // Per original frame z *= (1 - visc/10000).  Convert to this dt.
+        float k = std::max(0.0f, 1.0f - (p.viscosity / 10000.0f) * (PhysParams::ORIGINAL_FPS * dt));
+        b.vx *= k; b.vy *= k;
+    }
+    b.vx += p.windAccel * dt;
+    b.vy += p.gravity * dt;
     const float W = FIELD_W;
     if (b.x < 0 || b.x >= W) {
         switch (wm) {
@@ -170,19 +173,26 @@ void Game::explode(float x, float y, float r, int owner, float dmgMul, bool carv
         if (removed > 0) addDebris(x, y, r, terrain.at(int(x), std::min(FIELD_H - 1, int(y) + int(r) + 2)) ? terrain.at(int(x), int(y) + int(r) + 2) : terrain.theme[1]);
     }
     if (fx) {
-        effects.push_back({Effect::Explosion, x, y, 0, 0, r, 0, 0.45f + r / 110.0f, 0xFFFFE080, ""});
+        // Visual-only explosion style: small/normal/large based on radius.
+        float style = (r >= 45.0f) ? 2.0f : (r <= 16.0f ? 1.0f : 0.0f);
+        float life = 0.40f + r / 140.0f;
+        if (style == 2.0f) life += 0.08f;
+        effects.push_back({Effect::Explosion, x, y, style, 0, r, 0, life, 0xFFFFE080, ""});
         addSound(r >= 40 ? Snd::ExplodeBig : Snd::Explode, x, std::min(1.0f, 0.4f + r / 80.0f));
     }
     if (!impactRecorded && owner >= 0) { lastImpact = {x, y}; lastImpactValid = true; lastImpactOwner = owner; impactRecorded = true; }
-    if (dmgMul <= 0) return;
+    if (dmgMul <= 0 || r <= 0) return;
+    // CONFIRMED original falloff (FUN_4d1e_015a):
+    //   if d < R: damage = round((R - d) * 100 / R)
+    // so a hit at ground zero always deals 100 HP and the blast fades to 0 at
+    // the rim.  dmgMul is only used for the port's internal wreck/ambient
+    // explosions; gameplay warheads use 1.0.
     for (size_t i = 0; i < tanks.size(); i++) {
         if (!tanks[i].alive) continue;
-        float reach = r + 6;
         float d = distToTank(x, y, int(i));
-        if (d >= reach) continue;
-        float dmg = r * 2.5f * dmgMul * (1.0f - d / reach);
-        if (d < 4) dmg = r * 2.5f * dmgMul;
-        damageTank(int(i), dmg, owner, false, true);
+        if (d >= r) continue;
+        float dmg = std::round((r - d) * 100.0f / r) * dmgMul;
+        if (dmg > 0) damageTank(int(i), dmg, owner, false, true);
     }
 }
 
@@ -251,7 +261,7 @@ bool Game::fire(const FireParams& fp) {
     if (needsTarget() && !fp.hasTarget) return false;
     if (set.changingWind) wind = std::clamp(wind + rng.range(-10, 10), -set.maxWind, set.maxWind);
     if (set.walls == Walls::Erratic) { static const Walls w[] = {Walls::None, Walls::Concrete, Walls::Padded, Walls::Rubber, Walls::Spring, Walls::Wrap}; roundWalls = w[rng.range(0, 5)]; }
-    phys.windAccel = wind * 0.08f;
+    phys.windAccel = wind * PhysParams::WIND_PER_UNIT;
     int w = t.weapon;
     if (w != BABY_MISSILE) pl.inv[w]--;
     if (w != BABY_MISSILE && pl.inv[w] == 0) { /* keep selected until turn end; fallback below */ }
@@ -384,6 +394,7 @@ void Game::guide(Proj& p) {
 static bool isMagShield(int t) { return t == MAG_DEFLECTOR || t == SUPER_MAG; }
 
 void Game::stepProj(Proj& p) {
+    if (p.life <= -999000) return; // already finished; prevent duplicate processing
     p.life++;
     const float dt = PhysParams::DT;
     if (p.life > 40000) { p.life = -999999; return; }
@@ -425,7 +436,7 @@ void Game::stepProj(Proj& p) {
             if (k >= 0 && p.mode == PMode::Digging) { p.life = -999999; effects.push_back({Effect::Puff, p.x, p.y, 0, 0, 8, 0, 0.4f, 0xFFA0A0A0, ""}); return; }
             if (p.budget <= 0) {
                 if (p.mode == PMode::Sandhog) explode(p.x, p.y, p.radius, p.owner);
-                else { terrain.carveCircle(int(p.x), int(p.y), item(p.item).p2 * 1.5f); addSound(Snd::Tunnel, p.x, 0.5f); }
+                else { terrain.carveCircle(int(p.x), int(p.y), item(p.item).p2 * 1.5f * scaleFactor(set.scale)); addSound(Snd::Tunnel, p.x, 0.5f); }
                 p.life = -999999; return;
             }
         }
@@ -460,13 +471,16 @@ void Game::stepProj(Proj& p) {
     }
     int sub = std::max(1, int(std::ceil(std::max(std::fabs(p.vx), std::fabs(p.vy)) * dt)));
     for (int s = 0; s < sub; s++) {
+        const float ox = p.x, oy = p.y;
         Ball b{p.x, p.y, p.vx, p.vy};
         float ovy = p.vy;
         BallStatus st = ballStep(phys, b, dt / sub, roundWalls);
         p.x = b.x; p.y = b.y; p.vx = b.vx; p.vy = b.vy;
         if (p.life % 3 == 0 && s == 0) p.trail.push_back({p.x, p.y});
+        // Off-screen / wall impacts are terminal. Mark as finished before impact()
+        // so no follow-up handling can reprocess the same projectile.
         if (st == BallStatus::Lost) { p.life = -999999; effects.push_back({Effect::Puff, std::clamp(p.x, 0.0f, FIELD_W - 1.0f), std::clamp(p.y, 0.0f, 20.0f), 0, 0, 6, 0, 0.3f, 0xFF808080, ""}); return; }
-        if (st == BallStatus::WallHit) { wallFlash = 0.3f; impact(p, -1); p.life = -999999; return; }
+        if (st == BallStatus::WallHit) { p.life = -999999; wallFlash = 0.3f; impact(p, -1); return; }
         if ((item(p.item).kind == WKind::Mirv) && !p.child && !p.splitDone && ovy < 0 && p.vy >= 0) {
             p.splitDone = true;
             int n = item(p.item).p1;
@@ -477,41 +491,59 @@ void Game::stepProj(Proj& p) {
                 projs.push_back(c);
             }
             effects.push_back({Effect::Puff, p.x, p.y, 0, 0, 10, 0, 0.3f, 0xFFFFFFFF, ""});
+            effects.push_back({Effect::Ring, p.x, p.y, 0, 0, 14, 0, 0.35f, 0xFFB0F0FF, ""}); // visual-only
             addSound(Snd::Click, p.x, 0.5f);
             p.life = -999999; return;
         }
-        // shields
-        for (size_t i = 0; i < tanks.size(); i++) {
-            Tank& k = tanks[i];
-            if (!k.alive || k.shieldEnergy <= 0 || int(i) == p.owner) continue;
-            float dx = p.x - k.x, dy = p.y - (k.y - 5), d = len(dx, dy);
-            if (d > 13) continue;
-            addSound(Snd::Shield, k.x, 0.7f);
-            effects.push_back({Effect::Puff, p.x, p.y, 0, 0, 9, 0, 0.25f, 0xFF80C0FF, ""});
-            if (k.shieldType == FORCE_SHIELD || k.shieldType == SUPER_MAG) {
-                float sp = std::max(120.0f, len(p.vx, p.vy) * 0.85f), nl = std::max(0.01f, d);
-                p.vx = dx / nl * sp; p.vy = dy / nl * sp; p.x = k.x + dx / nl * 15; p.y = k.y - 5 + dy / nl * 15;
-                k.shieldEnergy -= 3;
-            } else {
-                k.shieldEnergy -= std::max(4.0f, p.radius * 0.9f);   // a direct hit on a plain shield: no explosion, shield takes the blow
-                if (k.shieldEnergy <= 0) { k.shieldType = -1; k.shieldEnergy = 0; }
-                p.life = -999999; return;
+        // Collision checks use segment samples to avoid fast-projectile tunneling
+        // through thin terrain/tanks between substeps.
+        {
+            const float ox2 = ox, oy2 = oy;
+            float segDx = p.x - ox2, segDy = p.y - oy2;
+            float segLen = len(segDx, segDy);
+            int nseg = std::max(1, int(std::ceil(segLen)));
+            bool deflected = false;
+            for (int si = 1; si <= nseg && !deflected; si++) {
+                float tt = float(si) / nseg;
+                float sx = ox2 + segDx * tt;
+                float sy = oy2 + segDy * tt;
+                // shields
+                for (size_t i = 0; i < tanks.size(); i++) {
+                    Tank& k = tanks[i];
+                    if (!k.alive || k.shieldEnergy <= 0 || int(i) == p.owner) continue;
+                    float dx = sx - k.x, dy = sy - (k.y - 5), d = len(dx, dy);
+                    if (d > 13) continue;
+                    addSound(Snd::Shield, k.x, 0.7f);
+                    effects.push_back({Effect::Puff, sx, sy, 0, 0, 9, 0, 0.25f, 0xFF80C0FF, ""});
+                    effects.push_back({Effect::Ring, sx, sy, 0, 0, 10, 0, 0.28f, 0xFF90E0FF, ""}); // visual-only shield deflect
+                    if (k.shieldType == FORCE_SHIELD || k.shieldType == SUPER_MAG) {
+                        float sp = std::max(120.0f, len(p.vx, p.vy) * 0.85f), nl = std::max(0.01f, d);
+                        p.vx = dx / nl * sp; p.vy = dy / nl * sp; p.x = k.x + dx / nl * 15; p.y = k.y - 5 + dy / nl * 15;
+                        k.shieldEnergy -= 3;
+                        if (k.shieldEnergy <= 0) { k.shieldType = -1; k.shieldEnergy = 0; }
+                        deflected = true; // deflected: stop collision scan for this substep
+                        break;
+                    } else {
+                        k.shieldEnergy -= std::max(4.0f, p.radius * 0.9f);   // a direct hit on a plain shield: no explosion, shield takes the blow
+                        if (k.shieldEnergy <= 0) { k.shieldType = -1; k.shieldEnergy = 0; }
+                        p.x = sx; p.y = sy; p.life = -999999; return;
+                    }
+                }
+                if (deflected) break;
+                int hit = tankAt(sx, sy, p.life < 20 ? p.owner : -1);
+                if (hit >= 0) { p.x = sx; p.y = sy; impact(p, hit); p.life = -999999; return; }
+                if (terrain.solid(int(sx), int(sy))) {
+                    WKind kd = item(p.item).kind;
+                    bool tunnel = set.tunneling && !p.trigger && (kd == WKind::Missile || kd == WKind::Mirv) && p.life > 4;
+                    if (tunnel) {
+                        float sp = len(p.vx, p.vy);
+                        p.mode = PMode::Tunneling; p.dirx = p.vx / std::max(1.0f, sp); p.diry = p.vy / std::max(1.0f, sp);
+                        p.budget = std::max(3.0f, sp * 0.035f);
+                        p.inDirt = true; p.x = sx; p.y = sy; return;
+                    }
+                    p.x = sx; p.y = sy; impact(p, -1); p.life = -999999; return;
+                }
             }
-            if (k.shieldEnergy <= 0) { k.shieldType = -1; k.shieldEnergy = 0; }
-            break;
-        }
-        int k = tankAt(p.x, p.y, p.life < 20 ? p.owner : -1);
-        if (k >= 0) { impact(p, k); p.life = -999999; return; }
-        if (terrain.solid(int(p.x), int(p.y))) {
-            WKind kd = item(p.item).kind;
-            bool tunnel = set.tunneling && !p.trigger && (kd == WKind::Missile || kd == WKind::Mirv) && p.life > 4;
-            if (tunnel) {
-                float sp = len(p.vx, p.vy);
-                p.mode = PMode::Tunneling; p.dirx = p.vx / std::max(1.0f, sp); p.diry = p.vy / std::max(1.0f, sp);
-                p.budget = std::max(3.0f, sp * 0.035f);
-                p.inDirt = true; return;
-            }
-            impact(p, -1); p.life = -999999; return;
         }
     }
 }
@@ -548,7 +580,11 @@ void Game::impact(Proj& p, int hitTank) {
         explode(x, y, 14 * sf, p.owner);
         break;
     }
-    case WKind::Napalm: spawnFluids(x, y, true, int(d.p1 * (sf > 1 ? 1.3f : 1.0f)), p.owner, d.p2); addSound(Snd::Napalm, x, 0.9f); break;
+    case WKind::Napalm:
+        spawnFluids(x, y, true, int(d.p1 * (sf > 1 ? 1.3f : 1.0f)), p.owner, d.p2);
+        effects.push_back({Effect::Puff, x, y, 0, 0, 10, 0, 0.35f, 0xFFFFA040, ""}); // visual-only ignition puff
+        addSound(Snd::Napalm, x, 0.9f);
+        break;
     case WKind::Tracer: effects.push_back({Effect::Puff, x, y, 0, 0, 4, 0, 0.25f, 0xFFFFFFFF, ""}); if (!impactRecorded) { lastImpact = {x, y}; lastImpactValid = true; lastImpactOwner = p.owner; impactRecorded = true; } break;
     case WKind::Roller:
         if (hitTank >= 0) { explode(x, y, p.radius, p.owner); break; }
@@ -569,7 +605,11 @@ void Game::impact(Proj& p, int hitTank) {
         if (!impactRecorded) { lastImpact = {x, y}; lastImpactValid = true; lastImpactOwner = p.owner; impactRecorded = true; }
         break;
     }
-    case WKind::LiquidDirt: spawnFluids(x, y, false, d.p1, p.owner, 0); addSound(Snd::Dirt, x, 0.6f); break;
+    case WKind::LiquidDirt:
+        spawnFluids(x, y, false, d.p1, p.owner, 0);
+        effects.push_back({Effect::Puff, x, y, 0, 0, 8, 0, 0.30f, terrain.theme[1], ""}); // visual-only
+        addSound(Snd::Dirt, x, 0.6f);
+        break;
     case WKind::Digger: {
         if (hitTank >= 0) { effects.push_back({Effect::Puff, x, y, 0, 0, 8, 0, 0.4f, 0xFFA0A0A0, ""}); break; }
         int branches = 1 + (d.p2 > 3) + (d.p2 > 5);

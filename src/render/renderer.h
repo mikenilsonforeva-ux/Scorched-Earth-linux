@@ -11,11 +11,16 @@ class Renderer {
 public:
     int S = 2, W = FIELD_W * 2, H = FIELD_H * 2;
     GfxMode mode = GfxMode::Enhanced;
+    ScreenRes resolution = ScreenRes::HD720;
+    FontQuality fontQuality = FontQuality::Standard;
+    DetailQuality tankDetail = DetailQuality::Standard;
+    DetailQuality terrainDetail = DetailQuality::Standard;
     std::vector<uint32_t> px;
     float time = 0;
 
-    Renderer() { setMode(GfxMode::Enhanced); }
-    void setMode(GfxMode m);
+    Renderer() { setPresentation(GfxMode::Enhanced, ScreenRes::HD720, FontQuality::Standard, DetailQuality::Standard, DetailQuality::Standard); }
+    void setMode(GfxMode m); // legacy
+    void setPresentation(GfxMode m, ScreenRes res, FontQuality font, DetailQuality tank, DetailQuality terrain);
     const uint32_t* pixels() const { return px.data(); }
 
     // primitives

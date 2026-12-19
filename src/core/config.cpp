@@ -69,6 +69,10 @@ bool Config::save(const std::string& file) const {
       << "\nBOMB_ICON=" << int(c.bombIcon) << "\nTUNNELING=" << c.tunneling << "\nSCALE=" << c.scale
       << "\nTRACE_PATHS=" << c.tracePaths << "\nEXTRA_DIRT=" << c.extraDirt << "\nUSELESS_ITEMS=" << c.uselessItems
       << "\nTALKING_TANKS=" << c.talkingTanks << "\nDIFFICULTY=" << c.difficulty << "\nGFX_MODE=" << int(c.gfx)
+      << "\nSCREEN_RES=" << int(c.resolution)
+      << "\nFONT_QUALITY=" << int(c.fontQuality)
+      << "\nTANK_DETAIL=" << int(c.tankDetail)
+      << "\nTERRAIN_DETAIL=" << int(c.terrainDetail)
       << "\nFULLSCREEN=" << c.fullscreen << "\nMUSIC_VOLUME=" << c.musicVol << "\nSFX_VOLUME=" << c.sfxVol
       << "\nFAST_COMPUTERS=" << c.fastComputers
       << "\nLANGUAGE=" << c.language << "\n";
@@ -127,6 +131,10 @@ bool Config::load(const std::string& file) {
         else if (k == "TALKING_TANKS") c.talkingTanks = B();
         else if (k == "DIFFICULTY") c.difficulty = I(0, 2, 1);
         else if (k == "GFX_MODE") c.gfx = GfxMode(I(0, 1, 1));
+        else if (k == "SCREEN_RES") c.resolution = ScreenRes(I(0, 1, 0));
+        else if (k == "FONT_QUALITY") c.fontQuality = FontQuality(I(0, 1, 0));
+        else if (k == "TANK_DETAIL") c.tankDetail = DetailQuality(I(0, 1, 0));
+        else if (k == "TERRAIN_DETAIL") c.terrainDetail = DetailQuality(I(0, 1, 0));
         else if (k == "FULLSCREEN") c.fullscreen = B();
         else if (k == "MUSIC_VOLUME") c.musicVol = I(0, 100, 60);
         else if (k == "SFX_VOLUME") c.sfxVol = I(0, 100, 80);

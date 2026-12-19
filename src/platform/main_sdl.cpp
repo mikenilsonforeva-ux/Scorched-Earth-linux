@@ -58,8 +58,26 @@ int main(int, char**) {
     App app(findAssets(), defaultConfigPath(), uint64_t(SDL_GetTicks()) * 2654435761ull + 12345);
     std::fprintf(stderr, "assets: %s  config: %s\n", app.game.assetDir.c_str(), app.cfgPath.c_str());
 
+    auto presetSize = [&](ScreenRes r) -> std::pair<int,int> {
+        return (r == ScreenRes::FHD1080) ? std::pair<int,int>(1920, 1080) : std::pair<int,int>(1280, 720);
+    };
+    auto [winW, winH] = presetSize(app.cfg.s.resolution);
+    // Safe fallback: if requested window size is larger than display bounds, keep 1280x720.
+    SDL_DisplayMode dm{};
+    if (SDL_GetCurrentDisplayMode(0, &dm) == 0 && (winW > dm.w || winH > dm.h)) {
+        app.cfg.s.resolution = ScreenRes::HD720;
+        winW = 1280; winH = 720;
+    }
+    app.ren.setPresentation(app.cfg.s.gfx, app.cfg.s.resolution, app.cfg.s.fontQuality, app.cfg.s.tankDetail, app.cfg.s.terrainDetail);
+
     Uint32 wflags = SDL_WINDOW_RESIZABLE | (app.cfg.s.fullscreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0);
-    SDL_Window* win = SDL_CreateWindow("Scorched Earth - Native Linux Edition", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, 1280, 720, wflags);
+    SDL_Window* win = SDL_CreateWindow("Scorched Earth - Native Linux Edition", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, winW, winH, wflags);
+    if (!win) {
+        // Fallback to HD window if creation fails for requested size.
+        app.cfg.s.resolution = ScreenRes::HD720; winW = 1280; winH = 720;
+        app.ren.setPresentation(app.cfg.s.gfx, app.cfg.s.resolution, app.cfg.s.fontQuality, app.cfg.s.tankDetail, app.cfg.s.terrainDetail);
+        win = SDL_CreateWindow("Scorched Earth - Native Linux Edition", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, winW, winH, wflags);
+    }
     if (!win) { std::fprintf(stderr, "window: %s\n", SDL_GetError()); return 1; }
     SDL_Renderer* rend = SDL_CreateRenderer(win, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
     if (!rend) rend = SDL_CreateRenderer(win, -1, SDL_RENDERER_SOFTWARE);   // works without any GPU
@@ -67,11 +85,27 @@ int main(int, char**) {
 
     SDL_Texture* tex = nullptr;
     auto rebuildVideo = [&]() {
+        auto [nw, nh] = presetSize(app.cfg.s.resolution);
+        SDL_DisplayMode dm2{};
+        if (SDL_GetCurrentDisplayMode(0, &dm2) == 0 && (nw > dm2.w || nh > dm2.h)) {
+            app.cfg.s.resolution = ScreenRes::HD720;
+            nw = 1280; nh = 720;
+            app.ren.setPresentation(app.cfg.s.gfx, app.cfg.s.resolution, app.cfg.s.fontQuality, app.cfg.s.tankDetail, app.cfg.s.terrainDetail);
+        }
         if (tex) SDL_DestroyTexture(tex);
-        SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, app.ren.mode == GfxMode::Classic ? "nearest" : "linear");
+        // Preserve world aspect/coords via logical size; SDL letterboxes on resize.
+        SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, (app.ren.mode == GfxMode::Classic && app.ren.fontQuality == FontQuality::Standard) ? "nearest" : "linear");
         tex = SDL_CreateTexture(rend, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, app.ren.W, app.ren.H);
+        if (!tex) {
+            // Safe fallback: HD framebuffer/texture.
+            app.cfg.s.resolution = ScreenRes::HD720;
+            app.ren.setPresentation(app.cfg.s.gfx, app.cfg.s.resolution, app.cfg.s.fontQuality, app.cfg.s.tankDetail, app.cfg.s.terrainDetail);
+            tex = SDL_CreateTexture(rend, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, app.ren.W, app.ren.H);
+            nw = 1280; nh = 720;
+        }
         SDL_RenderSetLogicalSize(rend, app.ren.W, app.ren.H);     // keeps 16:9 and letterboxes any window size
-        SDL_RenderSetIntegerScale(rend, app.ren.mode == GfxMode::Classic ? SDL_TRUE : SDL_FALSE);
+        SDL_RenderSetIntegerScale(rend, SDL_FALSE);
+        if (!app.cfg.s.fullscreen) SDL_SetWindowSize(win, nw, nh);
         SDL_SetWindowFullscreen(win, app.cfg.s.fullscreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0);
     };
     rebuildVideo();

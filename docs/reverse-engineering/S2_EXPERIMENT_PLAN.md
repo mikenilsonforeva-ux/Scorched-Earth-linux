@@ -46,10 +46,13 @@ These may be used as S2 anchors without re-deriving, but S2 must still log their
 | `FUN_3bf9_0004` | `3bf9:0004` | R250 init; seeds/fills state/index | CONFIRMED runtime entry in S1 (`341C:0004`) |
 | `FUN_1000_1f90` | `1000:1f90` | LCG seed store (`c2e6/c2e8`) | NOT RUNTIME-TRACED |
 | `FUN_1000_1fa5` | `1000:1fa5` | Borland LCG step; returns high&0x7fff | NOT RUNTIME-TRACED |
+| `FUN_1000_1f14` | `1000:1f14` | 32-bit multiply helper used by LCG step | NOT RUNTIME-TRACED |
 | `FUN_3bf9_0099` | `3bf9:0099` | R250 step (core generator advance) | NOT RUNTIME-TRACED |
-| `FUN_3bf9_048b` | `3bf9:048b` | RNG consumer/wrapper (`... % n` per report); 106 call rows in `calls.tsv` | NOT RUNTIME-TRACED |
+| `FUN_3bf9_048b` | `3bf9:048b` | RNG bounded wrapper (`rand(n)` / `% n`); **104 call sites to it across 58 callers**; 106 total `calls.tsv` rows mentioning symbol (incl. 2 outgoing edges) | NOT RUNTIME-TRACED |
+| `FUN_3bf9_0165` | `3bf9:0165` | Direct LCG consumer (`1000:1fa5`), no callers in calls.tsv | NOT RUNTIME-TRACED / reachability NOT TESTED |
+| `FUN_5571_0067` | `5571:0067` | Direct LCG consumer (`1000:1fa5`), no callers in calls.tsv | NOT RUNTIME-TRACED / reachability NOT TESTED |
 
-**Important:** call counts/roles beyond the cited static evidence are HYPOTHESIS until runtime-traced.
+**Important:** call counts/roles beyond the cited static evidence are HYPOTHESIS until runtime-traced. See `RNG_FUNCTION_CATALOG.md` and `RNG_CALL_GRAPH.md` for the full static map.
 
 ## 4. Scenarios to investigate (S2)
 

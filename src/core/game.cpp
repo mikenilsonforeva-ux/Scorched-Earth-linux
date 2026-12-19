@@ -103,8 +103,8 @@ void Game::startRound() {
     static const Walls wl[] = {Walls::None, Walls::Concrete, Walls::Padded, Walls::Rubber, Walls::Spring, Walls::Wrap};
     roundWalls = (set.walls == Walls::Random || set.walls == Walls::Erratic) ? wl[rng.range(0, 5)] : set.walls;
     roundSky = set.sky == Sky::Random ? Sky(rng.range(0, 5)) : set.sky;
-    phys.gravity = set.gravity * 1000.0f;
-    phys.windAccel = wind * 0.08f;
+    phys.gravity = set.gravity * PhysParams::GRAVITY_PER_SETTING;
+    phys.windAccel = wind * PhysParams::WIND_PER_UNIT;
     phys.viscosity = float(set.airViscosity);
     phys.walls = roundWalls;
     phys.ext = set.bordersExtend;
@@ -357,8 +357,10 @@ void Game::endTurnChecks() {
 void Game::update(float realDt) {
     for (auto& e : effects) e.age += realDt;
     effects.erase(std::remove_if(effects.begin(), effects.end(), [](const Effect& e) { return e.age >= e.life; }), effects.end());
+    if (effects.size() > 400) effects.erase(effects.begin(), effects.begin() + (effects.size() - 400)); // visual-only safety cap
     for (auto& p : particles) { p.life -= realDt; p.vy += 260 * realDt; p.x += p.vx * realDt; p.y += p.vy * realDt; }
     particles.erase(std::remove_if(particles.begin(), particles.end(), [](const Particle& p) { return p.life <= 0; }), particles.end());
+    if (particles.size() > 1500) particles.erase(particles.begin(), particles.begin() + (particles.size() - 1500)); // visual-only safety cap
     for (auto& t : tanks) t.flash = std::max(0.0f, t.flash - realDt);
     wallFlash = std::max(0.0f, wallFlash - realDt);
     if (state == State::Aiming && current >= 0 && players[current].ai != AiType::Human) {
@@ -857,8 +859,8 @@ bool Game::load(const std::string& path) {
     round = nround; current = ncurrent; turnCount = nturnCount; wind = nwind; orderPos = norderPos; lastRoundWinner = nlastWinner;
     state = nstate; roundWalls = nwalls; roundSky = nsky;
     projs.clear(); fluids.clear(); effects.clear(); particles.clear(); speech.clear(); sounds.clear();
-    phys.gravity = set.gravity * 1000.0f;
-    phys.windAccel = wind * 0.08f;
+    phys.gravity = set.gravity * PhysParams::GRAVITY_PER_SETTING;
+    phys.windAccel = wind * PhysParams::WIND_PER_UNIT;
     phys.viscosity = float(set.airViscosity);
     phys.walls = roundWalls;
     phys.ext = set.bordersExtend;
