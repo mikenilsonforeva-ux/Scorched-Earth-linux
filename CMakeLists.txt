@@ -12,8 +12,12 @@ add_compile_options(-Wall -Wextra)
 add_library(scorched_core STATIC
   src/core/weapons.cpp src/core/config.cpp src/core/terrain.cpp src/core/physics.cpp
   src/core/game.cpp src/core/ai.cpp src/core/audio.cpp src/core/i18n.cpp
-  src/render/renderer.cpp src/render/layout.cpp src/render/font.cpp src/app/app.cpp)
+  src/render/renderer.cpp src/render/layout.cpp src/render/font.cpp src/render/typeface.cpp src/app/app.cpp)
 target_include_directories(scorched_core PUBLIC src)
+
+# FreeType rasterizes the UI font (libfreetype-dev).
+find_package(Freetype REQUIRED)
+target_link_libraries(scorched_core PUBLIC Freetype::Freetype)
 
 find_package(SDL2 QUIET)
 if(SDL2_FOUND)

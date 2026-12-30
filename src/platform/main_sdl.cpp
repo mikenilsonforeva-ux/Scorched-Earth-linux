@@ -111,6 +111,25 @@ int main(int, char**) {
     };
     rebuildVideo();
 
+    // Text layer: one texture pixel per screen pixel of the letterboxed picture, never filtered.
+    SDL_Texture* textTex = nullptr;
+    int textTexW = 0, textTexH = 0;
+    auto syncTextLayer = [&]() {
+        int ow = 0, oh = 0;
+        if (SDL_GetRendererOutputSize(rend, &ow, &oh) != 0 || ow <= 0 || oh <= 0 || !app.ren.typeface()) return;
+        const float k = std::min(float(ow) / app.ren.W, float(oh) / app.ren.H);
+        const int w = int(std::lround(app.ren.W * k)), h = int(std::lround(app.ren.H * k));
+        if (textTex && w == textTexW && h == textTexH) return;
+        if (textTex) SDL_DestroyTexture(textTex);
+        textTex = SDL_CreateTexture(rend, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, w, h);
+        if (!textTex) { app.ren.setTextLayer(0, 0); return; }   // text then goes into the framebuffer
+        SDL_SetTextureBlendMode(textTex, SDL_BLENDMODE_BLEND);
+        SDL_SetTextureScaleMode(textTex, SDL_ScaleModeNearest);
+        textTexW = w; textTexH = h;
+        app.ren.setTextLayer(w, h);
+        SDL_UpdateTexture(textTex, nullptr, app.ren.textLayer().data(), w * int(sizeof(uint32_t)));
+    };
+
     // Stable stream identity lets PulseAudio/PipeWire restore the same per-application
     // volume on every launch. Without it SDL opens an unnamed "Audio Stream" whose volume
     // may initially be 100% and drop a moment later, making the first effect sound very loud.
@@ -154,15 +173,24 @@ int main(int, char**) {
         app.update(dt);
         if (dev) SDL_UnlockAudioDevice(dev);
         if (app.videoChanged) { app.videoChanged = false; rebuildVideo(); }
+        syncTextLayer();
         app.draw();
         SDL_UpdateTexture(tex, nullptr, app.ren.pixels(), app.ren.W * int(sizeof(uint32_t)));
         SDL_RenderClear(rend);
         SDL_RenderCopy(rend, tex, nullptr, nullptr);
+        if (textTex) {
+            for (const Renderer::IRect& r : app.ren.textDirty()) {
+                const SDL_Rect area{r.x, r.y, r.w, r.h};
+                SDL_UpdateTexture(textTex, &area, app.ren.textLayer().data() + size_t(r.y) * app.ren.layerW() + r.x, app.ren.layerW() * int(sizeof(uint32_t)));
+            }
+            SDL_RenderCopy(rend, textTex, nullptr, nullptr);
+        }
         SDL_RenderPresent(rend);
         if (autoQuit >= 0 && ++frames >= autoQuit) break;
     }
     app.cfg.save(app.cfgPath);
     if (dev) SDL_CloseAudioDevice(dev);
+    if (textTex) SDL_DestroyTexture(textTex);
     if (tex) SDL_DestroyTexture(tex);
     SDL_DestroyRenderer(rend);
     SDL_DestroyWindow(win);

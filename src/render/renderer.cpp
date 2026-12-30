@@ -105,6 +105,7 @@ void Renderer::blendPx(int x, int y, uint32_t c, float a) {
 }
 
 void Renderer::rect(float x, float y, float w, float h, uint32_t c, float alpha) {
+    occludeText(x, y, w, h, alpha);
     int x0 = std::max(0, int(std::lround(x * S))), y0 = std::max(0, int(std::lround(y * S)));
     int x1 = std::min(W, int(std::lround((x + w) * S))), y1 = std::min(H, int(std::lround((y + h) * S)));
     if (x1 <= x0 || y1 <= y0) return;
@@ -132,6 +133,7 @@ void Renderer::frame(float x, float y, float w, float h, uint32_t c, float a) {
 }
 
 void Renderer::roundRect(float x, float y, float w, float h, float r, uint32_t c, float alpha) {
+    occludeText(x, y, w, h, alpha);
     float R = std::min(r, std::min(w, h) * 0.5f) * S;
     int x0 = std::max(0, int(std::lround(x * S))), y0 = std::max(0, int(std::lround(y * S)));
     int x1 = std::min(W, int(std::lround((x + w) * S))), y1 = std::min(H, int(std::lround((y + h) * S)));
@@ -287,9 +289,87 @@ int Renderer::textW(const std::string& s, int scale) const {
     return textWidth5x7(s, scale);
 }
 
+bool Renderer::loadFonts(const std::string& dir) {
+    auto f = std::make_shared<Typeface>();
+    if (!f->load(dir)) return false;
+    face = std::move(f);
+    return true;
+}
+
+void Renderer::setTextLayer(int w, int h) {
+    lw = w; lh = h;
+    layer.assign(size_t(w) * h, 0);
+    boxes.clear(); oldBoxes.clear();
+}
+
+void Renderer::beginText() {
+    for (const IRect& r : boxes)
+        for (int y = r.y; y < r.y + r.h; y++) std::fill_n(layer.begin() + size_t(y) * lw + r.x, r.w, 0u);
+    oldBoxes.swap(boxes);
+    boxes.clear();
+}
+
+std::vector<Renderer::IRect> Renderer::textDirty() const {
+    std::vector<IRect> d = oldBoxes;
+    d.insert(d.end(), boxes.begin(), boxes.end());
+    return d;
+}
+
+// Panels and fades drawn after some text must cover it, exactly as they did in a single buffer.
+void Renderer::occludeText(float x, float y, float w, float h, float alpha) {
+    if (boxes.empty() || alpha <= 0) return;
+    const float k = float(lw) / FIELD_W;
+    const int x0 = int(std::lround(x * k)), y0 = int(std::lround(y * k));
+    const int x1 = int(std::lround((x + w) * k)), y1 = int(std::lround((y + h) * k));
+    const float keep = 1.0f - std::min(1.0f, alpha);
+    for (const IRect& r : boxes)
+        for (int yy = std::max(y0, r.y); yy < std::min(y1, r.y + r.h); yy++)
+            for (int xx = std::max(x0, r.x); xx < std::min(x1, r.x + r.w); xx++) {
+                uint32_t& d = layer[size_t(yy) * lw + xx];
+                d = (d & 0x00FFFFFFu) | (uint32_t((d >> 24) * keep) << 24);
+            }
+}
+
+// x, y: top-left of the 7-unit cap box, in field units. Each glyph owns a 6*scale unit cell.
+void Renderer::vectorText(float x, float y, const std::string& s, uint32_t c, int scale, bool shadow) {
+    const bool useLayer = !layer.empty();
+    const float k = useLayer ? float(lw) / FIELD_W : float(S);
+    const int bw = useLayer ? lw : W, bh = useLayer ? lh : H;
+    uint32_t* buf = useLayer ? layer.data() : px.data();
+    const int em = std::max(1, int(std::lround(10 * scale * k)));
+    const int baseline = int(std::lround((y + 7 * scale - 0.3f) * k));
+    const int offset = std::max(1, int(std::lround(k * 0.35f)));
+    int minX = bw, minY = bh, maxX = 0, maxY = 0;
+    for (int pass = shadow ? 0 : 1; pass < 2; pass++) {
+        const uint32_t col = pass == 0 ? rgb(0, 0, 0) : c;
+        const float strength = pass == 0 ? 0.45f : 1.0f;
+        size_t i = 0; uint32_t cp = 0;
+        for (int n = 0; i < s.size(); n++) {
+            decodeUtf8(s, i, cp);
+            const Typeface::Glyph& g = face->glyph(weight, em, cp);
+            const int gx = int(std::lround((x + n * 6 * scale) * k)) + g.left + (pass == 0 ? offset : 0);
+            const int gy = baseline - g.top + (pass == 0 ? offset : 0);
+            const int ax = std::max(0, gx), ay = std::max(0, gy), bx = std::min(bw, gx + g.w), by = std::min(bh, gy + g.h);
+            if (ax >= bx || ay >= by) continue;
+            minX = std::min(minX, ax); minY = std::min(minY, ay); maxX = std::max(maxX, bx); maxY = std::max(maxY, by);
+            for (int yy = ay; yy < by; yy++)
+                for (int xx = ax; xx < bx; xx++) {
+                    const float a = g.a[size_t(yy - gy) * g.w + (xx - gx)] / 255.0f * strength;
+                    if (a <= 0) continue;
+                    uint32_t& d = buf[size_t(yy) * bw + xx];
+                    const float da = useLayer ? (d >> 24) / 255.0f : 1.0f;
+                    const float oa = a + da * (1 - a), t = a / oa;          // straight-alpha "over"
+                    d = (mix(d, col, t) & 0x00FFFFFFu) | (uint32_t(oa * 255 + 0.5f) << 24);
+                }
+        }
+    }
+    if (useLayer && maxX > minX && maxY > minY) boxes.push_back({minX, minY, maxX - minX, maxY - minY});
+}
+
 void Renderer::text(float x, float y, const std::string& s, uint32_t c, int scale, int align, bool shadow) {
     int w = textW(s, scale);
     float x0 = align == 1 ? x - w / 2.0f : (align == 2 ? x - w : x);
+    if (face) { vectorText(x0, y, s, c, scale, shadow); return; }
     const bool smooth = (fontQuality == FontQuality::Smooth);
     for (int pass = shadow ? 0 : 1; pass < 2; pass++) {
         float ox = pass == 0 ? 1.0f : 0.0f, oy = ox;
@@ -1543,6 +1623,7 @@ void Renderer::drawEffects(const Game& g) {
 }
 
 void Renderer::drawScene(const Game& g, float dt) {
+    weight = Typeface::Light;
     time += dt;
     // Compare against the last shaded terrain while computing a checksum; derive a dirty rectangle
     // so small craters only re-shade their neighbourhood instead of all 2M framebuffer pixels.
@@ -1615,6 +1696,7 @@ void Renderer::drawScene(const Game& g, float dt) {
 
 // ------------------------------------------------------------------ HUD
 void Renderer::drawHud(const Game& g, int hover, const std::vector<Box>& extraBlocked) {
+    weight = Typeface::Light;
     // Modern translucent glass bar with player-colour accent and subtle two-tone gradient.
     rect(0, HUD_H, FIELD_W, 2.5f, rgb(0, 0, 0), 0.30f);
     rect(0, HUD_H + 2.5f, FIELD_W, 2.0f, rgb(0, 0, 0), 0.12f);
@@ -1655,16 +1737,17 @@ void Renderer::drawHud(const Game& g, int hover, const std::vector<Box>& extraBl
         text(hpX, 3, hpS, hpCol);
         text(monX, 3, money, rgb(125, 255, 145));
         // Compact gauges under power / angle / HP readouts
+        const float hpW = std::min(38.0f, monX - hpX - 4.0f);   // stop short of the money readout
         float pf = std::clamp(float(t.power) / std::max(1, t.maxPower()), 0.0f, 1.0f);
         float af = std::clamp(float(t.angle) / 180.0f, 0.0f, 1.0f);
         float hpf = std::clamp(t.hp / 100.0f, 0.0f, 1.0f);
         rect(powX, 11, 30, 1.5f, rgb(45, 55, 80), 0.8f); rect(powX, 11, 30 * pf, 1.5f, rgb(255, 195, 80), 0.9f);
         rect(angX, 11, 30, 1.5f, rgb(45, 55, 80), 0.8f); rect(angX, 11, 30 * af, 1.5f, rgb(120, 205, 255), 0.9f);
-        rect(hpX, 11, 38, 1.5f, rgb(45, 55, 80), 0.8f); rect(hpX, 11, 38 * hpf, 1.5f, hpCol, 0.9f);
+        rect(hpX, 11, hpW, 1.5f, rgb(45, 55, 80), 0.8f); rect(hpX, 11, hpW * hpf, 1.5f, hpCol, 0.9f);
         // Animated gauge sheen (visual feedback only).
         float shimmer = 0.5f + 0.5f * std::sin(time * 3.0f);
         rect(powX, 10.6f, 30 * pf, 0.5f, rgb(255, 245, 190), 0.25f * shimmer);
-        rect(hpX, 10.6f, 38 * hpf, 0.5f, rgb(255, 255, 255), 0.22f * shimmer);
+        rect(hpX, 10.6f, hpW * hpf, 0.5f, rgb(255, 255, 255), 0.22f * shimmer);
         // Player name plate & weapon pill
         // The plate keeps its centred slot unless the money readout reaches into it.
         const float nameW = float(textW(p.name, 1));
@@ -1682,6 +1765,11 @@ void Renderer::drawHud(const Game& g, int hover, const std::vector<Box>& extraBl
 
     // Wind indicator + environment badges
     uint32_t wcol = rgb(130, 210, 255);
+    {   // thin lettering needs the same dark backing as the other badges on bright skies
+        const std::string ws = g.wind == 0 ? tr("hud.no_wind") : tr("hud.wind") + " " + std::to_string(std::abs(g.wind)) + " >>>";
+        const float bw = textW(ws, 1) + 4.0f;
+        roundRect(FIELD_W - bw - 3, HUD_H + 2, bw, 11, 2.5f, rgb(10, 16, 30), 0.45f);
+    }
     if (g.wind == 0) text(FIELD_W - 6.0f, HUD_H + 4, tr("hud.no_wind"), wcol, 1, 2);
     else {
         std::string s = std::string(g.wind < 0 ? "<< " : "") + tr("hud.wind") + " " + std::to_string(std::abs(g.wind)) + (g.wind > 0 ? " >>" : "");
@@ -1705,6 +1793,7 @@ void Renderer::drawHud(const Game& g, int hover, const std::vector<Box>& extraBl
     text(110, HUD_H + 4, tr("hud.round") + " " + std::to_string(g.round) + "/" + std::to_string(g.set.rounds), rgb(215, 210, 165));
     std::string st = tr(stateKey(g.state));
     int stw = textW(st, 1);
+    roundRect(FIELD_W / 2.0f - stw / 2.0f - 6, HUD_H + 2, float(stw + 12), 11, 2.5f, rgb(10, 16, 30), 0.45f);
     roundRect(FIELD_W / 2.0f - stw / 2.0f - 6, HUD_H + 2, float(stw + 12), 11, 2.5f, accent, 0.22f);
     text(FIELD_W / 2.0f, HUD_H + 4, st, rgb(255, 238, 165), 1, 1);
     if (g.log != lastLog) { lastLog = g.log; logFade = 0.0f; }
@@ -1725,8 +1814,8 @@ void Renderer::drawHud(const Game& g, int hover, const std::vector<Box>& extraBl
     for (const TankLabel& l : layoutTankLabels(g, hover, blocked)) {
         const Tank& t = g.tanks[l.tank];
         const float x = l.box.x, y = l.plateY, w = l.box.w;
-        roundRect(x, y, w, 10, 2.0f, rgb(8, 10, 20), 0.48f);
-        text(x + w / 2, y + 2, l.text, g.players[l.tank].color, 1, 1);
+        roundRect(x, y, w, 10, 2.0f, rgb(8, 10, 20), 0.6f);
+        text(x + w / 2, y + 1, l.text, g.players[l.tank].color, 1, 1);
         if (mode == GfxMode::Enhanced) {
             float hpf = std::clamp(t.hp / 100.0f, 0.0f, 1.0f);
             uint32_t hc = hpf > 0.5f ? rgb(100, 235, 110) : (hpf > 0.25f ? rgb(245, 210, 80) : rgb(245, 85, 75));

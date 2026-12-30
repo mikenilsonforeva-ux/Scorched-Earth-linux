@@ -55,6 +55,7 @@ static const char* kNames[] = {"Sprig", "Blaster", "Tank Girl", "Ironside", "Rus
 App::App(const std::string& assetDir, const std::string& configPath, uint64_t seed) : game(seed), cfgPath(configPath) {
     if (!cfgPath.empty()) cfg.load(cfgPath);
     game.assetDir = assetDir;
+    ren.loadFonts(assetDir + "/fonts");
     // localization (external files: assets/lang/en.txt, ru.txt)
     std::string lang = cfg.s.language.empty() ? "en" : cfg.s.language;
     if (!i18n.load(game.assetDir + "/lang/" + lang + ".txt")) {
@@ -1022,6 +1023,8 @@ void App::drawPlayOverlays() {
 }
 
 void App::draw() {
+    ren.beginText();
+    ren.setTextWeight(Typeface::Regular);   // menus and dialogs; the playfield and HUD switch to Light
     switch (screen) {
     case Screen::Title: drawTitle(); break;
     case Screen::Menu:
@@ -1040,6 +1043,7 @@ void App::draw() {
             if (toastT > 0 && overlay == Overlay::None) { float tw = float(textWidthForMenu(toast)); blocked.push_back({320 - tw / 2 - 10, 54, tw + 20, 15}); }
             ren.drawHud(game, hoverTank, blocked);
         }
+        ren.setTextWeight(Typeface::Regular);
         drawPlayOverlays();
         if (screen == Screen::RoundEnd) drawRoundEnd(false);
         if (screen == Screen::GameEnd) drawRoundEnd(true);

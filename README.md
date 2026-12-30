@@ -9,13 +9,13 @@
 ## Сборка и запуск (Ubuntu 24.04)
 
 ```bash
-sudo apt install build-essential cmake libsdl2-dev
+sudo apt install build-essential cmake libsdl2-dev libfreetype-dev
 cmake -S . -B build && cmake --build build -j
 ./build/scorched-earth            # игра
 ctest --test-dir build            # тесты ядра (без SDL)
 ```
-Игре нужны только `libsdl2-dev`. SDL2_image / SDL2_mixer / SDL2_ttf **не требуются**: картинки — собственный
-декодер `.MTN`, шрифт — встроенный растровый, звук — процедурный синтез через SDL-аудио.
+Игре нужны `libsdl2-dev` и `libfreetype-dev`. SDL2_image / SDL2_mixer / SDL2_ttf **не требуются**: картинки — собственный
+декодер `.MTN`, шрифт — JetBrains Mono из `assets/fonts` (лицензия OFL 1.1), звук — процедурный синтез через SDL-аудио.
 Если `.MTN`-файлы не найдены, игра работает со случайным ландшафтом. Папка ресурсов ищется в `SCORCHED_ASSETS`,
 рядом с исполняемым файлом (`assets/`), затем в `/usr/share/scorched-linux/assets`.
 Настройки и раскладка клавиш сохраняются в `~/.config/scorched-linux/config.cfg`.

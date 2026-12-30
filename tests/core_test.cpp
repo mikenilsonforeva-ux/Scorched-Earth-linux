@@ -1,4 +1,7 @@
 // Headless tests for the simulation core (no SDL). Build: see CMakeLists (target core_test).
+#include "render/renderer.h"
+#include <fstream>
+#include <iterator>
 #include "render/layout.h"
 #include "render/font.h"
 #include "../src/core/game.h"
@@ -1001,6 +1004,38 @@ static void testAiGames() {
     }
 }
 
+static void testTypography() {
+    std::printf("[render/type] font coverage, cell metrics, text layer\n");
+    Renderer r;
+    CHECK(r.loadFonts(assets + "/fonts"), "UI fonts load");
+    if (!r.typeface()) return;
+    for (const char* lang : {"en", "ru"}) {
+        std::ifstream in(assets + "/lang/" + lang + ".txt");
+        std::string all((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+        size_t i = 0; uint32_t cp = 0; int missing = 0;
+        while (i < all.size()) { decodeUtf8(all, i, cp); if (cp >= 32 && !r.typeface()->has(cp)) missing++; }
+        CHECK(!all.empty() && missing == 0, "%s: every character has a glyph in both weights (%d missing)", lang, missing);
+    }
+    CHECK(r.textW("Ab\xD0\x96", 2) == 36, "layout keeps 6 units per character");
+
+    const std::string s = "Hello \xD0\x9C\xD0\xB8\xD1\x80";
+    std::vector<uint32_t> first;
+    for (int q = 0; q < 2; q++) {   // glyphs must not depend on any quality setting
+        r.setPresentation(q ? GfxMode::Enhanced : GfxMode::Classic, ScreenRes::HD720, q ? FontQuality::Smooth : FontQuality::Standard,
+                          q ? DetailQuality::High : DetailQuality::Standard, q ? DetailQuality::High : DetailQuality::Standard);
+        r.setTextLayer(2880, 1620); r.beginText();
+        r.text(10, 10, s, rgb(255, 255, 255));
+        if (!q) first = r.textLayer(); else CHECK(first == r.textLayer(), "text identical across quality presets");
+    }
+    int solid = 0, soft = 0;
+    for (uint32_t p : r.textLayer()) { uint32_t a = p >> 24; if (a > 240) solid++; else if (a > 0) soft++; }
+    CHECK(solid > 100 && soft > 100, "anti-aliased glyphs with solid stems (%d solid, %d soft)", solid, soft);
+    r.rect(0, 0, FIELD_W, FIELD_H, rgb(0, 0, 0), 1.0f);
+    int visible = 0;
+    for (uint32_t p : r.textLayer()) visible += (p >> 24) != 0;
+    CHECK(visible == 0, "an opaque panel drawn later hides the text");
+}
+
 static void testHudLayout() {
     std::printf("[render/layout] tank labels and HUD rows\n");
     Game g;
@@ -1140,7 +1175,7 @@ static void testAppInputAndFlow() {
 int main(int argc, char** argv) {
     setvbuf(stdout, nullptr, _IONBF, 0);
     if (argc > 1) assets = argv[1];
-    testMtn(); testTerrainAndTanks(); testBallistics(); testUnitConversionsAndScaling(); testFixedTimestepIndependence(); testProjectileLifecycle(); testWeapons(); testWeaponBehaviors(); testVisualEffectLifecycle(); testShields(); testEconomy(); testConfig(); testAudioStartupMix(); testGraphicsConfigAndPresentation(); testPresentationPresetsAndUi(); testUiLogicAndLocalization(); testHudLayout(); testAppInputAndFlow(); testNewGameToShoppingRegression(); testAiGames();
+    testMtn(); testTerrainAndTanks(); testBallistics(); testUnitConversionsAndScaling(); testFixedTimestepIndependence(); testProjectileLifecycle(); testWeapons(); testWeaponBehaviors(); testVisualEffectLifecycle(); testShields(); testEconomy(); testConfig(); testAudioStartupMix(); testGraphicsConfigAndPresentation(); testPresentationPresetsAndUi(); testUiLogicAndLocalization(); testTypography(); testHudLayout(); testAppInputAndFlow(); testNewGameToShoppingRegression(); testAiGames();
     // 6. save/load roundtrip + failure handling
     {
         Game sg(123); sg.assetDir = assets;

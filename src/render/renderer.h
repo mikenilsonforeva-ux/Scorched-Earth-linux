@@ -1,5 +1,7 @@
 #pragma once
 #include "layout.h"
+#include "typeface.h"
+#include <memory>
 #include "../core/game.h"
 #include <string>
 #include <vector>
@@ -42,6 +44,19 @@ public:
     int textW(const std::string& s, int scale = 1) const;
     void blendPx(int x, int y, uint32_t c, float a);
 
+    // typography
+    struct IRect { int x, y, w, h; };
+    bool loadFonts(const std::string& dir);          // without fonts the built-in 5x7 bitmap font is used
+    Typeface* typeface() const { return face.get(); }
+    void setTextWeight(Typeface::Weight w) { weight = w; }
+    // Optional transparent layer at the on-screen size, so glyphs are never resampled.
+    // 0x0 (the default) draws text straight into the framebuffer.
+    void setTextLayer(int w, int h);
+    void beginText();                                // call once per frame, before any drawing
+    const std::vector<uint32_t>& textLayer() const { return layer; }
+    std::vector<IRect> textDirty() const;            // layer areas that changed since the last frame
+    int layerW() const { return lw; }
+
     // game scene
     void drawScene(const Game& g, float dt);
     void drawHud(const Game& g, int hoverTank = -1, const std::vector<Box>& extraBlocked = {});
@@ -50,6 +65,13 @@ public:
     void drawBackdrop(uint32_t top, uint32_t bottom);   // for menu screens: animated sky
 
 private:
+    std::shared_ptr<Typeface> face;
+    Typeface::Weight weight = Typeface::Regular;
+    std::vector<uint32_t> layer;
+    int lw = 0, lh = 0;
+    std::vector<IRect> boxes, oldBoxes;              // text areas of this and the previous frame
+    void occludeText(float x, float y, float w, float h, float alpha);
+    void vectorText(float x, float y, const std::string& s, uint32_t c, int scale, bool shadow);
     std::vector<uint32_t> sky;          // cached static sky gradient for the current round
     std::vector<uint32_t> base;         // cached sky + terrain; copied each frame (big CPU win)
     std::vector<uint32_t> prevTerrain;  // last rendered terrain cells for dirty-rect updates
