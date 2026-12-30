@@ -7,6 +7,7 @@ namespace se {
 
 // Software renderer into a 32-bit ARGB framebuffer. All coordinates are logical (FIELD_W x FIELD_H);
 // the framebuffer is S times larger (Classic: 1, Enhanced: 2). The SDL layer only uploads the pixels.
+// Rendering is strictly read-only with respect to Game: physics, RNG, terrain and AI are never touched.
 class Renderer {
 public:
     int S = 2, W = FIELD_W * 2, H = FIELD_H * 2;
@@ -15,19 +16,24 @@ public:
     FontQuality fontQuality = FontQuality::Standard;
     DetailQuality tankDetail = DetailQuality::Standard;
     DetailQuality terrainDetail = DetailQuality::Standard;
+    FxQuality fxQuality = FxQuality::Standard;
+    bool atmosphere = true;
     std::vector<uint32_t> px;
     float time = 0;
 
     Renderer() { setPresentation(GfxMode::Enhanced, ScreenRes::HD720, FontQuality::Standard, DetailQuality::Standard, DetailQuality::Standard); }
     void setMode(GfxMode m); // legacy
-    void setPresentation(GfxMode m, ScreenRes res, FontQuality font, DetailQuality tank, DetailQuality terrain);
+    void setPresentation(GfxMode m, ScreenRes res, FontQuality font, DetailQuality tank, DetailQuality terrain,
+                         FxQuality fx = FxQuality::Standard, bool atm = true);
     const uint32_t* pixels() const { return px.data(); }
 
     // primitives
     void clear(uint32_t c);
     void rect(float x, float y, float w, float h, uint32_t c, float alpha = 1.0f);
     void frame(float x, float y, float w, float h, uint32_t c, float alpha = 1.0f);
+    void roundRect(float x, float y, float w, float h, float r, uint32_t c, float alpha = 1.0f);
     void line(float x0, float y0, float x1, float y1, uint32_t c, float thick = 1.0f, float alpha = 1.0f);
+    void dashLine(float x0, float y0, float x1, float y1, uint32_t c, float dash = 3.0f, float alpha = 1.0f);
     void disc(float cx, float cy, float r, uint32_t c, float alpha = 1.0f);
     void ring(float cx, float cy, float r, uint32_t c, float thick = 1.0f, float alpha = 1.0f);
     void glow(float cx, float cy, float r, uint32_t c, float strength);
@@ -43,11 +49,31 @@ public:
     void drawBackdrop(uint32_t top, uint32_t bottom);   // for menu screens: animated sky
 
 private:
-    std::vector<uint32_t> sky;
-    std::vector<uint32_t> trace;          // persistent trace layer (logical resolution)
+    std::vector<uint32_t> sky;          // cached static sky gradient for the current round
+    std::vector<uint32_t> base;         // cached sky + terrain; copied each frame (big CPU win)
+    std::vector<uint32_t> prevTerrain;  // last rendered terrain cells for dirty-rect updates
+    std::vector<float> cellNoise;       // precomputed deterministic noise (logical resolution)
+    std::vector<float> macroNoise;      // precomputed coarse smooth noise (1/4 resolution)
+    std::vector<float> cellShade;       // per-cell relief/lighting field, interpolated at framebuffer resolution
+    std::vector<int> surfaceRow;        // topmost solid cell per column (-1 if empty), cached for surface details
+    std::vector<int> traceCells;        // indices of non-zero persistent trace cells
+    std::vector<int> colCx, colX0, colX1; // precomputed bilinear column indices at framebuffer resolution
+    std::vector<float> colFu, colWu0;   // precomputed bilinear column weights
+    std::vector<float> shotFlash;       // visual-only muzzle flash / recoil timer per tank
+    std::string lastLog;                // visual-only log toast fade state
+    float logFade = 0;
+    size_t prevProjCount = 0;           // visual-only projectile count from previous frame
+    uint64_t baseKey = 0;
+    uint64_t terrainHash = 0;
+    std::vector<uint32_t> trace;        // persistent trace layer (logical resolution)
     int skyKey = -1;
     void buildSky(const Game& g);
-    void drawTerrain(const Game& g);
+    void buildBase(const Game& g);
+    void drawAtmosphere(const Game& g);
+    void computeCellShade(const Terrain& t, int cx0, int cy0, int cx1, int cy1);
+    void updateSurfaceRow(const Terrain& t, int cx0, int cx1);
+    void updateShotFx(const Game& g, float dt);
+    void drawTerrain(const Game& g, int cx0, int cy0, int cx1, int cy1);
     void drawEffects(const Game& g);
     void drawProjectiles(const Game& g);
 };

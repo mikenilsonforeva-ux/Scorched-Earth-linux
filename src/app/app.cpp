@@ -1,9 +1,12 @@
 #include "app.h"
 #include "../core/i18n.h"
+#include "../render/font.h"
 #include <cstdio>
 #include <algorithm>
 
 namespace se {
+
+static int textWidthForMenu(const std::string& s, int scale = 1) { return textWidth5x7(s, scale); }
 
 // ------------------------------------------------------------------ menu item helpers
 static MenuItem boolItem(const std::string& l, bool& v) {
@@ -58,7 +61,7 @@ App::App(const std::string& assetDir, const std::string& configPath, uint64_t se
         cfg.s.language = lang;
     }
     setI18n(&i18n);
-    ren.setPresentation(cfg.s.gfx, cfg.s.resolution, cfg.s.fontQuality, cfg.s.tankDetail, cfg.s.terrainDetail);
+    syncPresentation();
     setup.resize(10);
     for (int i = 0; i < 10; i++) { setup[i].name = kNames[i]; setup[i].ai = i == 0 ? AiType::Human : AiType::Shooter; setup[i].icon = i % 8; }
     applyDifficulty();
@@ -72,6 +75,46 @@ void App::applyDifficulty() {
     const AiType* t = cfg.s.difficulty == 0 ? easy : cfg.s.difficulty == 1 ? norm : hard;
     for (int i = 1; i < 10; i++) setup[i].ai = t[i - 1];
 }
+
+void App::syncPresentation() {
+    ren.setPresentation(cfg.s.gfx, cfg.s.resolution, cfg.s.fontQuality, cfg.s.tankDetail,
+                        cfg.s.terrainDetail, cfg.s.fxQuality, cfg.s.atmosphere);
+}
+
+// 0 = Performance (integrated/low-end GPUs), 1 = Balanced, 2 = Quality.
+int App::videoPreset() const {
+    const Settings& s = cfg.s;
+    if (s.resolution == ScreenRes::HD720 && s.fontQuality == FontQuality::Standard &&
+        s.tankDetail == DetailQuality::Standard && s.terrainDetail == DetailQuality::Standard &&
+        s.fxQuality == FxQuality::Low && !s.atmosphere) return 0;
+    if (s.resolution == ScreenRes::FHD1080 && s.fontQuality == FontQuality::Smooth &&
+        s.tankDetail == DetailQuality::High && s.terrainDetail == DetailQuality::High &&
+        s.fxQuality == FxQuality::High && s.atmosphere) return 2;
+    return 1;
+}
+
+void App::applyVideoPreset(int preset) {
+    Settings& s = cfg.s;
+    if (preset == 0) {
+        s.resolution = ScreenRes::HD720; s.fontQuality = FontQuality::Standard;
+        s.tankDetail = DetailQuality::Standard; s.terrainDetail = DetailQuality::Standard;
+        s.fxQuality = FxQuality::Low; s.atmosphere = false;
+    } else if (preset == 2) {
+        s.resolution = ScreenRes::FHD1080; s.fontQuality = FontQuality::Smooth;
+        s.tankDetail = DetailQuality::High; s.terrainDetail = DetailQuality::High;
+        s.fxQuality = FxQuality::High; s.atmosphere = true;
+    } else {
+        s.resolution = ScreenRes::HD720; s.fontQuality = FontQuality::Smooth;
+        s.tankDetail = DetailQuality::High; s.terrainDetail = DetailQuality::High;
+        s.fxQuality = FxQuality::Standard; s.atmosphere = true;
+    }
+    syncPresentation();
+    videoChanged = true;
+}
+
+static constexpr float kMenuRow = 15.0f;
+float App::menuTop() const { return screen == Screen::Menu ? 132.0f : 86.0f; }
+int App::menuVis() const { return screen == Screen::Menu ? 13 : 14; }
 
 // ------------------------------------------------------------------ menus
 Menu App::build(MenuId id) {
@@ -150,33 +193,43 @@ Menu App::build(MenuId id) {
         break;
     case MenuId::Video:
         m.title = tr("menu.video.title");
-        m.items = {{tr("menu.video.mode"), [this] { return tr(cfg.s.gfx == GfxMode::Classic ? "menu.video.classic" : "menu.video.enhanced"); },
+        m.hint = tr("menu.video.hint");
+        m.items = {{tr("menu.video.preset"), [this] { static const char* k[] = {"menu.video.preset.performance", "menu.video.preset.balanced", "menu.video.preset.quality"}; return tr(k[std::clamp(videoPreset(), 0, 2)]); },
+                    [this](int d) { applyVideoPreset((videoPreset() + (d > 0 ? 1 : 2)) % 3); }, nullptr},
+                   {tr("menu.video.mode"), [this] { return tr(cfg.s.gfx == GfxMode::Classic ? "menu.video.classic" : "menu.video.enhanced"); },
                     [this](int) {
                         cfg.s.gfx = (cfg.s.gfx == GfxMode::Classic) ? GfxMode::Enhanced : GfxMode::Classic;
-                        ren.setPresentation(cfg.s.gfx, cfg.s.resolution, cfg.s.fontQuality, cfg.s.tankDetail, cfg.s.terrainDetail);
+                        syncPresentation();
                         videoChanged = true;
                     }, nullptr},
                    {tr("menu.video.resolution"), [this] { return tr(cfg.s.resolution == ScreenRes::FHD1080 ? "menu.video.res.fhd" : "menu.video.res.hd"); },
                     [this](int) {
                         cfg.s.resolution = (cfg.s.resolution == ScreenRes::HD720) ? ScreenRes::FHD1080 : ScreenRes::HD720;
-                        ren.setPresentation(cfg.s.gfx, cfg.s.resolution, cfg.s.fontQuality, cfg.s.tankDetail, cfg.s.terrainDetail);
+                        syncPresentation();
                         videoChanged = true;
                     }, nullptr},
+                   {tr("menu.video.fx"), [this] { static const char* k[] = {"menu.video.fx.low", "menu.video.fx.standard", "menu.video.fx.high"}; return tr(k[std::clamp(int(cfg.s.fxQuality), 0, 2)]); },
+                    [this](int d) {
+                        cfg.s.fxQuality = FxQuality(((int(cfg.s.fxQuality) + (d > 0 ? 1 : 2)) % 3));
+                        syncPresentation();
+                    }, nullptr},
+                   {tr("menu.video.atmosphere"), [this] { return tr(cfg.s.atmosphere ? "common.on" : "common.off"); },
+                    [this](int) { cfg.s.atmosphere = !cfg.s.atmosphere; syncPresentation(); }, nullptr},
                    {tr("menu.video.font"), [this] { return tr(cfg.s.fontQuality == FontQuality::Smooth ? "menu.video.font.smooth" : "menu.video.font.standard"); },
                     [this](int) {
                         cfg.s.fontQuality = (cfg.s.fontQuality == FontQuality::Standard) ? FontQuality::Smooth : FontQuality::Standard;
-                        ren.setPresentation(cfg.s.gfx, cfg.s.resolution, cfg.s.fontQuality, cfg.s.tankDetail, cfg.s.terrainDetail);
+                        syncPresentation();
                         videoChanged = true;
                     }, nullptr},
                    {tr("menu.video.tank_detail"), [this] { return tr(cfg.s.tankDetail == DetailQuality::High ? "menu.video.detail.high" : "menu.video.detail.standard"); },
                     [this](int) {
                         cfg.s.tankDetail = (cfg.s.tankDetail == DetailQuality::Standard) ? DetailQuality::High : DetailQuality::Standard;
-                        ren.setPresentation(cfg.s.gfx, cfg.s.resolution, cfg.s.fontQuality, cfg.s.tankDetail, cfg.s.terrainDetail);
+                        syncPresentation();
                     }, nullptr},
                    {tr("menu.video.terrain_detail"), [this] { return tr(cfg.s.terrainDetail == DetailQuality::High ? "menu.video.detail.high" : "menu.video.detail.standard"); },
                     [this](int) {
                         cfg.s.terrainDetail = (cfg.s.terrainDetail == DetailQuality::Standard) ? DetailQuality::High : DetailQuality::Standard;
-                        ren.setPresentation(cfg.s.gfx, cfg.s.resolution, cfg.s.fontQuality, cfg.s.tankDetail, cfg.s.terrainDetail);
+                        syncPresentation();
                     }, nullptr},
                    {tr("menu.video.fullscreen"), [this] { return tr(cfg.s.fullscreen ? "common.on" : "common.off"); }, [this](int) { cfg.s.fullscreen = !cfg.s.fullscreen; videoChanged = true; }, nullptr},
                    {tr("menu.language"), [this] { return tr(cfg.s.language == "ru" ? "menu.language.ru" : "menu.language.en"); },
@@ -224,7 +277,7 @@ Menu App::build(MenuId id) {
                    actionItem(tr("menu.system.clear_traces"), [this] { ren.clearTraces(); overlay = Overlay::None; }),
                    actionItem(tr("menu.system.mass_kill"), [this] { overlay = Overlay::None; game.massKill(); }),
                    {tr("menu.video.mode"), [this] { return tr(cfg.s.gfx == GfxMode::Classic ? "menu.video.classic" : "menu.video.enhanced"); },
-                    [this](int) { cfg.s.gfx = cfg.s.gfx == GfxMode::Classic ? GfxMode::Enhanced : GfxMode::Classic; ren.setPresentation(cfg.s.gfx, cfg.s.resolution, cfg.s.fontQuality, cfg.s.tankDetail, cfg.s.terrainDetail); videoChanged = true; }, nullptr},
+                    [this](int) { cfg.s.gfx = cfg.s.gfx == GfxMode::Classic ? GfxMode::Enhanced : GfxMode::Classic; syncPresentation(); videoChanged = true; }, nullptr},
                    {tr("menu.audio.music"), [this] { return std::to_string(cfg.s.musicVol); }, [this](int d) { cfg.s.musicVol = std::clamp(cfg.s.musicVol + d * 10, 0, 100); audio.setVolumes(cfg.s.musicVol, cfg.s.sfxVol); }, nullptr},
                    {tr("menu.audio.sfx"), [this] { return std::to_string(cfg.s.sfxVol); }, [this](int d) { cfg.s.sfxVol = std::clamp(cfg.s.sfxVol + d * 10, 0, 100); audio.setVolumes(cfg.s.musicVol, cfg.s.sfxVol); }, nullptr},
                    actionItem(tr("menu.system.quit_title"), [this] { overlay = Overlay::None; screen = Screen::Menu; game.state = State::Idle; openMenu(MenuId::Main); })};
@@ -519,10 +572,10 @@ void App::playMouse(const InputEvent& e) {
 }
 
 void App::menuClick(float, float y, int button) {
-    float top = screen == Screen::Menu ? 140.0f : 70.0f;
+    float top = menuTop();
     int n = int(menu.items.size());
-    int row = int((y - top) / 15);
-    int vis = std::min(n, 16);
+    int row = int((y - top) / kMenuRow);
+    int vis = std::min(n, menuVis());
     if (row < 0 || row >= vis) return;
     int idx = menu.scroll + row;
     if (idx >= n) return;
@@ -537,7 +590,7 @@ void App::menuClick(float, float y, int button) {
 void App::event(const InputEvent& e) {
     if (e.type == InputEvent::KeyDown && e.key != Key::None) down[size_t(e.key)] = true;
     if (e.type == InputEvent::KeyUp && e.key != Key::None) { down[size_t(e.key)] = false; return; }
-    if (e.type == InputEvent::MouseMove) { mx = e.x; my = e.y; if (screen == Screen::Menu) { int row = int((e.y - 140) / 15); if (row >= 0 && row < std::min(int(menu.items.size()), 16)) menu.sel = menu.scroll + row; } return; }
+    if (e.type == InputEvent::MouseMove) { mx = e.x; my = e.y; if (screen == Screen::Menu) { int row = int((e.y - menuTop()) / kMenuRow); if (row >= 0 && row < std::min(int(menu.items.size()), menuVis())) menu.sel = menu.scroll + row; } return; }
     if (e.type == InputEvent::Text) {
         if (editName >= 0 && setup[editName].name.size() < 14 && e.ch >= 32 && e.ch < 127) setup[editName].name.push_back(e.ch);
         return;
@@ -590,7 +643,12 @@ void App::sync() {
 
 void App::update(float dt) {
     time += dt; menuT += dt; clickT += dt; toastT -= dt;
-    ren.time += 0;   // renderer advances its own clock in drawScene
+    // drawScene advances ren.time during Play; advance it for menu/title/shop backdrops too.
+    if (screen != Screen::Play) ren.time += dt;
+    if (screen != lastScreen) { lastScreen = screen; screenFade = 1.0f; }
+    if (overlay != lastOverlay) { lastOverlay = overlay; overlayFade = 1.0f; }
+    screenFade = std::max(0.0f, screenFade - dt * 3.8f);
+    overlayFade = std::max(0.0f, overlayFade - dt * 5.5f);
     if (screen == Screen::Play) {
         game.fast = cfg.s.fastComputers;
         if (overlay != Overlay::System) game.update(dt);
@@ -620,62 +678,140 @@ void App::update(float dt) {
 
 // ------------------------------------------------------------------ drawing
 void App::drawPanel(float x, float y, float w, float h) {
-    ren.rect(x + 3, y + 3, w, h, rgb(0, 0, 0), 0.45f);
-    ren.rect(x, y, w, h, rgb(14, 16, 36), 0.94f);
-    ren.frame(x, y, w, h, rgb(120, 140, 220));
-    ren.frame(x + 2, y + 2, w - 4, h - 4, rgb(50, 60, 110));
+    // Modern layered glass card: soft shadow, dark translucent body, double bevel and corner ticks.
+    ren.roundRect(x + 3, y + 4, w, h, 5.0f, rgb(0, 0, 0), 0.45f);
+    ren.roundRect(x, y, w, h, 5.0f, rgb(14, 18, 40), 0.94f);
+    ren.roundRect(x + 2, y + 2, w - 4, h - 4, 4.0f, rgb(24, 32, 62), 0.55f);
+    ren.roundRect(x, y, w, h, 5.0f, rgb(105, 132, 215), 0.05f);
+    ren.frame(x + 0.5f, y + 0.5f, w - 1, h - 1, rgb(115, 145, 230), 0.85f);
+    ren.frame(x + 2, y + 2, w - 4, h - 4, rgb(55, 70, 125), 0.55f);
+    // top sheen + corner highlights
+    ren.rect(x + 5, y + 2, w - 10, 1.0f, rgb(255, 255, 255), 0.16f);
+    uint32_t tick = rgb(255, 205, 110);
+    ren.line(x + 2, y + 7, x + 2, y + 2, tick, 0.8f, 0.75f); ren.line(x + 2, y + 2, x + 7, y + 2, tick, 0.8f, 0.75f);
+    ren.line(x + w - 7, y + 2, x + w - 2, y + 2, tick, 0.8f, 0.75f); ren.line(x + w - 2, y + 2, x + w - 2, y + 7, tick, 0.8f, 0.75f);
+    ren.line(x + 2, y + h - 7, x + 2, y + h - 2, tick, 0.8f, 0.75f); ren.line(x + 2, y + h - 2, x + 7, y + h - 2, tick, 0.8f, 0.75f);
+    ren.line(x + w - 7, y + h - 2, x + w - 2, y + h - 2, tick, 0.8f, 0.75f); ren.line(x + w - 2, y + h - 7, x + w - 2, y + h - 2, tick, 0.8f, 0.75f);
+}
+
+static void drawCardHeader(Renderer& ren, float x, float y, float w, const std::string& title) {
+    ren.roundRect(x + 3, y + 3, w - 6, 16, 3.0f, rgb(40, 58, 125), 0.55f);
+    ren.rect(x + 4, y + 3, 2.5f, 16, rgb(255, 200, 90), 0.95f);
+    ren.text(x + 12, y + 7, title, rgb(255, 225, 145), 1, 0, true);
+    ren.line(x + 4, y + 20, x + w - 4, y + 20, rgb(120, 150, 230), 0.6f, 0.45f);
 }
 
 void App::drawMenu(const Menu& m, float cx, float top) {
-    int n = int(m.items.size()), vis = std::min(n, 16);
+    int n = int(m.items.size()), vis = std::min(n, menuVis());
     Menu& mm = const_cast<Menu&>(m);
     if (mm.sel < mm.scroll) mm.scroll = mm.sel;
     if (mm.sel >= mm.scroll + vis) mm.scroll = mm.sel - vis + 1;
-    float w = 330, h = vis * 15 + 36 + (m.hint.empty() ? 0 : 14);
+    float w = 336, h = vis * kMenuRow + 38 + (m.hint.empty() ? 0 : 12);
     float x = cx - w / 2;
-    drawPanel(x, top - 28, w, h);
-    ren.text(cx, top - 20, m.title, rgb(255, 210, 90), 1, 1);
+    drawPanel(x, top - 30, w, h);
+    drawCardHeader(ren, x, top - 30, w, m.title);
+    float pulse = 0.75f + 0.25f * std::sin(time * 5.0f);
     for (int r = 0; r < vis; r++) {
         int i = mm.scroll + r;
         const MenuItem& it = m.items[i];
-        float y = top + r * 15;
+        float y = top + r * kMenuRow;
         bool sel = i == m.sel;
-        if (sel) ren.rect(x + 6, y - 2, w - 12, 13, rgb(60, 80, 170), 0.9f);
-        ren.text(x + 12, y + 1, it.label, sel ? rgb(255, 255, 255) : rgb(190, 200, 230));
-        if (it.value) ren.text(x + w - 12, y + 1, it.value(), sel ? rgb(255, 235, 140) : rgb(150, 220, 150), 1, 2);
+        if (sel) {
+            ren.roundRect(x + 7, y - 2.5f, w - 14, 13.5f, 3.0f, rgb(58, 84, 185), 0.85f);
+            ren.rect(x + 7, y - 2.0f, 2.5f, 12.5f, rgb(255, 210, 100), 0.95f * pulse);
+            // Subtle animated sheen keeps the focused row feeling alive.
+            float sweep = 0.5f + 0.5f * std::sin(menuT * 2.6f);
+            ren.rect(x + 10, y - 1.5f, (w - 20) * (0.45f + 0.55f * sweep), 11.5f, rgb(150, 185, 255), 0.07f * sweep);
+            ren.rect(x + 10, y - 1.5f, w - 20, 0.5f, rgb(190, 215, 255), 0.25f);
+            ren.text(x + 14, y + 1, ">", rgb(255, 225, 130), 1, 0, false);
+        } else if (r & 1) {
+            ren.rect(x + 10, y - 2, w - 20, 13, rgb(70, 88, 150), 0.10f);
+        }
+        ren.text(x + 20, y + 1, it.label, sel ? rgb(255, 255, 255) : rgb(190, 205, 238));
+        if (it.value) {
+            std::string v = it.value();
+            int vw = textWidthForMenu(v);
+            ren.roundRect(x + w - vw - 17, y - 1.5f, float(vw + 10), 12, 2.5f,
+                          sel ? rgb(255, 210, 110) : rgb(65, 95, 165), sel ? 0.22f : 0.30f);
+            ren.text(x + w - 12, y + 1, v, sel ? rgb(255, 235, 150) : rgb(165, 225, 175), 1, 2);
+        }
     }
-    if (!m.hint.empty()) ren.text(cx, top + vis * 15 + 2, m.hint, rgb(140, 150, 190), 1, 1);
+    float footY = top + vis * kMenuRow + 3;
+    if (!m.hint.empty()) ren.text(cx, footY, m.hint, rgb(155, 170, 215), 1, 1);
+    else ren.text(cx, footY, tr("menu.hint.keys"), rgb(130, 145, 190), 1, 1);
+    if (mm.scroll > 0) ren.text(x + w - 10, top - 6, "^", rgb(255, 215, 120), 1, 2);
+    if (mm.scroll + vis < n) ren.text(x + w - 10, top + vis * kMenuRow - 6, "v", rgb(255, 215, 120), 1, 2);
 }
 
 void App::drawTitle() {
-    ren.drawBackdrop(rgb(20, 8, 40), rgb(210, 90, 30));
-    const std::string t = tr("title.main");
-    float x = FIELD_W / 2.0f, y = 60;
-    for (int i = 0; i < 7; i++) {   // flame gradient built from stacked offsets
-        float f = i / 6.0f;
-        ren.text(x, y + (6 - i) * 0.0f, t, mix(rgb(255, 240, 120), rgb(200, 30, 0), f), 5, 1, i == 0);
+    ren.drawBackdrop(rgb(20, 8, 42), rgb(215, 92, 28));
+    float x = FIELD_W / 2.0f, y = 54;
+    // Glowing impact sun/emblem behind the logo.
+    float pulse = 0.5f + 0.5f * std::sin(time * 1.8f);
+    ren.glow(x, y + 28, 145, rgb(255, 120, 30), 0.32f + 0.06f * pulse);
+    ren.ring(x, y + 26, 86 + 3 * std::sin(time * 1.4f), rgb(255, 190, 90), 1.2f, 0.20f + 0.07f * pulse);
+    ren.ring(x, y + 26, 112 + 4 * std::sin(time * 1.1f + 1), rgb(255, 150, 60), 0.8f, 0.10f + 0.05f * pulse);
+    // Rising embers from the horizon battleground.
+    for (int i = 0; i < 16; i++) {
+        float ex = std::fmod(float(i) * 47.0f + std::sin(time * 0.7f + i) * 18.0f + 640.0f, FIELD_W);
+        float ey = FIELD_H - std::fmod(float(i) * 29.0f + time * (9.0f + (i % 5) * 2.0f), FIELD_H * 0.72f);
+        float ea = 0.18f + 0.22f * (0.5f + 0.5f * std::sin(time * 3.0f + i * 1.7f));
+        ren.disc(ex, ey, 0.5f + (i % 3) * 0.2f, rgb(255, 185, 95), ea);
     }
-    ren.text(x, y + 52, tr("title.subtitle"), rgb(255, 220, 170), 2, 1);
-    if (int(time * 2) % 2 == 0) ren.text(x, 250, tr("title.press_key"), rgb(255, 255, 255), 1, 1);
-    ren.text(x, FIELD_H - 24.0f, tr("title.based"), rgb(200, 190, 210), 1, 1);
-    ren.text(x, FIELD_H - 12.0f, tr("title.data"), rgb(160, 150, 175), 1, 1);
+    // Stylized tank silhouette on the horizon.
+    float tx = x, ty = 262, sway = std::sin(time * 1.2f) * 0.8f;
+    ren.disc(tx, ty - 1, 13, rgb(0, 0, 0), 0.35f);
+    ren.rect(tx - 11, ty - 3, 22, 3.5f, rgb(22, 22, 30), 0.90f);
+    ren.rect(tx - 9, ty - 7, 18, 4, rgb(34, 36, 48), 0.92f);
+    ren.disc(tx, ty - 9, 3.5f, rgb(42, 44, 58), 0.95f);
+    ren.line(tx, ty - 9, tx + 14 + sway, ty - 20, rgb(48, 50, 64), 2.6f, 0.95f);
+    ren.glow(tx + 14 + sway, ty - 20, 16, rgb(255, 170, 60), 0.45f + 0.15f * std::sin(time * 4));
+    const std::string t = tr("title.main");
+    int tw = textWidthForMenu(t, 5);
+    ren.roundRect(x - tw / 2.0f - 16, y - 8, float(tw + 32), 48, 6.0f, rgb(12, 8, 24), 0.52f);
+    // Flame gradient built from stacked dark outline + warm core passes.
+    ren.text(x, y + 2, t, rgb(30, 8, 4), 5, 1, false);
+    for (int i = 0; i < 7; i++) {
+        float f = i / 6.0f;
+        ren.text(x, y + (6 - i) * 0.0f, t, mix(rgb(255, 245, 140), rgb(205, 32, 0), f), 5, 1, false);
+    }
+    ren.roundRect(x - 96, y + 46, 192, 16, 4.0f, rgb(18, 14, 36), 0.62f);
+    ren.frame(x - 96, y + 46, 192, 16, rgb(255, 195, 105), 0.55f);
+    ren.text(x, y + 50, tr("title.subtitle"), rgb(255, 225, 175), 2, 1, false);
+    float blink = 0.55f + 0.45f * std::sin(time * 3.0f);
+    ren.roundRect(x - 76, 224, 152, 17, 4.0f, rgb(20, 24, 48), 0.72f);
+    ren.frame(x - 76, 224, 152, 17, rgb(255, 210, 120), 0.5f * blink);
+    ren.text(x, 229, tr("title.press_key"), rgb(255, 255, 235), 1, 1, false);
+    ren.text(x, FIELD_H - 24.0f, tr("title.based"), rgb(205, 195, 215), 1, 1);
+    ren.text(x, FIELD_H - 12.0f, tr("title.data"), rgb(165, 155, 185), 1, 1);
 }
 
 void App::drawShop() {
-    ren.drawBackdrop(rgb(20, 24, 50), rgb(60, 40, 40));
+    ren.drawBackdrop(rgb(18, 22, 48), rgb(62, 42, 42));
     // Defensive guard: shopping can be opened before round tanks are created (New Game -> shopping -> startRound).
     // Never crash UI on transient/invalid state; the actual flow is fixed in beginShopping/startNewGame.
     if (shopPlayer < 0 || shopPlayer >= int(game.players.size())) {
         drawPanel(20, 14, 600, 332);
+        drawCardHeader(ren, 20, 14, 600, tr("shop.title"));
         ren.text(320, 170, tr("shop.unavailable"), rgb(255, 160, 160), 2, 1);
         ren.text(320, 194, tr("common.press_enter"), rgb(220, 220, 220), 1, 1);
         return;
     }
     Player& p = game.players[shopPlayer];
     drawPanel(20, 14, 600, 332);
+    ren.roundRect(24, 18, 592, 20, 4.0f, p.color, 0.14f);
+    ren.rect(24, 18, 3, 20, p.color, 0.95f);
     ren.text(34, 24, p.name + " - " + tr("shop.buying"), p.color, 2);
-    ren.text(606, 28, "$" + std::to_string(p.money), rgb(120, 255, 120), 2, 2);
-    ren.text(34, 42, (shopGroup == 0 ? tr("shop.group.weapons") : tr("shop.group.items")) + "      " + tr("shop.round") + " " + std::to_string(game.round + 1) + "/" + std::to_string(game.set.rounds), rgb(200, 210, 240));
+    std::string cash = "$" + std::to_string(p.money);
+    int cw = textWidthForMenu(cash, 2);
+    ren.roundRect(606 - cw - 14, 20, float(cw + 10), 16, 3.0f, rgb(30, 60, 40), 0.85f);
+    ren.text(606, 24, cash, rgb(130, 255, 145), 2, 2);
+    // Category tabs
+    ren.roundRect(28, 43, 208, 10, 2.0f, shopGroup == 0 ? rgb(70, 105, 210) : rgb(30, 38, 68), shopGroup == 0 ? 0.85f : 0.60f);
+    ren.roundRect(240, 43, 208, 10, 2.0f, shopGroup == 1 ? rgb(70, 105, 210) : rgb(30, 38, 68), shopGroup == 1 ? 0.85f : 0.60f);
+    ren.text(132, 45, tr("shop.group.weapons"), shopGroup == 0 ? rgb(255, 255, 255) : rgb(150, 160, 190), 1, 1);
+    ren.text(344, 45, tr("shop.group.items"), shopGroup == 1 ? rgb(255, 255, 255) : rgb(150, 160, 190), 1, 1);
+    ren.text(606, 45, tr("shop.round") + " " + std::to_string(game.round + 1) + "/" + std::to_string(game.set.rounds), rgb(200, 210, 240), 1, 2);
     auto list = shopList();
     shopSel = std::clamp(shopSel, 0, std::max(0, int(list.size()) - 1));
     if (shopSel < shopScroll) shopScroll = shopSel;
@@ -684,99 +820,155 @@ void App::drawShop() {
         int i = shopScroll + r; if (i >= int(list.size())) break;
         int id = list[i]; float y = 54 + r * 15;
         bool aff = game.canBuy(shopPlayer, id), sel = i == shopSel;
-        if (sel) ren.rect(28, y - 2, 440, 13, rgb(60, 80, 170), 0.9f);
+        if (sel) {
+            ren.roundRect(28, y - 2, 440, 13, 2.5f, rgb(58, 84, 185), 0.88f);
+            ren.rect(28, y - 2, 2.5f, 13, rgb(255, 210, 100), 0.95f);
+        } else if (r & 1) ren.rect(30, y - 2, 436, 13, rgb(60, 80, 145), 0.10f);
         uint32_t col = aff ? rgb(255, 255, 255) : rgb(120, 120, 140);
         ren.text(36, y + 1, locItemName(id), col);
         ren.text(300, y + 1, "$" + std::to_string(game.unitPrice(id)) + "/" + std::to_string(item(id).bundle), aff ? rgb(255, 235, 140) : rgb(110, 100, 80), 1, 2);
         ren.text(380, y + 1, item(id).radius ? "r" + std::to_string(item(id).radius) : "", rgb(150, 190, 230), 1, 2);
         ren.text(460, y + 1, p.inv[id] ? "x" + std::to_string(p.inv[id]) : "", rgb(120, 255, 120), 1, 2);
     }
+    // Right-hand item detail card
+    ren.roundRect(476, 56, 138, 258, 4.0f, rgb(10, 14, 32), 0.72f);
+    ren.frame(476, 56, 138, 258, rgb(85, 110, 185), 0.55f);
     if (!list.empty()) {
         int id = list[std::clamp(shopSel, 0, int(list.size()) - 1)];
-        ren.text(480, 60, locItemName(id), rgb(255, 210, 90));
-        ren.text(480, 76, tr("shop.cost") + " $" + std::to_string(game.unitPrice(id)) + " " + tr("shop.per") + " " + std::to_string(item(id).bundle), rgb(200, 200, 220));
-        if (item(id).radius) ren.text(480, 88, tr("shop.blast_radius") + " " + std::to_string(item(id).radius), rgb(200, 200, 220));
-        ren.text(480, 100, tr("shop.arms_level") + " " + std::to_string(item(id).arms), rgb(200, 200, 220));
-        ren.text(480, 112, tr("shop.sells_for") + " $" + std::to_string(game.sellOffer(shopPlayer, id)) + " " + tr("shop.each"), rgb(200, 200, 220));
+        ren.rect(480, 60, 130, 1.2f, rgb(255, 200, 90), 0.75f);
+        ren.text(482, 64, locItemName(id), rgb(255, 215, 100));
+        ren.text(482, 80, tr("shop.cost") + " $" + std::to_string(game.unitPrice(id)) + " " + tr("shop.per") + " " + std::to_string(item(id).bundle), rgb(205, 210, 232));
+        if (item(id).radius) {
+            ren.text(482, 94, tr("shop.blast_radius") + " " + std::to_string(item(id).radius), rgb(205, 210, 232));
+            float rb = std::clamp(item(id).radius / 100.0f, 0.0f, 1.0f);
+            ren.rect(482, 105, 126, 2.5f, rgb(40, 48, 75), 0.9f);
+            ren.rect(482, 105, 126 * rb, 2.5f, rgb(255, 155, 70), 0.95f);
+        }
+        ren.text(482, 114, tr("shop.arms_level") + " " + std::to_string(item(id).arms), rgb(205, 210, 232));
+        ren.text(482, 128, tr("shop.sells_for") + " $" + std::to_string(game.sellOffer(shopPlayer, id)) + " " + tr("shop.each"), rgb(205, 210, 232));
         // Tanks are created by startRound() after shopping; only show tank HP/shield when a matching tank exists.
         if (shopPlayer < int(game.tanks.size())) {
             const Tank& tk = game.tanks[shopPlayer];
-            ren.text(480, 124, std::string(tr("hud.hp")) + ": " + std::to_string(int(tk.hp)) + "%  " + tr("hud.shield") + ": " + (tk.shieldType >= 0 ? locItemName(tk.shieldType) : tr("common.none")), rgb(200, 220, 200));
+            ren.line(480, 144, 610, 144, rgb(85, 110, 185), 0.6f, 0.5f);
+            ren.text(482, 150, std::string(tr("hud.hp")) + ": " + std::to_string(int(tk.hp)) + "%", rgb(180, 240, 190));
+            ren.text(482, 162, tr("hud.shield") + ": " + (tk.shieldType >= 0 ? locItemName(tk.shieldType) : tr("common.none")), rgb(180, 215, 245));
         }
-        if (!game.canBuy(shopPlayer, id)) ren.text(480, 140, tr(p.money < game.unitPrice(id) ? "shop.not_enough" : "shop.unavailable"), rgb(255, 140, 120));
+        if (!game.canBuy(shopPlayer, id)) ren.text(482, 184, tr(p.money < game.unitPrice(id) ? "shop.not_enough" : "shop.unavailable"), rgb(255, 140, 120));
     }
-    ren.text(34, 328, tr("shop.hint"), rgb(150, 160, 200));
-    ren.text(606, 328, tr("shop.done"), rgb(255, 255, 255), 1, 2);
+    ren.roundRect(28, 320, 400, 18, 3.0f, rgb(12, 18, 38), 0.75f);
+    ren.text(34, 325, tr("shop.hint"), rgb(160, 175, 215));
+    ren.roundRect(472, 318, 142, 20, 4.0f, rgb(58, 84, 185), 0.85f);
+    ren.text(543, 323, tr("shop.done"), rgb(255, 255, 255), 1, 1);
 }
 
 void App::drawRoundEnd(bool final) {
-    ren.rect(0, 0, FIELD_W, FIELD_H, rgb(0, 0, 0), 0.6f);
-    drawPanel(150, 40, 340, 280);
-    ren.text(320, 52, final ? tr("round.final") : tr("round.complete") + " " + std::to_string(game.round), rgb(255, 210, 90), 2, 1);
-    ren.text(320, 78, game.log, rgb(200, 220, 255), 1, 1);
-    ren.text(170, 98, "#  " + tr("round.player"), rgb(150, 160, 200)); ren.text(380, 98, tr("round.wins"), rgb(150, 160, 200), 1, 2); ren.text(470, 98, tr("round.cash"), rgb(150, 160, 200), 1, 2);
+    ren.rect(0, 0, FIELD_W, FIELD_H, rgb(0, 0, 0), 0.62f);
+    drawPanel(146, 36, 348, 288);
+    drawCardHeader(ren, 146, 36, 348, final ? tr("round.final") : tr("round.complete") + " " + std::to_string(game.round));
+    ren.text(320, 66, game.log, rgb(205, 225, 255), 1, 1);
+    ren.text(166, 86, "#  " + tr("round.player"), rgb(155, 170, 215));
+    ren.text(380, 86, tr("round.wins"), rgb(155, 170, 215), 1, 2);
+    ren.text(470, 86, tr("round.cash"), rgb(155, 170, 215), 1, 2);
+    ren.line(160, 98, 480, 98, rgb(120, 150, 230), 0.7f, 0.45f);
     auto r = game.ranking();
     for (size_t i = 0; i < r.size(); i++) {
-        const Player& p = game.players[r[i]]; float y = 112 + i * 16;
-        ren.text(170, y, std::to_string(i + 1) + ".", rgb(200, 200, 200)); ren.text(190, y, p.name, p.color);
+        const Player& p = game.players[r[i]]; float y = 106 + i * 16;
+        if (i == 0) ren.roundRect(160, y - 2, 320, 13, 2.5f, rgb(255, 205, 90), 0.16f);
+        else if (i & 1) ren.rect(162, y - 2, 316, 13, rgb(60, 80, 145), 0.10f);
+        uint32_t posCol = i == 0 ? rgb(255, 220, 110) : (i == 1 ? rgb(215, 225, 240) : (i == 2 ? rgb(225, 165, 110) : rgb(180, 190, 210)));
+        ren.text(166, y, std::to_string(i + 1) + ".", posCol);
+        ren.text(188, y, p.name, p.color);
         ren.text(380, y, std::to_string(p.wins), rgb(255, 255, 255), 1, 2);
-        ren.text(470, y, "$" + std::to_string(game.set.scoring == Scoring::Greedy ? game.netWorth(r[i]) : p.money), rgb(120, 255, 120), 1, 2);
+        ren.text(470, y, "$" + std::to_string(game.set.scoring == Scoring::Greedy ? game.netWorth(r[i]) : p.money), rgb(125, 255, 145), 1, 2);
     }
-    ren.text(320, 300, tr("common.press_enter"), rgb(255, 255, 255), 1, 1);
+    float blink = 0.6f + 0.4f * std::sin(time * 3.0f);
+    ren.roundRect(206, 294, 228, 18, 4.0f, rgb(58, 84, 185), 0.55f * blink);
+    ren.text(320, 299, tr("common.press_enter"), rgb(255, 255, 255), 1, 1);
 }
 
 void App::drawPlayOverlays() {
     Overlay o = overlay;
     if (o == Overlay::None) {
-        if (toastT > 0) ren.text(FIELD_W / 2.0f, 60, toast, rgb(255, 120, 120), 1, 1);
+        if (toastT > 0) {
+            int tw = textWidthForMenu(toast);
+            ren.roundRect(320 - tw / 2.0f - 10, 54, float(tw + 20), 15, 3.0f, rgb(60, 20, 30), 0.82f);
+            ren.frame(320 - tw / 2.0f - 10, 54, float(tw + 20), 15, rgb(255, 120, 120), 0.6f);
+            ren.text(FIELD_W / 2.0f, 58, toast, rgb(255, 175, 165), 1, 1);
+        }
         return;
     }
-    const Tank& t = game.tanks[std::max(0, game.current)];
-    const Player& p = game.players[std::max(0, game.current)];
-    if (o == Overlay::System) { drawMenu(menu, FIELD_W / 2.0f, 90); return; }
-    if (o == Overlay::Target) { drawPanel(230, 150, 180, 30); ren.text(320, 161, tr("target.hint"), rgb(255, 255, 255), 1, 1); return; }
-    if (o == Overlay::Battery) { drawPanel(215, 140, 210, 50); ren.text(320, 150, tr("battery.hint"), rgb(255, 255, 255), 1, 1);
-        for (int i = 0; i < 9; i++) { ren.rect(240 + i * 18, 166, 14, 14, i < std::min(9, p.inv[BATTERY]) ? rgb(120, 255, 120) : rgb(60, 60, 70)); }
-        return; }
-    if (o == Overlay::Retreat) { drawPanel(230, 150, 180, 40); ren.text(320, 158, tr("retreat.confirm"), rgb(255, 255, 255), 1, 1); ren.text(320, 172, tr("retreat.gnat"), rgb(160, 170, 200), 1, 1); return; }
-    if (o == Overlay::Move) { drawPanel(200, 300, 240, 32); ren.text(320, 308, tr("move.fuel") + ": " + std::to_string(t.fuel) + "   <- ->  " + tr("move.move") + "   Esc " + tr("common.done"), rgb(255, 255, 255), 1, 1); return; }
-    if (o == Overlay::Rebind) { drawPanel(190, 150, 260, 40); ren.text(320, 160, std::string("Press a key for ") + actionName(Action(std::max(0, rebindAction))), rgb(255, 255, 255), 1, 1); ren.text(320, 174, tr("rebind.cancel"), rgb(150, 160, 200), 1, 1); return; }
-    if (o == Overlay::Info) { drawPanel(200, 110, 240, 100);
-        ren.text(320, 120, tr("status.title"), rgb(255, 210, 90), 1, 1);
-        ren.text(212, 140, tr("status.walls") + ": " + locWallsName(game.roundWalls), wallsColor(game.roundWalls));
-        ren.text(212, 154, tr("status.rounds_left") + ": " + std::to_string(game.set.rounds - game.round), rgb(255, 255, 255));
-        ren.text(212, 168, tr("status.sky") + ": " + locSkyName(game.roundSky), rgb(255, 255, 255));
-        ren.text(212, 182, tr("status.gravity") + " " + std::to_string(game.set.gravity).substr(0, 4) + "  " + tr("status.viscosity") + " " + std::to_string(game.set.airViscosity), rgb(255, 255, 255)); return; }
-    if (o == Overlay::TankInfo && infoTank >= 0) { const Tank& k = game.tanks[infoTank]; drawPanel(220, 110, 200, 90);
-        ren.text(320, 120, game.players[infoTank].name, game.players[infoTank].color, 1, 1);
-        ren.text(232, 138, tr("tankinfo.type") + ": " + locAiName(game.players[infoTank].ai), rgb(255, 255, 255));
-        ren.text(232, 152, tr("tankinfo.energy") + ": " + std::to_string(int(k.hp)) + "%", rgb(255, 255, 255));
-        ren.text(232, 166, tr("tankinfo.wins") + ": " + std::to_string(game.players[infoTank].wins), rgb(255, 255, 255));
-        ren.text(232, 180, tr("tankinfo.cash") + ": $" + std::to_string(game.players[infoTank].money), rgb(120, 255, 120)); return; }
-    if (o == Overlay::Panel) {
-        drawPanel(190, 80, 260, 190);
-        ren.text(320, 90, tr("panel.title"), rgb(255, 210, 90), 1, 1);
-        char b[96]; float y = 110; auto line = [&](const char* key, const std::string& s, bool ok) { ren.text(204, y, key, ok ? rgb(255, 235, 140) : rgb(100, 100, 110)); ren.text(224, y, s, ok ? rgb(255, 255, 255) : rgb(100, 100, 110)); y += 15; };
-        std::snprintf(b, sizeof b, "%s: %d  (+10%%)", tr("panel.batteries").c_str(), p.inv[BATTERY]); line("b", b, p.inv[BATTERY] > 0 && t.hp < 100);
-        std::snprintf(b, sizeof b, "%s: %d  %s", tr("panel.parachutes").c_str(), p.inv[PARACHUTE], tr(t.chute ? "panel.deployed" : "panel.passive").c_str()); line("p", b, p.inv[PARACHUTE] > 0);
-        std::snprintf(b, sizeof b, "%s: %d", tr("panel.threshold").c_str(), t.chuteThreshold); line("v", b, p.inv[PARACHUTE] > 0);
-        std::snprintf(b, sizeof b, "%s: %d%%  %s: %s %d%%", tr("panel.energy").c_str(), int(t.hp), tr("panel.shield").c_str(), t.shieldType >= 0 ? locItemName(t.shieldType).c_str() : tr("common.none").c_str(), t.shieldType >= 0 ? int(100 * t.shieldEnergy / shieldStrength(t.shieldType)) : 0); line("e", b, true);
-        std::snprintf(b, sizeof b, "%s: %s", tr("panel.select_shield").c_str(), t.selShield >= 0 ? locItemName(t.selShield).c_str() : tr("common.none").c_str()); line("s", b, true);
-        std::snprintf(b, sizeof b, "%s: %d %s", tr("panel.triggers").c_str(), p.inv[CONTACT_TRIGGER], t.trigger ? tr("panel.armed").c_str() : ""); line("t", b, p.inv[CONTACT_TRIGGER] > 0);
-        std::snprintf(b, sizeof b, "%s: %s", tr("panel.guidance").c_str(), t.guidance >= 0 ? locItemName(t.guidance).c_str() : tr("common.none").c_str()); line("g", b, true);
-        std::snprintf(b, sizeof b, "%s: %d", tr("panel.fuel").c_str(), t.fuel); line("f", b, t.fuel > 0);
-        ren.text(320, 252, tr("panel.close"), rgb(150, 160, 200), 1, 1);
-        return;
-    }
-    if (o == Overlay::Inventory) {
-        std::vector<int> owned;
-        for (int i = 0; i < NUM_ITEMS; i++) if (i == BABY_MISSILE || p.inv[i] > 0) owned.push_back(i);
-        int n = int(owned.size()), vis = std::min(n, 16), sc = std::clamp(invSel - vis + 1, 0, std::max(0, n - vis));
-        drawPanel(190, 60, 260, vis * 14 + 40);
-        ren.text(320, 70, tr("inventory.title"), rgb(255, 210, 90), 1, 1);
-        for (int r = 0; r < vis; r++) { int i = sc + r; int id = owned[i]; float y = 88 + r * 14;
-            if (i == invSel) ren.rect(198, y - 2, 244, 12, rgb(60, 80, 170), 0.9f);
-            ren.text(206, y, locItemName(id), rgb(255, 255, 255)); ren.text(434, y, id == BABY_MISSILE ? "99" : std::to_string(p.inv[id]), rgb(120, 255, 120), 1, 2); }
+    if (o == Overlay::System) { drawMenu(menu, FIELD_W / 2.0f, menuTop()); return; }
+    if (!game.tanks.empty() && !game.players.empty()) {
+        const Tank& t = game.tanks[std::clamp(game.current, 0, int(game.tanks.size()) - 1)];
+        const Player& p = game.players[std::clamp(game.current, 0, int(game.players.size()) - 1)];
+        if (o == Overlay::Target) { drawPanel(230, 150, 180, 32); ren.text(320, 160, tr("target.hint"), rgb(255, 255, 255), 1, 1); return; }
+        if (o == Overlay::Battery) {
+            drawPanel(215, 138, 210, 54);
+            ren.text(320, 148, tr("battery.hint"), rgb(255, 255, 255), 1, 1);
+            for (int i = 0; i < 9; i++) {
+                bool have = i < std::min(9, p.inv[BATTERY]);
+                ren.roundRect(238 + i * 19, 164, 14, 16, 2.0f, have ? rgb(70, 200, 105) : rgb(50, 54, 70), have ? 0.95f : 0.70f);
+                ren.rect(240 + i * 19, 162, 10, 2, rgb(200, 205, 215), have ? 0.85f : 0.35f);
+            }
+            return;
+        }
+        if (o == Overlay::Retreat) { drawPanel(226, 148, 188, 42); ren.text(320, 157, tr("retreat.confirm"), rgb(255, 220, 160), 1, 1); ren.text(320, 172, tr("retreat.gnat"), rgb(160, 175, 210), 1, 1); return; }
+        if (o == Overlay::Move) { drawPanel(196, 298, 248, 34); ren.text(320, 308, tr("move.fuel") + ": " + std::to_string(t.fuel) + "   <- ->  " + tr("move.move") + "   Esc " + tr("common.done"), rgb(255, 255, 255), 1, 1); return; }
+        if (o == Overlay::Rebind) { drawPanel(190, 150, 260, 42); ren.text(320, 159, std::string("Press a key for ") + actionName(Action(std::max(0, rebindAction))), rgb(255, 255, 255), 1, 1); ren.text(320, 174, tr("rebind.cancel"), rgb(150, 165, 205), 1, 1); return; }
+        if (o == Overlay::Info) {
+            drawPanel(200, 106, 240, 104);
+            drawCardHeader(ren, 200, 106, 240, tr("status.title"));
+            ren.text(212, 138, tr("status.walls") + ": " + locWallsName(game.roundWalls), wallsColor(game.roundWalls));
+            ren.text(212, 152, tr("status.rounds_left") + ": " + std::to_string(game.set.rounds - game.round), rgb(255, 255, 255));
+            ren.text(212, 166, tr("status.sky") + ": " + locSkyName(game.roundSky), rgb(255, 255, 255));
+            ren.text(212, 180, tr("status.gravity") + " " + std::to_string(game.set.gravity).substr(0, 4) + "  " + tr("status.viscosity") + " " + std::to_string(game.set.airViscosity), rgb(255, 255, 255));
+            return;
+        }
+        if (o == Overlay::TankInfo && infoTank >= 0 && infoTank < int(game.tanks.size())) {
+            const Tank& k = game.tanks[infoTank];
+            drawPanel(218, 108, 204, 94);
+            drawCardHeader(ren, 218, 108, 204, game.players[infoTank].name);
+            ren.text(230, 136, tr("tankinfo.type") + ": " + locAiName(game.players[infoTank].ai), rgb(255, 255, 255));
+            ren.text(230, 150, tr("tankinfo.energy") + ": " + std::to_string(int(k.hp)) + "%", rgb(255, 255, 255));
+            ren.text(230, 164, tr("tankinfo.wins") + ": " + std::to_string(game.players[infoTank].wins), rgb(255, 255, 255));
+            ren.text(230, 178, tr("tankinfo.cash") + ": $" + std::to_string(game.players[infoTank].money), rgb(125, 255, 145));
+            return;
+        }
+        if (o == Overlay::Panel) {
+            drawPanel(190, 76, 260, 196);
+            drawCardHeader(ren, 190, 76, 260, tr("panel.title"));
+            char b[96]; float y = 106;
+            auto line = [&](const char* key, const std::string& s, bool ok) {
+                if (ok) ren.roundRect(198, y - 2, 244, 13, 2.0f, rgb(60, 85, 165), 0.16f);
+                ren.roundRect(200, y - 1, 11, 11, 2.0f, ok ? rgb(255, 205, 100) : rgb(60, 64, 78), 0.85f);
+                ren.text(205.5f, y + 1, key, ok ? rgb(20, 20, 30) : rgb(110, 115, 130), 1, 0, false);
+                ren.text(218, y, s, ok ? rgb(255, 255, 255) : rgb(105, 110, 130)); y += 15;
+            };
+            std::snprintf(b, sizeof b, "%s: %d  (+10%%)", tr("panel.batteries").c_str(), p.inv[BATTERY]); line("b", b, p.inv[BATTERY] > 0 && t.hp < 100);
+            std::snprintf(b, sizeof b, "%s: %d  %s", tr("panel.parachutes").c_str(), p.inv[PARACHUTE], tr(t.chute ? "panel.deployed" : "panel.passive").c_str()); line("p", b, p.inv[PARACHUTE] > 0);
+            std::snprintf(b, sizeof b, "%s: %d", tr("panel.threshold").c_str(), t.chuteThreshold); line("v", b, p.inv[PARACHUTE] > 0);
+            std::snprintf(b, sizeof b, "%s: %d%%  %s: %s %d%%", tr("panel.energy").c_str(), int(t.hp), tr("panel.shield").c_str(), t.shieldType >= 0 ? locItemName(t.shieldType).c_str() : tr("common.none").c_str(), t.shieldType >= 0 ? int(100 * t.shieldEnergy / shieldStrength(t.shieldType)) : 0); line("e", b, true);
+            std::snprintf(b, sizeof b, "%s: %s", tr("panel.select_shield").c_str(), t.selShield >= 0 ? locItemName(t.selShield).c_str() : tr("common.none").c_str()); line("s", b, true);
+            std::snprintf(b, sizeof b, "%s: %d %s", tr("panel.triggers").c_str(), p.inv[CONTACT_TRIGGER], t.trigger ? tr("panel.armed").c_str() : ""); line("t", b, p.inv[CONTACT_TRIGGER] > 0);
+            std::snprintf(b, sizeof b, "%s: %s", tr("panel.guidance").c_str(), t.guidance >= 0 ? locItemName(t.guidance).c_str() : tr("common.none").c_str()); line("g", b, true);
+            std::snprintf(b, sizeof b, "%s: %d", tr("panel.fuel").c_str(), t.fuel); line("f", b, t.fuel > 0);
+            ren.text(320, 252, tr("panel.close"), rgb(155, 170, 210), 1, 1);
+            return;
+        }
+        if (o == Overlay::Inventory) {
+            std::vector<int> owned;
+            for (int i = 0; i < NUM_ITEMS; i++) if (i == BABY_MISSILE || p.inv[i] > 0) owned.push_back(i);
+            int n = int(owned.size()), vis = std::min(n, 16), sc = std::clamp(invSel - vis + 1, 0, std::max(0, n - vis));
+            drawPanel(190, 56, 260, vis * 14 + 44);
+            drawCardHeader(ren, 190, 56, 260, tr("inventory.title"));
+            for (int r = 0; r < vis; r++) { int i = sc + r; int id = owned[i]; float y = 86 + r * 14;
+                if (i == invSel) {
+                    ren.roundRect(198, y - 2, 244, 12, 2.0f, rgb(58, 84, 185), 0.88f);
+                    ren.rect(198, y - 2, 2.0f, 12, rgb(255, 210, 100), 0.95f);
+                }
+                ren.text(206, y, locItemName(id), rgb(255, 255, 255));
+                ren.text(434, y, id == BABY_MISSILE ? "99" : std::to_string(p.inv[id]), rgb(125, 255, 145), 1, 2); }
+        }
     }
 }
 
@@ -784,9 +976,11 @@ void App::draw() {
     switch (screen) {
     case Screen::Title: drawTitle(); break;
     case Screen::Menu:
-        ren.drawBackdrop(rgb(18, 10, 36), rgb(150, 70, 30));
-        ren.text(FIELD_W / 2.0f, 40, tr("title.main"), rgb(255, 200, 80), 4, 1);
-        drawMenu(menu, FIELD_W / 2.0f, 140);
+        ren.drawBackdrop(rgb(18, 10, 38), rgb(158, 72, 30));
+        ren.roundRect(130, 10, 380, 30, 5.0f, rgb(12, 8, 26), 0.52f);
+        ren.text(FIELD_W / 2.0f, 16, tr("title.main"), rgb(255, 210, 100), 3, 1);
+        ren.line(146, 44, 494, 44, rgb(255, 190, 90), 0.7f, 0.45f);
+        drawMenu(menu, FIELD_W / 2.0f, menuTop());
         if (overlay == Overlay::Rebind) drawPlayOverlays();
         break;
     case Screen::Shop: drawShop(); break;
@@ -797,6 +991,13 @@ void App::draw() {
         if (screen == Screen::RoundEnd) drawRoundEnd(false);
         if (screen == Screen::GameEnd) drawRoundEnd(true);
         break;
+    }
+    // Smooth visual transitions between screens and overlays (purely cosmetic).
+    float veil = std::max(screenFade * 0.65f, overlayFade * 0.38f);
+    if (veil > 0.001f) {
+        ren.rect(0, 0, FIELD_W, FIELD_H, rgb(8, 10, 22), veil);
+        float sweepX = (1.0f - std::min(screenFade, 1.0f)) * (FIELD_W + 60.0f) - 30.0f;
+        ren.rect(sweepX, 0, 18.0f, FIELD_H, rgb(255, 210, 130), 0.16f * screenFade);
     }
 }
 

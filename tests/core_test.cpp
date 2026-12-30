@@ -1,7 +1,10 @@
 // Headless tests for the simulation core (no SDL). Build: see CMakeLists (target core_test).
 #include "../src/core/game.h"
 #include "../src/core/i18n.h"
+#include "../src/core/audio.h"
 #include "../src/app/app.h"
+#include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <dirent.h>
@@ -663,6 +666,8 @@ static void testGraphicsConfigAndPresentation() {
     c.s.fontQuality = FontQuality::Smooth;
     c.s.tankDetail = DetailQuality::High;
     c.s.terrainDetail = DetailQuality::High;
+    c.s.fxQuality = FxQuality::High;
+    c.s.atmosphere = false;
     c.s.fullscreen = true;
     c.s.language = "ru";
     const char* path = "/tmp/scorch_cfg_gfx_test.cfg";
@@ -674,6 +679,8 @@ static void testGraphicsConfigAndPresentation() {
     CHECK(c2.s.fontQuality == FontQuality::Smooth, "font quality persisted");
     CHECK(c2.s.tankDetail == DetailQuality::High, "tank detail persisted");
     CHECK(c2.s.terrainDetail == DetailQuality::High, "terrain detail persisted");
+    CHECK(c2.s.fxQuality == FxQuality::High, "effects quality persisted");
+    CHECK(c2.s.atmosphere == false, "atmosphere toggle persisted");
     CHECK(c2.s.fullscreen == true, "fullscreen persisted");
 
     Renderer r;
@@ -702,8 +709,134 @@ static void testGraphicsConfigAndPresentation() {
 
     // Locale keys for new video settings exist.
     I18n en, ru; CHECK(en.load(assets + "/lang/en.txt"), "load en"); CHECK(ru.load(assets + "/lang/ru.txt"), "load ru");
-    const char* keys[] = {"menu.video.resolution","menu.video.res.hd","menu.video.res.fhd","menu.video.font","menu.video.font.standard","menu.video.font.smooth","menu.video.tank_detail","menu.video.terrain_detail","menu.video.detail.standard","menu.video.detail.high"};
-    for (const char* k : keys) { CHECK(en.has(k), "en has %s", k); CHECK(ru.has(k), "ru has %s", k); }
+    const char* keys[] = {"menu.video.resolution","menu.video.res.hd","menu.video.res.fhd","menu.video.font","menu.video.font.standard","menu.video.font.smooth","menu.video.tank_detail","menu.video.terrain_detail","menu.video.detail.standard","menu.video.detail.high",
+                          "menu.video.hint","menu.video.preset","menu.video.preset.performance","menu.video.preset.balanced","menu.video.preset.quality","menu.video.fx","menu.video.fx.low","menu.video.fx.standard","menu.video.fx.high","menu.video.atmosphere","menu.hint.keys","shop.title"};
+    for (const char* k : keys) { CHECK(en.has(k), "en has %s", k); CHECK(ru.has(k), "ru has %s", k); CHECK(en.t(k) != k && ru.t(k) != k, "locale resolves %s", k); }
+}
+
+static void testAudioStartupMix() {
+    std::printf("[audio] startup fade-in, no first-sound spike, volume controls preserved\n");
+    AudioMixer m;
+    m.setMusic(false); m.setVolumes(60, 80);
+    const int frames = 1024;
+    std::vector<int16_t> buf(frames * 2, 12345);
+    int firstPeak = 0;
+    for (int b = 0; b < 12; b++) { // first ~280ms at 44.1kHz / 1024
+        std::fill(buf.begin(), buf.end(), 12345);
+        m.mix(buf.data(), frames);
+        for (auto s : buf) firstPeak = std::max(firstPeak, std::abs((int)s));
+    }
+    CHECK(firstPeak == 0, "no output before first trigger (no startup pop), peak=%d", firstPeak);
+    CHECK(m.masterGain() > 0.20f && m.masterGain() < 1.001f, "master ramp progressed during initial buffers");
+
+    // Simulate the real "first user interaction" click after startup.
+    m.trigger(Snd::Click, 0, 0.3f);
+    int clickPeak1 = 0;
+    for (int b = 0; b < 6; b++) {
+        std::fill(buf.begin(), buf.end(), 0);
+        m.mix(buf.data(), frames);
+        for (auto s : buf) clickPeak1 = std::max(clickPeak1, std::abs((int)s));
+    }
+    CHECK(clickPeak1 > 100 && clickPeak1 < 12000, "first click level is sane (not silent, not maxed), peak=%d", clickPeak1);
+
+    // After fade-in settled, a later identical click should be at least as loud as the first.
+    for (int b = 0; b < 20; b++) m.mix(buf.data(), frames); // settle to steady state
+    CHECK(m.masterGain() > 0.99f, "master reaches steady state");
+    m.trigger(Snd::Click, 0, 0.3f);
+    int clickPeak2 = 0;
+    for (int b = 0; b < 6; b++) {
+        std::fill(buf.begin(), buf.end(), 0);
+        m.mix(buf.data(), frames);
+        for (auto s : buf) clickPeak2 = std::max(clickPeak2, std::abs((int)s));
+    }
+    CHECK(clickPeak2 >= clickPeak1 - 200, "later click not quieter than first (%d < %d)", clickPeak2, clickPeak1);
+    CHECK(clickPeak2 < 16000, "later click not clipped to max, peak=%d", clickPeak2);
+
+    // Volume settings still have effect.
+    AudioMixer loud, quiet;
+    loud.setMusic(false); quiet.setMusic(false);
+    loud.setVolumes(60, 100); quiet.setVolumes(60, 20);
+    for (int b = 0; b < 20; b++) { loud.mix(buf.data(), frames); quiet.mix(buf.data(), frames); }
+    loud.trigger(Snd::Explode, 0, 1.0f); quiet.trigger(Snd::Explode, 0, 1.0f);
+    int pL = 0, pQ = 0;
+    for (int b = 0; b < 8; b++) {
+        std::vector<int16_t> b1(frames*2), b2(frames*2);
+        loud.mix(b1.data(), frames); quiet.mix(b2.data(), frames);
+        for (auto s : b1) pL = std::max(pL, std::abs((int)s));
+        for (auto s : b2) pQ = std::max(pQ, std::abs((int)s));
+    }
+    CHECK(pL > pQ * 2, "sfx volume setting affects output (%d vs %d)", pL, pQ);
+}
+
+static void testPresentationPresetsAndUi() {
+    std::printf("[gfx/presets] video presets, click targets, VFX/atmosphere smoke render\n");
+    I18n* prevI18n = getI18n();
+    App app(assets, "/tmp/scorch_presets_cfg.cfg", 4242u);
+    CHECK(app.videoPreset() == 1, "default preset is balanced");
+    app.openMenu(MenuId::Video);
+    CHECK(app.menu.items.size() >= 10, "video menu has presentation options");
+
+    // Cycle the graphics preset: Balanced -> Quality -> Performance -> Balanced.
+    app.menu.items[0].change(+1);
+    CHECK(app.videoPreset() == 2 && app.cfg.s.resolution == ScreenRes::FHD1080, "quality preset selects FHD");
+    CHECK(app.ren.S == 3 && app.ren.W == 1920 && app.ren.H == 1080, "quality preset resizes framebuffer");
+    CHECK(app.cfg.s.fxQuality == FxQuality::High && app.cfg.s.atmosphere, "quality enables high FX and atmosphere");
+    CHECK(app.ren.fxQuality == FxQuality::High && app.ren.atmosphere, "renderer receives quality FX settings");
+    app.menu.items[0].change(+1);
+    CHECK(app.videoPreset() == 0 && app.cfg.s.resolution == ScreenRes::HD720, "performance preset selects HD");
+    CHECK(app.cfg.s.fxQuality == FxQuality::Low && !app.cfg.s.atmosphere, "performance disables heavy FX");
+    CHECK(app.ren.S == 2 && app.ren.W == 1280 && app.ren.H == 720 && !app.ren.atmosphere, "renderer matches performance preset");
+    app.menu.items[0].change(+1);
+    CHECK(app.videoPreset() == 1, "presets cycle back to balanced");
+
+    // Mouse hover/click hit-testing uses the same row geometry as drawMenu.
+    InputEvent mv; mv.type = InputEvent::MouseMove; mv.x = 320; mv.y = 132 + 4 * 15 + 4;
+    app.event(mv);
+    CHECK(app.menu.sel == 4, "mouse hover selects video effects row");
+    InputEvent clk; clk.type = InputEvent::MouseDown; clk.x = 320; clk.y = 132 + 4 * 15 + 4; clk.button = 1;
+    bool atmBefore = app.cfg.s.atmosphere;
+    app.event(clk);
+    CHECK(app.cfg.s.atmosphere == !atmBefore, "mouse click activates hovered row");
+    CHECK(app.ren.atmosphere == !atmBefore, "atmosphere click syncs renderer");
+
+    // Smoke render of every screen and every sky with effects, projectiles and particles.
+    Game g = makeGame(2, AiType::Human, 909u);
+    g.current = 0; g.state = State::Aiming;
+    g.players[0].inv[MISSILE] = 3; g.tanks[0].weapon = MISSILE;
+    g.effects.clear();
+    for (int s = 0; s < 7; s++) {
+        g.roundSky = Sky(s);
+        g.effects.push_back({Effect::Explosion, 180.0f + s * 40, 180.0f, 0, 0, 24.0f, 0.3f, 1.2f, 0xFFFFFFFF, ""});
+        g.effects.push_back({Effect::Puff, 220.0f, 150.0f, 0, 0, 12.0f, 0.2f, 1.0f, 0xFFB0B0B0, ""});
+        g.effects.push_back({Effect::Ring, 260.0f, 160.0f, 0, 0, 18.0f, 0.1f, 0.8f, 0xFF80FF90, ""});
+        g.effects.push_back({Effect::Text, 300.0f, 120.0f, 0, 0, 0, 0.1f, 2.2f, 0xFFFFFFFF, "Boom"});
+    }
+    for (int i = 0; i < 40; i++) g.particles.push_back({100.0f + i * 3, 140.0f, 20, -30, 0.7f, 1.0f, 0xFF804020, 1.5f});
+    Proj p; p.x = 100; p.y = 100; p.vx = 40; p.vy = -20; p.item = MISSILE; p.color = 0xFFFFFFFF;
+    p.trail.push_back({90, 102}); p.trail.push_back({95, 101});
+    g.projs.push_back(p);
+    float x0 = g.tanks[0].x, y0 = g.tanks[0].y, hp0 = g.tanks[0].hp;
+    int solidBefore = solidCount(g.terrain);
+    for (int guard = 0; guard < 3 && app.videoPreset() != 0; guard++) app.menu.items[0].change(+1);
+    CHECK(app.videoPreset() == 0, "performance preset available for smoke render");
+    for (int preset = 0; preset < 3; preset++) {
+        CHECK(app.videoPreset() == preset, "preset %d reachable", preset);
+        app.screen = Screen::Title; app.update(0.016f); app.draw();
+        app.screen = Screen::Menu; app.openMenu(MenuId::Video); app.draw();
+        app.screen = Screen::Shop; app.draw();
+        app.screen = Screen::Play; app.game = g; app.game.assetDir = assets;
+        app.overlay = Overlay::None; app.update(0.016f); app.draw();
+        app.overlay = Overlay::Panel; app.draw();
+        app.overlay = Overlay::System; app.openMenu(MenuId::System); app.draw();
+        app.overlay = Overlay::None; app.screen = Screen::RoundEnd; app.draw();
+        CHECK(app.ren.pixels() != nullptr && app.ren.W > 0 && app.ren.H > 0, "preset %d framebuffer valid", preset);
+        app.openMenu(MenuId::Video);
+        for (int guard = 0; guard < 3 && app.videoPreset() != (preset + 1) % 3; guard++) app.menu.items[0].change(+1);
+    }
+    CHECK(std::fabs(g.tanks[0].x - x0) < 0.001f && std::fabs(g.tanks[0].y - y0) < 0.001f, "smoke draw does not move tanks");
+    CHECK(std::fabs(g.tanks[0].hp - hp0) < 0.001f, "smoke draw does not alter HP");
+    CHECK(solidCount(g.terrain) == solidBefore, "smoke draw does not alter terrain");
+    setI18n(prevI18n);
 }
 
 static void testConfig() {
@@ -869,7 +1002,7 @@ static void testAiGames() {
 int main(int argc, char** argv) {
     setvbuf(stdout, nullptr, _IONBF, 0);
     if (argc > 1) assets = argv[1];
-    testMtn(); testTerrainAndTanks(); testBallistics(); testUnitConversionsAndScaling(); testFixedTimestepIndependence(); testProjectileLifecycle(); testWeapons(); testWeaponBehaviors(); testVisualEffectLifecycle(); testShields(); testEconomy(); testConfig(); testGraphicsConfigAndPresentation(); testUiLogicAndLocalization(); testNewGameToShoppingRegression(); testAiGames();
+    testMtn(); testTerrainAndTanks(); testBallistics(); testUnitConversionsAndScaling(); testFixedTimestepIndependence(); testProjectileLifecycle(); testWeapons(); testWeaponBehaviors(); testVisualEffectLifecycle(); testShields(); testEconomy(); testConfig(); testAudioStartupMix(); testGraphicsConfigAndPresentation(); testPresentationPresetsAndUi(); testUiLogicAndLocalization(); testNewGameToShoppingRegression(); testAiGames();
     // 6. save/load roundtrip + failure handling
     {
         Game sg(123); sg.assetDir = assets;

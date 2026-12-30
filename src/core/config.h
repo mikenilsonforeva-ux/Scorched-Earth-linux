@@ -16,6 +16,7 @@ enum class GfxMode { Classic, Enhanced };
 enum class ScreenRes { HD720, FHD1080 };
 enum class FontQuality { Standard, Smooth };
 enum class DetailQuality { Standard, High };
+enum class FxQuality { Low, Standard, High };
 
 // Mirrors SCORCH.CFG options (SCORCH.DOC "Customizing Scorch").
 struct Settings {
@@ -57,6 +58,8 @@ struct Settings {
     FontQuality fontQuality = FontQuality::Standard;
     DetailQuality tankDetail = DetailQuality::Standard;
     DetailQuality terrainDetail = DetailQuality::Standard;
+    FxQuality fxQuality = FxQuality::Standard;       // explosion/smoke/particle richness
+    bool atmosphere = true;                          // animated clouds, haze, twinkling stars
     bool fullscreen = false;
     int musicVol = 60, sfxVol = 80;  // 0..100
     bool fastComputers = true;

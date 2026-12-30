@@ -68,14 +68,14 @@ int main(int, char**) {
         app.cfg.s.resolution = ScreenRes::HD720;
         winW = 1280; winH = 720;
     }
-    app.ren.setPresentation(app.cfg.s.gfx, app.cfg.s.resolution, app.cfg.s.fontQuality, app.cfg.s.tankDetail, app.cfg.s.terrainDetail);
+    app.syncPresentation();
 
     Uint32 wflags = SDL_WINDOW_RESIZABLE | (app.cfg.s.fullscreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0);
     SDL_Window* win = SDL_CreateWindow("Scorched Earth - Native Linux Edition", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, winW, winH, wflags);
     if (!win) {
         // Fallback to HD window if creation fails for requested size.
         app.cfg.s.resolution = ScreenRes::HD720; winW = 1280; winH = 720;
-        app.ren.setPresentation(app.cfg.s.gfx, app.cfg.s.resolution, app.cfg.s.fontQuality, app.cfg.s.tankDetail, app.cfg.s.terrainDetail);
+        app.syncPresentation();
         win = SDL_CreateWindow("Scorched Earth - Native Linux Edition", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, winW, winH, wflags);
     }
     if (!win) { std::fprintf(stderr, "window: %s\n", SDL_GetError()); return 1; }
@@ -90,7 +90,7 @@ int main(int, char**) {
         if (SDL_GetCurrentDisplayMode(0, &dm2) == 0 && (nw > dm2.w || nh > dm2.h)) {
             app.cfg.s.resolution = ScreenRes::HD720;
             nw = 1280; nh = 720;
-            app.ren.setPresentation(app.cfg.s.gfx, app.cfg.s.resolution, app.cfg.s.fontQuality, app.cfg.s.tankDetail, app.cfg.s.terrainDetail);
+            app.syncPresentation();
         }
         if (tex) SDL_DestroyTexture(tex);
         // Preserve world aspect/coords via logical size; SDL letterboxes on resize.
@@ -99,7 +99,7 @@ int main(int, char**) {
         if (!tex) {
             // Safe fallback: HD framebuffer/texture.
             app.cfg.s.resolution = ScreenRes::HD720;
-            app.ren.setPresentation(app.cfg.s.gfx, app.cfg.s.resolution, app.cfg.s.fontQuality, app.cfg.s.tankDetail, app.cfg.s.terrainDetail);
+            app.syncPresentation();
             tex = SDL_CreateTexture(rend, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, app.ren.W, app.ren.H);
             nw = 1280; nh = 720;
         }
@@ -110,6 +110,12 @@ int main(int, char**) {
     };
     rebuildVideo();
 
+    // Stable stream identity lets PulseAudio/PipeWire restore the same per-application
+    // volume on every launch. Without it SDL opens an unnamed "Audio Stream" whose volume
+    // may initially be 100% and drop a moment later, making the first effect sound very loud.
+    SDL_SetHint(SDL_HINT_AUDIO_DEVICE_APP_NAME, "Scorched Earth");
+    SDL_SetHint(SDL_HINT_AUDIO_DEVICE_STREAM_NAME, "Scorched Earth Game Audio");
+    SDL_SetHint(SDL_HINT_AUDIO_DEVICE_STREAM_ROLE, "game");
     SDL_AudioSpec want{}, have{};
     want.freq = AudioMixer::RATE; want.format = AUDIO_S16SYS; want.channels = 2; want.samples = 1024;
     want.callback = audioCb; want.userdata = &app;

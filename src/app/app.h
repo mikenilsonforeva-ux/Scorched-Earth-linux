@@ -57,6 +57,8 @@ public:
     Menu menu;
     void openMenu(MenuId id);
     void startNewGame();
+    void syncPresentation();
+    int videoPreset() const;
     std::vector<Player> setup;
 
 private:
@@ -71,6 +73,9 @@ private:
     bool batteriesChosen = false;
     float mx = 0, my = 0;
     std::string toast; float toastT = 0;
+    Screen lastScreen = Screen::Title;
+    Overlay lastOverlay = Overlay::None;
+    float screenFade = 0, overlayFade = 0;   // visual-only screen/overlay transition veil
 
     Menu build(MenuId id);
     void menuKey(Key k);
@@ -86,6 +91,9 @@ private:
     void finishShopping();
     void afterRound();
     void applyDifficulty();
+    void applyVideoPreset(int preset);
+    float menuTop() const;
+    int menuVis() const;
     void say(const std::string& s) { toast = s; toastT = 2.5f; }
     std::vector<int> shopList() const;
     void drawMenu(const Menu& m, float cx, float top);

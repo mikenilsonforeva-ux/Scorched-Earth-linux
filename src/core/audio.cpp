@@ -65,6 +65,16 @@ float AudioMixer::musicSample() {
     return lead + bass;
 }
 
+static inline float softClip(float x) {
+    // Gentle saturation keeps loud mixes from hard-clipping (which can make the first/peak
+    // sound harsher and subjectively louder) while leaving normal levels effectively linear.
+    float a = std::fabs(x);
+    if (a <= 0.8f) return x;
+    float s = x >= 0 ? 1.0f : -1.0f;
+    float t = (a - 0.8f) / (1.2f); // 0..~
+    return s * (0.8f + 0.2f * std::tanh(t * 2.0f));
+}
+
 void AudioMixer::mix(int16_t* out, int frames) {
     for (int i = 0; i < frames; i++) {
         float l = 0, r = 0;
@@ -74,6 +84,14 @@ void AudioMixer::mix(int16_t* out, int frames) {
             l += s * (1 - std::max(0.0f, v.pan)); r += s * (1 + std::min(0.0f, v.pan));
         }
         if (musicOn && musicVol > 0) { float m = musicSample() * musicVol * 0.5f; musicT += 1.0f / RATE; l += m; r += m; }
+        // One-time startup fade-in: prevents an audible device/stream startup transient from
+        // making the very first playback moment (or first effect after launch) sound too loud.
+        // It ramps to full level quickly and never reduces steady-state volume afterwards.
+        if (master < kMasterTarget) {
+            master = std::min(kMasterTarget, master + kMasterRamp);
+        }
+        l = softClip(l * master);
+        r = softClip(r * master);
         out[2 * i] = int16_t(std::clamp(l, -1.0f, 1.0f) * 30000);
         out[2 * i + 1] = int16_t(std::clamp(r, -1.0f, 1.0f) * 30000);
     }

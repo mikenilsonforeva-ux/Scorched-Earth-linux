@@ -73,6 +73,8 @@ bool Config::save(const std::string& file) const {
       << "\nFONT_QUALITY=" << int(c.fontQuality)
       << "\nTANK_DETAIL=" << int(c.tankDetail)
       << "\nTERRAIN_DETAIL=" << int(c.terrainDetail)
+      << "\nFX_QUALITY=" << int(c.fxQuality)
+      << "\nATMOSPHERE=" << c.atmosphere
       << "\nFULLSCREEN=" << c.fullscreen << "\nMUSIC_VOLUME=" << c.musicVol << "\nSFX_VOLUME=" << c.sfxVol
       << "\nFAST_COMPUTERS=" << c.fastComputers
       << "\nLANGUAGE=" << c.language << "\n";
@@ -135,6 +137,8 @@ bool Config::load(const std::string& file) {
         else if (k == "FONT_QUALITY") c.fontQuality = FontQuality(I(0, 1, 0));
         else if (k == "TANK_DETAIL") c.tankDetail = DetailQuality(I(0, 1, 0));
         else if (k == "TERRAIN_DETAIL") c.terrainDetail = DetailQuality(I(0, 1, 0));
+        else if (k == "FX_QUALITY") c.fxQuality = FxQuality(I(0, 2, 1));
+        else if (k == "ATMOSPHERE") c.atmosphere = B();
         else if (k == "FULLSCREEN") c.fullscreen = B();
         else if (k == "MUSIC_VOLUME") c.musicVol = I(0, 100, 60);
         else if (k == "SFX_VOLUME") c.sfxVol = I(0, 100, 80);
