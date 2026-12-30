@@ -94,6 +94,7 @@ private:
     void applyVideoPreset(int preset);
     float menuTop() const;
     int menuVis() const;
+    void menuHover(float y);
     void say(const std::string& s) { toast = s; toastT = 2.5f; }
     std::vector<int> shopList() const;
     void drawMenu(const Menu& m, float cx, float top);

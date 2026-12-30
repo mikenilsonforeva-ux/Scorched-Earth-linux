@@ -1,6 +1,7 @@
 // SDL2 front-end: window, input, audio device and presentation of the software framebuffer.
 // All game logic lives in src/core, rendering in src/render, screens in src/app.
 #include "../app/app.h"
+#include "sdl_mouse.h"
 #include <SDL.h>
 #include <cstdio>
 #include <cstdlib>
@@ -142,17 +143,9 @@ int main(int, char**) {
                 break;
             case SDL_TEXTINPUT:
                 ie.type = InputEvent::Text; ie.ch = ev.text.text[0]; app.event(ie); break;
-            case SDL_MOUSEMOTION: {
-                float lx = float(ev.motion.x), ly = float(ev.motion.y);
-                SDL_RenderWindowToLogical(rend, ev.motion.x, ev.motion.y, &lx, &ly);
-                ie.type = InputEvent::MouseMove; ie.x = lx / app.ren.S; ie.y = ly / app.ren.S; app.event(ie); break; }
-            case SDL_MOUSEBUTTONDOWN: {
-                float lx = float(ev.button.x), ly = float(ev.button.y);
-                SDL_RenderWindowToLogical(rend, ev.button.x, ev.button.y, &lx, &ly);
-                ie.type = InputEvent::MouseDown; ie.x = lx / app.ren.S; ie.y = ly / app.ren.S;
-                ie.button = ev.button.button == SDL_BUTTON_LEFT ? 1 : ev.button.button == SDL_BUTTON_RIGHT ? 3 : 2; app.event(ie); break; }
-            case SDL_MOUSEWHEEL:
-                ie.type = InputEvent::Wheel; ie.wheel = ev.wheel.y; app.event(ie); break;
+            case SDL_MOUSEMOTION: case SDL_MOUSEBUTTONDOWN: case SDL_MOUSEWHEEL:
+                if (translateMouse(ev, app.ren.S, ie)) app.event(ie);
+                break;
             }
         }
         Uint32 now = SDL_GetTicks();
