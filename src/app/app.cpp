@@ -579,6 +579,11 @@ void App::playMouse(const InputEvent& e) {
     }
 }
 
+void App::menuHover(float y) {
+    int row = int((y - menuTop()) / kMenuRow);
+    if (row >= 0 && row < std::min(int(menu.items.size()), menuVis())) menu.sel = menu.scroll + row;
+}
+
 void App::menuClick(float, float y, int button) {
     float top = menuTop();
     int n = int(menu.items.size());
@@ -599,7 +604,7 @@ void App::menuClick(float, float y, int button) {
 void App::event(const InputEvent& e) {
     if (e.type == InputEvent::KeyDown && e.key != Key::None) down[size_t(e.key)] = true;
     if (e.type == InputEvent::KeyUp && e.key != Key::None) { down[size_t(e.key)] = false; return; }
-    if (e.type == InputEvent::MouseMove) { mx = e.x; my = e.y; if (screen == Screen::Menu) { int row = int((e.y - menuTop()) / kMenuRow); if (row >= 0 && row < std::min(int(menu.items.size()), menuVis())) menu.sel = menu.scroll + row; } return; }
+    if (e.type == InputEvent::MouseMove) { mx = e.x; my = e.y; if (screen == Screen::Menu || (screen == Screen::Play && overlay == Overlay::System)) menuHover(e.y); return; }
     if (e.type == InputEvent::Text) {
         if (editName >= 0 && setup[editName].name.size() < 14 && e.ch >= 32 && e.ch < 127) setup[editName].name.push_back(e.ch);
         return;
@@ -639,6 +644,7 @@ void App::event(const InputEvent& e) {
         break;
     case Screen::Play:
         if (e.type == InputEvent::KeyDown) playKey(e);
+        else if (e.type == InputEvent::Wheel && overlay == Overlay::System) menuKey(e.wheel > 0 ? Key::Up : Key::Down);
         else playMouse(e);
         break;
     case Screen::RoundEnd:

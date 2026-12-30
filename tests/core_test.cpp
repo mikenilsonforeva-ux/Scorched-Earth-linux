@@ -1013,6 +1013,19 @@ static void testAppInputAndFlow() {
     a.cfg.s.initialCash = 300000;
     a.cfg.s.numPlayers = 4;
 
+    // In-game System menu: hover and wheel, same row geometry as drawMenu (top = 86 in play).
+    {
+        App g(assets, "", 78);
+        g.screen = Screen::Play; g.overlay = Overlay::System;
+        g.menu.items.resize(4); g.menu.sel = 0; g.menu.scroll = 0;
+        InputEvent e; e.type = InputEvent::MouseMove; e.x = 320; e.y = 86 + 2 * 15 + 4; g.event(e);
+        CHECK(g.menu.sel == 2, "mouse hover works in the in-game System menu");
+        e.type = InputEvent::Wheel; e.wheel = -1; g.event(e);
+        CHECK(g.menu.sel == 3, "wheel down works in the in-game System menu");
+        e.wheel = 1; g.event(e);
+        CHECK(g.menu.sel == 2, "wheel up works in the in-game System menu");
+    }
+
     // Mouse changes in the Players menu must immediately rebuild the visible rows.
     a.openMenu(MenuId::Players);
     int itemsAt4 = int(a.menu.items.size());
