@@ -1054,6 +1054,26 @@ static void testAppInputAndFlow() {
     CHECK(bought >= NUM_WEAPONS, "clicking Items tab switches catalog before purchase (id=%d)", bought);
     click(a, 543, 328);            // [ DONE ] button
     CHECK(a.screen == Screen::Play, "clicking Done button finishes shopping");
+
+    // Control panel: '-' toggles contact trigger (matching its badge), 'T' still closes the panel.
+    a.game.state = State::Aiming; a.game.current = 0;
+    a.game.players[0].inv[CONTACT_TRIGGER] = 1;
+    a.game.tanks[0].trigger = false;
+    key(a, Key::T);
+    CHECK(a.overlay == Overlay::Panel, "T opens control panel");
+    key(a, Key::Minus);
+    CHECK(a.game.tanks[0].trigger, "Minus toggles contact trigger inside panel");
+    key(a, Key::T);
+    CHECK(a.overlay == Overlay::None, "T closes control panel");
+
+    // Round-end results are not dismissed by stray clicks outside the Continue button.
+    a.game.massKill();
+    a.update(1 / 60.0f);
+    CHECK(a.screen == Screen::RoundEnd, "round over shows results");
+    click(a, 320, 150);
+    CHECK(a.screen == Screen::RoundEnd, "stray click does not skip results");
+    click(a, 320, 303);
+    CHECK(a.screen != Screen::RoundEnd, "clicking Continue advances after results");
 }
 
 int main(int argc, char** argv) {
@@ -1199,7 +1219,7 @@ int main(int argc, char** argv) {
         const char* uiKeys[] = {
             "diff.easy","diff.normal","diff.hard",
             "msg.round","msg.wins_round","msg.nobody_survived","msg.mass_kill","msg.retreated","msg.game_loaded",
-            "rebind.press_key",
+            "rebind.press_key", "round.status", "round.alive", "round.out",
             "key.action.PowerUp","key.action.PowerDown","key.action.AngleLeft","key.action.AngleRight",
             "key.action.Fire","key.action.NextWeapon","key.action.PrevWeapon","key.action.ControlPanel",
             "key.action.Inventory","key.action.Retreat","key.action.Info","key.action.SystemMenu","key.action.Fullscreen"

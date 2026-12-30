@@ -360,3 +360,6 @@ key.action.Retreat=Retreat
 key.action.Info=Round info
 key.action.SystemMenu=System menu
 key.action.Fullscreen=Fullscreen
+round.status=Status
+round.alive=Alive
+round.out=Out

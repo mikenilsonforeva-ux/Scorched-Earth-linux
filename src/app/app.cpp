@@ -512,7 +512,7 @@ void App::playKey(const InputEvent& e) {
         else if (k == Key::V) { Tank& t = game.tanks[game.current]; t.chuteThreshold = t.chuteThreshold >= 100 ? 1 : (t.chuteThreshold < 5 ? 5 : t.chuteThreshold + 5); }
         else if (k == Key::E) game.engageShield();
         else if (k == Key::S) game.selectShield(shift ? -1 : 1);
-        else if (k == Key::T) game.toggleTrigger();
+        else if (k == Key::Minus) game.toggleTrigger();
         else if (k == Key::G) game.selectGuidance(shift ? -1 : 1);
         else if (k == Key::F) { overlay = Overlay::Move; }
         return;
@@ -636,10 +636,13 @@ void App::event(const InputEvent& e) {
         else playMouse(e);
         break;
     case Screen::RoundEnd:
-        if ((e.type == InputEvent::KeyDown && (e.key == Key::Enter || e.key == Key::Space || e.key == Key::Escape)) || e.type == InputEvent::MouseDown) afterRound();
+        // Only the explicit continue button advances, so a stray click cannot skip the results.
+        if ((e.type == InputEvent::KeyDown && (e.key == Key::Enter || e.key == Key::Space || e.key == Key::Escape)) ||
+            (e.type == InputEvent::MouseDown && e.x >= 206 && e.x <= 434 && e.y >= 294 && e.y <= 312)) afterRound();
         break;
     case Screen::GameEnd:
-        if ((e.type == InputEvent::KeyDown && (e.key == Key::Enter || e.key == Key::Space || e.key == Key::Escape)) || e.type == InputEvent::MouseDown) { game.state = State::Idle; openMenu(MenuId::Main); }
+        if ((e.type == InputEvent::KeyDown && (e.key == Key::Enter || e.key == Key::Space || e.key == Key::Escape)) ||
+            (e.type == InputEvent::MouseDown && e.x >= 206 && e.x <= 434 && e.y >= 294 && e.y <= 312)) { game.state = State::Idle; openMenu(MenuId::Main); }
         break;
     }
 }
@@ -875,19 +878,23 @@ void App::drawRoundEnd(bool final) {
     drawCardHeader(ren, 146, 36, 348, final ? tr("round.final") : tr("round.complete") + " " + std::to_string(game.round));
     ren.text(320, 66, game.log, rgb(205, 225, 255), 1, 1);
     ren.text(166, 86, "#  " + tr("round.player"), rgb(155, 170, 215));
-    ren.text(380, 86, tr("round.wins"), rgb(155, 170, 215), 1, 2);
-    ren.text(470, 86, tr("round.cash"), rgb(155, 170, 215), 1, 2);
-    ren.line(160, 98, 480, 98, rgb(120, 150, 230), 0.7f, 0.45f);
+    ren.text(340, 86, tr("round.wins"), rgb(155, 170, 215), 1, 2);
+    ren.text(405, 86, tr("round.status"), rgb(155, 170, 215), 1, 2);
+    ren.text(482, 86, tr("round.cash"), rgb(155, 170, 215), 1, 2);
+    ren.line(160, 98, 486, 98, rgb(120, 150, 230), 0.7f, 0.45f);
     auto r = game.ranking();
     for (size_t i = 0; i < r.size(); i++) {
         const Player& p = game.players[r[i]]; float y = 106 + i * 16;
-        if (i == 0) ren.roundRect(160, y - 2, 320, 13, 2.5f, rgb(255, 205, 90), 0.16f);
-        else if (i & 1) ren.rect(162, y - 2, 316, 13, rgb(60, 80, 145), 0.10f);
+        bool alive = r[i] < int(game.tanks.size()) && game.tanks[r[i]].alive;
+        if (i == 0) ren.roundRect(160, y - 2, 326, 13, 2.5f, rgb(255, 205, 90), 0.16f);
+        else if (alive) ren.rect(162, y - 2, 322, 13, rgb(80, 175, 110), 0.09f);
+        else if (i & 1) ren.rect(162, y - 2, 322, 13, rgb(60, 80, 145), 0.10f);
         uint32_t posCol = i == 0 ? rgb(255, 220, 110) : (i == 1 ? rgb(215, 225, 240) : (i == 2 ? rgb(225, 165, 110) : rgb(180, 190, 210)));
         ren.text(166, y, std::to_string(i + 1) + ".", posCol);
         ren.text(188, y, p.name, p.color);
-        ren.text(380, y, std::to_string(p.wins), rgb(255, 255, 255), 1, 2);
-        ren.text(470, y, "$" + std::to_string(game.set.scoring == Scoring::Greedy ? game.netWorth(r[i]) : p.money), rgb(125, 255, 145), 1, 2);
+        ren.text(340, y, std::to_string(p.wins), rgb(255, 255, 255), 1, 2);
+        ren.text(405, y, tr(alive ? "round.alive" : "round.out"), alive ? rgb(130, 245, 150) : rgb(175, 145, 150), 1, 2);
+        ren.text(482, y, "$" + std::to_string(game.set.scoring == Scoring::Greedy ? game.netWorth(r[i]) : p.money), rgb(125, 255, 145), 1, 2);
     }
     float blink = 0.6f + 0.4f * std::sin(time * 3.0f);
     ren.roundRect(206, 294, 228, 18, 4.0f, rgb(58, 84, 185), 0.55f * blink);
@@ -963,7 +970,7 @@ void App::drawPlayOverlays() {
             std::snprintf(b, sizeof b, "%s: %d", tr("panel.threshold").c_str(), t.chuteThreshold); line("v", b, p.inv[PARACHUTE] > 0);
             std::snprintf(b, sizeof b, "%s: %d%%  %s: %s %d%%", tr("panel.energy").c_str(), int(t.hp), tr("panel.shield").c_str(), t.shieldType >= 0 ? locItemName(t.shieldType).c_str() : tr("common.none").c_str(), t.shieldType >= 0 ? int(100 * t.shieldEnergy / shieldStrength(t.shieldType)) : 0); line("e", b, true);
             std::snprintf(b, sizeof b, "%s: %s", tr("panel.select_shield").c_str(), t.selShield >= 0 ? locItemName(t.selShield).c_str() : tr("common.none").c_str()); line("s", b, true);
-            std::snprintf(b, sizeof b, "%s: %d %s", tr("panel.triggers").c_str(), p.inv[CONTACT_TRIGGER], t.trigger ? tr("panel.armed").c_str() : ""); line("t", b, p.inv[CONTACT_TRIGGER] > 0);
+            std::snprintf(b, sizeof b, "%s: %d %s", tr("panel.triggers").c_str(), p.inv[CONTACT_TRIGGER], t.trigger ? tr("panel.armed").c_str() : ""); line("-", b, p.inv[CONTACT_TRIGGER] > 0);
             std::snprintf(b, sizeof b, "%s: %s", tr("panel.guidance").c_str(), t.guidance >= 0 ? locItemName(t.guidance).c_str() : tr("common.none").c_str()); line("g", b, true);
             std::snprintf(b, sizeof b, "%s: %d", tr("panel.fuel").c_str(), t.fuel); line("f", b, t.fuel > 0);
             ren.text(320, 252, tr("panel.close"), rgb(155, 170, 210), 1, 1);
