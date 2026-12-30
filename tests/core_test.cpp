@@ -1008,7 +1008,8 @@ static void testAppInputAndFlow() {
     auto click = [](App& a, float x, float y, int button = 1) {
         InputEvent e; e.type = InputEvent::MouseDown; e.x = x; e.y = y; e.button = button; a.event(e);
     };
-    App a(assets, "", 77);
+    I18n* prevI18n = getI18n();
+    App a(assets, "", 77);   // App ctor installs its own I18n as the global translator
     a.cfg.s.initialCash = 300000;
     a.cfg.s.numPlayers = 4;
 
@@ -1086,6 +1087,7 @@ static void testAppInputAndFlow() {
     CHECK(a.screen == Screen::RoundEnd, "stray click does not skip results");
     click(a, 320, 303);
     CHECK(a.screen != Screen::RoundEnd, "clicking Continue advances after results");
+    setI18n(prevI18n);   // App's I18n is stack-local here; never leave a dangling global translator
 }
 
 int main(int argc, char** argv) {
