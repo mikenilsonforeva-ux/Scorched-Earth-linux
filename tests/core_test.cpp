@@ -1,4 +1,6 @@
 // Headless tests for the simulation core (no SDL). Build: see CMakeLists (target core_test).
+#include "render/layout.h"
+#include "render/font.h"
 #include "../src/core/game.h"
 #include "../src/core/i18n.h"
 #include "../src/core/audio.h"
@@ -999,6 +1001,38 @@ static void testAiGames() {
     }
 }
 
+static void testHudLayout() {
+    std::printf("[render/layout] tank labels and HUD rows\n");
+    Game g;
+    g.state = State::Aiming;
+    const float xs[] = {2, 300, 318, 336, 354, 638, 600, 150, 30, 30};
+    const float ys[] = {200, 240, 236, 244, 240, 120, 30, 45, 358, 6};
+    for (int n : {2, 6, 10}) {
+        g.tanks.assign(n, Tank()); g.players.assign(n, Player());
+        for (int i = 0; i < n; i++) {
+            g.tanks[i].x = xs[i]; g.tanks[i].y = ys[i]; g.tanks[i].alive = true; g.tanks[i].hp = 100;
+            g.tanks[i].chuteOpen = i == 2; g.players[i].name = "Longplayername";
+        }
+        g.current = 1;
+        std::vector<Box> blocked = hudBoxes(g);
+        std::vector<TankLabel> labels = layoutTankLabels(g, n - 1, blocked);
+        CHECK(int(labels.size()) == (n <= 6 ? n : 2), "expected label count for %d tanks", n);
+        for (size_t a = 0; a < labels.size(); a++) {
+            const Box& b = labels[a].box;
+            CHECK(b.x >= 0 && b.x + b.w <= FIELD_W && b.y >= 0 && b.y + b.h <= FIELD_H, "label %d stays on screen (%d tanks)", labels[a].tank, n);
+            for (const Box& h : blocked) CHECK(!b.overlaps(h), "label %d clear of the HUD (%d tanks)", labels[a].tank, n);
+            for (const Tank& t : g.tanks) CHECK(!b.overlaps(tankBounds(t)), "label %d clear of tanks (%d tanks)", labels[a].tank, n);
+            for (size_t c = a + 1; c < labels.size(); c++) CHECK(!b.overlaps(labels[c].box), "labels do not overlap (%d tanks)", n);
+        }
+    }
+    std::vector<std::string> f{"Max:1000", "Bat:99", "Para:99(off)", "Shield:Mag Deflector 100%", "Guid:Ballistic Guidance", "Trig:99(on)", "Fuel:9999"};
+    std::vector<RowItem> row = layoutRow(f, 8, FIELD_W - 16.0f);
+    for (size_t i = 0; i < row.size(); i++) {
+        float end = row[i].x + textWidth5x7(row[i].text, 1);
+        CHECK(end <= (i + 1 < row.size() ? row[i + 1].x - 4 + 0.01f : FIELD_W - 8.0f + 0.01f), "HUD field %d does not collide", int(i));
+    }
+}
+
 static void testAppInputAndFlow() {
     std::printf("[app/input] menu mouse edits, name-edit exit, rebind guard, shop hit rects\n");
     auto key = [](App& a, Key k) {
@@ -1106,7 +1140,7 @@ static void testAppInputAndFlow() {
 int main(int argc, char** argv) {
     setvbuf(stdout, nullptr, _IONBF, 0);
     if (argc > 1) assets = argv[1];
-    testMtn(); testTerrainAndTanks(); testBallistics(); testUnitConversionsAndScaling(); testFixedTimestepIndependence(); testProjectileLifecycle(); testWeapons(); testWeaponBehaviors(); testVisualEffectLifecycle(); testShields(); testEconomy(); testConfig(); testAudioStartupMix(); testGraphicsConfigAndPresentation(); testPresentationPresetsAndUi(); testUiLogicAndLocalization(); testAppInputAndFlow(); testNewGameToShoppingRegression(); testAiGames();
+    testMtn(); testTerrainAndTanks(); testBallistics(); testUnitConversionsAndScaling(); testFixedTimestepIndependence(); testProjectileLifecycle(); testWeapons(); testWeaponBehaviors(); testVisualEffectLifecycle(); testShields(); testEconomy(); testConfig(); testAudioStartupMix(); testGraphicsConfigAndPresentation(); testPresentationPresetsAndUi(); testUiLogicAndLocalization(); testHudLayout(); testAppInputAndFlow(); testNewGameToShoppingRegression(); testAiGames();
     // 6. save/load roundtrip + failure handling
     {
         Game sg(123); sg.assetDir = assets;

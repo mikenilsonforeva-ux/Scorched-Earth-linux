@@ -1,4 +1,5 @@
 #pragma once
+#include "layout.h"
 #include "../core/game.h"
 #include <string>
 #include <vector>
@@ -43,7 +44,7 @@ public:
 
     // game scene
     void drawScene(const Game& g, float dt);
-    void drawHud(const Game& g, int hoverTank = -1);
+    void drawHud(const Game& g, int hoverTank = -1, const std::vector<Box>& extraBlocked = {});
     void clearTraces();
     void drawTank(const Game& g, int i);
     void drawBackdrop(uint32_t top, uint32_t bottom);   // for menu screens: animated sky

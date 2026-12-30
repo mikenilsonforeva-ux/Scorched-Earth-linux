@@ -1,3 +1,4 @@
+#include "layout.h"
 #include "renderer.h"
 #include "font5x7.h"
 #include "font.h"
@@ -1612,20 +1613,8 @@ void Renderer::drawScene(const Game& g, float dt) {
     }
 }
 
-static const char* stateKey(State s) {
-    switch (s) {
-    case State::Aiming: return "state.aiming";
-    case State::Projectiles: return "state.projectiles";
-    case State::Settling: return "state.settling";
-    case State::TurnDelay: return "state.turndelay";
-    case State::RoundOver: return "state.roundover";
-    case State::GameOver: return "state.gameover";
-    default: return "state.idle";
-    }
-}
-
 // ------------------------------------------------------------------ HUD
-void Renderer::drawHud(const Game& g, int hover) {
+void Renderer::drawHud(const Game& g, int hover, const std::vector<Box>& extraBlocked) {
     // Modern translucent glass bar with player-colour accent and subtle two-tone gradient.
     rect(0, HUD_H, FIELD_W, 2.5f, rgb(0, 0, 0), 0.30f);
     rect(0, HUD_H + 2.5f, FIELD_W, 2.0f, rgb(0, 0, 0), 0.12f);
@@ -1645,31 +1634,44 @@ void Renderer::drawHud(const Game& g, int hover) {
         char buf[256];
         std::string sh = t.shieldType >= 0 ? iname(t.shieldType) + " " + std::to_string(int(100 * t.shieldEnergy / std::max(1, shieldStrength(t.shieldType)))) + "%" : tr("common.none");
         std::string gd = t.guidance >= 0 ? iname(t.guidance) : tr("common.none");
-        std::snprintf(buf, sizeof buf, "%s:%d  %s:%d  %s:%d%s  %s:%s  %s:%s  %s:%d%s  %s:%d",
-            tr("hud.max").c_str(), t.maxPower(), tr("hud.bat").c_str(), p.inv[BATTERY], tr("hud.para").c_str(), p.inv[PARACHUTE], (p.inv[PARACHUTE] ? (t.chute ? tr("hud.on").c_str() : tr("hud.off").c_str()) : ""),
-            tr("hud.shield").c_str(), sh.c_str(), tr("hud.guid").c_str(), gd.c_str(), tr("hud.trig").c_str(), p.inv[CONTACT_TRIGGER], t.trigger ? tr("hud.on").c_str() : "", tr("hud.fuel").c_str(), t.fuel);
-        text(8, 14, buf, rgb(195, 210, 240));
+        auto num = [](int v) { return std::to_string(v); };
+        std::vector<std::string> fields{
+            tr("hud.max") + ":" + num(t.maxPower()), tr("hud.bat") + ":" + num(p.inv[BATTERY]),
+            tr("hud.para") + ":" + num(p.inv[PARACHUTE]) + (p.inv[PARACHUTE] ? tr(t.chute ? "hud.on" : "hud.off") : ""),
+            tr("hud.shield") + ":" + sh, tr("hud.guid") + ":" + gd,
+            tr("hud.trig") + ":" + num(p.inv[CONTACT_TRIGGER]) + (t.trigger ? tr("hud.on") : ""),
+            tr("hud.fuel") + ":" + num(t.fuel)};
+        for (const RowItem& f : layoutRow(fields, 8, FIELD_W - 16.0f)) text(f.x, 14, f.text, rgb(195, 210, 240));
 
-        text(8, 3, tr("hud.power"), lab); text(48, 3, std::to_string(t.power), val);
-        text(86, 3, tr("hud.angle"), lab); text(128, 3, std::to_string(t.angle), val);
-        text(166, 3, tr("hud.hp"), lab);
+        // Fixed columns, pushed right only when a translation or a large value needs the room.
+        auto after = [&](float column, float x, const std::string& str) { return std::max(column, x + textW(str, 1) + 4.0f); };
+        const std::string powS = num(t.power), angS = num(t.angle), hpS = num(std::max(0, int(std::lround(t.hp)))) + "%", money = "$" + std::to_string(p.money);
+        const float powX = after(48, 8, tr("hud.power")), angL = after(86, powX, powS), angX = after(128, angL, tr("hud.angle"));
+        const float hpL = after(166, angX, angS), hpX = after(186, hpL, tr("hud.hp")), monX = after(228, hpX, hpS);
+        text(8, 3, tr("hud.power"), lab); text(powX, 3, powS, val);
+        text(angL, 3, tr("hud.angle"), lab); text(angX, 3, angS, val);
+        text(hpL, 3, tr("hud.hp"), lab);
         uint32_t hpCol = t.hp > 50 ? rgb(100, 240, 110) : (t.hp > 25 ? rgb(255, 220, 90) : rgb(255, 100, 100));
-        text(186, 3, std::to_string(std::max(0, int(std::lround(t.hp)))) + "%", hpCol);
-        text(228, 3, "$" + std::to_string(p.money), rgb(125, 255, 145));
+        text(hpX, 3, hpS, hpCol);
+        text(monX, 3, money, rgb(125, 255, 145));
         // Compact gauges under power / angle / HP readouts
         float pf = std::clamp(float(t.power) / std::max(1, t.maxPower()), 0.0f, 1.0f);
         float af = std::clamp(float(t.angle) / 180.0f, 0.0f, 1.0f);
         float hpf = std::clamp(t.hp / 100.0f, 0.0f, 1.0f);
-        rect(48, 11, 30, 1.5f, rgb(45, 55, 80), 0.8f); rect(48, 11, 30 * pf, 1.5f, rgb(255, 195, 80), 0.9f);
-        rect(128, 11, 30, 1.5f, rgb(45, 55, 80), 0.8f); rect(128, 11, 30 * af, 1.5f, rgb(120, 205, 255), 0.9f);
-        rect(186, 11, 38, 1.5f, rgb(45, 55, 80), 0.8f); rect(186, 11, 38 * hpf, 1.5f, hpCol, 0.9f);
+        rect(powX, 11, 30, 1.5f, rgb(45, 55, 80), 0.8f); rect(powX, 11, 30 * pf, 1.5f, rgb(255, 195, 80), 0.9f);
+        rect(angX, 11, 30, 1.5f, rgb(45, 55, 80), 0.8f); rect(angX, 11, 30 * af, 1.5f, rgb(120, 205, 255), 0.9f);
+        rect(hpX, 11, 38, 1.5f, rgb(45, 55, 80), 0.8f); rect(hpX, 11, 38 * hpf, 1.5f, hpCol, 0.9f);
         // Animated gauge sheen (visual feedback only).
         float shimmer = 0.5f + 0.5f * std::sin(time * 3.0f);
-        rect(48, 10.6f, 30 * pf, 0.5f, rgb(255, 245, 190), 0.25f * shimmer);
-        rect(186, 10.6f, 38 * hpf, 0.5f, rgb(255, 255, 255), 0.22f * shimmer);
+        rect(powX, 10.6f, 30 * pf, 0.5f, rgb(255, 245, 190), 0.25f * shimmer);
+        rect(hpX, 10.6f, 38 * hpf, 0.5f, rgb(255, 255, 255), 0.22f * shimmer);
         // Player name plate & weapon pill
-        roundRect(FIELD_W / 2.0f - 66, 1.8f, 132, 9.5f, 2.5f, p.color, 0.16f);
-        text(FIELD_W / 2.0f + 20, 3, p.name, p.color, 1, 1);
+        // The plate keeps its centred slot unless the money readout reaches into it.
+        const float nameW = float(textW(p.name, 1));
+        const float plateX = std::max(FIELD_W / 2.0f - 66, monX + textW(money, 1) + 4.0f);
+        const float plateR = std::max(FIELD_W / 2.0f + 66, plateX + nameW + 8);
+        roundRect(plateX, 1.8f, plateR - plateX, 9.5f, 2.5f, p.color, 0.16f);
+        text(std::max(FIELD_W / 2.0f + 20, plateX + 4 + nameW / 2), 3, p.name, p.color, 1, 1);
         std::string w = iname(t.weapon);
         int cnt = t.weapon == BABY_MISSILE ? 99 : p.inv[t.weapon];
         std::string wlabel = w + "  x" + std::to_string(cnt);
@@ -1717,27 +1719,25 @@ void Renderer::drawHud(const Game& g, int hover) {
     }
 
     // name/HP labels over tanks
-    for (size_t i = 0; i < g.tanks.size(); i++) {
-        const Tank& t = g.tanks[i];
-        if (!t.alive) continue;
-        if (int(i) == hover || int(i) == g.current || g.tanks.size() <= 6) {
-            std::string label = g.players[i].name + " " + std::to_string(std::max(0, int(std::lround(t.hp))));
-            if (t.shieldEnergy > 0) label += " [" + std::to_string(int(100 * t.shieldEnergy / std::max(1, shieldStrength(t.shieldType)))) + "%]";
-            int lw = textW(label, 1);
-            roundRect(t.x - lw / 2.0f - 3, t.y - 13, float(lw + 6), 10, 2.0f, rgb(8, 10, 20), 0.48f);
-            text(t.x, t.y - 11, label, g.players[i].color, 1, 1);
-            if (mode == GfxMode::Enhanced) {
-                float hpf = std::clamp(t.hp / 100.0f, 0.0f, 1.0f);
-                uint32_t hc = hpf > 0.5f ? rgb(100, 235, 110) : (hpf > 0.25f ? rgb(245, 210, 80) : rgb(245, 85, 75));
-                rect(t.x - lw / 2.0f - 2, t.y - 3.5f, float(lw + 4), 1.2f, rgb(30, 35, 50), 0.7f);
-                rect(t.x - lw / 2.0f - 2, t.y - 3.5f, (lw + 4) * hpf, 1.2f, hc, 0.85f);
-            }
+    std::vector<Box> blocked = hudBoxes(g);
+    blocked.insert(blocked.end(), extraBlocked.begin(), extraBlocked.end());
+    if (!g.log.empty()) blocked.push_back({std::clamp(FIELD_W / 2.0f - textW(g.log, 1) / 2.0f - 8.0f, 6.0f, FIELD_W - textW(g.log, 1) - 22.0f), FIELD_H - 16.0f, textW(g.log, 1) + 16.0f, 16});
+    for (const TankLabel& l : layoutTankLabels(g, hover, blocked)) {
+        const Tank& t = g.tanks[l.tank];
+        const float x = l.box.x, y = l.plateY, w = l.box.w;
+        roundRect(x, y, w, 10, 2.0f, rgb(8, 10, 20), 0.48f);
+        text(x + w / 2, y + 2, l.text, g.players[l.tank].color, 1, 1);
+        if (mode == GfxMode::Enhanced) {
+            float hpf = std::clamp(t.hp / 100.0f, 0.0f, 1.0f);
+            uint32_t hc = hpf > 0.5f ? rgb(100, 235, 110) : (hpf > 0.25f ? rgb(245, 210, 80) : rgb(245, 85, 75));
+            rect(x + 1, y + 9.5f, w - 2, 1.2f, rgb(30, 35, 50), 0.7f);
+            rect(x + 1, y + 9.5f, (w - 2) * hpf, 1.2f, hc, 0.85f);
         }
-        if (int(i) == g.current && g.state == State::Aiming) {
-            float bx = t.x, by = t.y - 21 + 2 * std::sin(time * 6);
+        if (l.tank == g.current && g.state == State::Aiming) {
+            float bx = x + w / 2, by = y - 6 + 2 * std::sin(time * 6);
             line(bx - 3, by - 4, bx, by, rgb(255, 255, 255), 1.2f, 0.9f);
             line(bx + 3, by - 4, bx, by, rgb(255, 255, 255), 1.2f, 0.9f);
-            ring(bx, by, 3.0f + 0.6f * std::sin(time * 6), g.players[i].color, 0.7f, 0.6f);
+            ring(bx, by, 3.0f + 0.6f * std::sin(time * 6), g.players[l.tank].color, 0.7f, 0.6f);
         }
     }
 }

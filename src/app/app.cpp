@@ -1035,7 +1035,11 @@ void App::draw() {
     case Screen::Shop: drawShop(); break;
     case Screen::Play: case Screen::RoundEnd: case Screen::GameEnd:
         ren.drawScene(game, 1.0f / 60);
-        ren.drawHud(game, hoverTank);
+        {   // labels also keep clear of the toast drawn by drawPlayOverlays()
+            std::vector<Box> blocked;
+            if (toastT > 0 && overlay == Overlay::None) { float tw = float(textWidthForMenu(toast)); blocked.push_back({320 - tw / 2 - 10, 54, tw + 20, 15}); }
+            ren.drawHud(game, hoverTank, blocked);
+        }
         drawPlayOverlays();
         if (screen == Screen::RoundEnd) drawRoundEnd(false);
         if (screen == Screen::GameEnd) drawRoundEnd(true);
