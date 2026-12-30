@@ -1138,6 +1138,19 @@ int main(int argc, char** argv) {
         };
         CHECK(hasAll(en, ru), "ru has all en keys");
         CHECK(hasAll(ru, en), "en has all ru keys");
+        // Every gameplay/log/difficulty/keybinding string shown by the UI must resolve (no raw keys).
+        const char* uiKeys[] = {
+            "diff.easy","diff.normal","diff.hard",
+            "msg.round","msg.wins_round","msg.nobody_survived","msg.mass_kill","msg.retreated","msg.game_loaded",
+            "rebind.press_key",
+            "key.action.PowerUp","key.action.PowerDown","key.action.AngleLeft","key.action.AngleRight",
+            "key.action.Fire","key.action.NextWeapon","key.action.PrevWeapon","key.action.ControlPanel",
+            "key.action.Inventory","key.action.Retreat","key.action.Info","key.action.SystemMenu","key.action.Fullscreen"
+        };
+        for (const char* k : uiKeys) {
+            CHECK(en.has(k) && !en.t(k).empty() && en.t(k) != k, "en resolves %s", k);
+            CHECK(ru.has(k) && !ru.t(k).empty() && ru.t(k) != k, "ru resolves %s", k);
+        }
         CHECK(en.t("menu.main.title") != "menu.main.title", "en key resolves");
         CHECK(ru.t("menu.main.title").find("SCORCHED") != std::string::npos, "ru key resolves");
         CHECK(ru.t("menu.options.title").size() > 0, "ru cyrillic string present");

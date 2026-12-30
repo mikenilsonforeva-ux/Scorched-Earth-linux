@@ -45,6 +45,9 @@ static std::string locSkyName(Sky s) {
     static const char* keys[] = {"sky.plain","sky.stormy","sky.stars","sky.shaded","sky.sunset","sky.cavern","sky.black","sky.random"};
     int i=int(s); if(i<0||i>7) i=0; return tr(keys[i]);
 }
+static std::string locActionName(Action a) {
+    return tr("key.action." + std::string(actionName(a)));
+}
 
 
 static const char* kNames[] = {"Sprig", "Blaster", "Tank Girl", "Ironside", "Rusty", "Boomer", "Dusty", "Viper", "Gizmo", "Atlas"};
@@ -255,7 +258,7 @@ Menu App::build(MenuId id) {
         m.title = tr("menu.keys.title");
         m.hint = tr("menu.keys.hint");
         for (int i = 0; i < int(Action::Count); i++)
-            m.items.push_back({actionName(Action(i)), [this, i] { return std::string(keyName(cfg.keys.primary[i])) + "  /  " + keyName(cfg.keys.secondary[i]); },
+            m.items.push_back({locActionName(Action(i)), [this, i] { return std::string(keyName(cfg.keys.primary[i])) + "  /  " + keyName(cfg.keys.secondary[i]); },
                                [this, i](int) { rebindAction = i; rebindSlot = 1; overlay = Overlay::Rebind; },
                                [this, i] { rebindAction = i; rebindSlot = 0; overlay = Overlay::Rebind; }});
         m.items.push_back(actionItem(tr("menu.keys.reset"), [this] { cfg.keys.reset(); }));
@@ -898,6 +901,13 @@ void App::drawPlayOverlays() {
         return;
     }
     if (o == Overlay::System) { drawMenu(menu, FIELD_W / 2.0f, menuTop()); return; }
+    // Key rebinding is available from the Controls menu, where no round/tanks exist yet.
+    if (o == Overlay::Rebind) {
+        drawPanel(190, 150, 260, 42);
+        ren.text(320, 159, tr("rebind.press_key") + " " + locActionName(Action(std::max(0, rebindAction))), rgb(255, 255, 255), 1, 1);
+        ren.text(320, 174, tr("rebind.cancel"), rgb(150, 165, 205), 1, 1);
+        return;
+    }
     if (!game.tanks.empty() && !game.players.empty()) {
         const Tank& t = game.tanks[std::clamp(game.current, 0, int(game.tanks.size()) - 1)];
         const Player& p = game.players[std::clamp(game.current, 0, int(game.players.size()) - 1)];
@@ -914,7 +924,6 @@ void App::drawPlayOverlays() {
         }
         if (o == Overlay::Retreat) { drawPanel(226, 148, 188, 42); ren.text(320, 157, tr("retreat.confirm"), rgb(255, 220, 160), 1, 1); ren.text(320, 172, tr("retreat.gnat"), rgb(160, 175, 210), 1, 1); return; }
         if (o == Overlay::Move) { drawPanel(196, 298, 248, 34); ren.text(320, 308, tr("move.fuel") + ": " + std::to_string(t.fuel) + "   <- ->  " + tr("move.move") + "   Esc " + tr("common.done"), rgb(255, 255, 255), 1, 1); return; }
-        if (o == Overlay::Rebind) { drawPanel(190, 150, 260, 42); ren.text(320, 159, std::string("Press a key for ") + actionName(Action(std::max(0, rebindAction))), rgb(255, 255, 255), 1, 1); ren.text(320, 174, tr("rebind.cancel"), rgb(150, 165, 205), 1, 1); return; }
         if (o == Overlay::Info) {
             drawPanel(200, 106, 240, 104);
             drawCardHeader(ren, 200, 106, 240, tr("status.title"));
