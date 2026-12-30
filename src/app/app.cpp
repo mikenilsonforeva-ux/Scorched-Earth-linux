@@ -161,6 +161,7 @@ Menu App::build(MenuId id) {
                    actionItem(tr("menu.options.economy"), [this] { openMenu(MenuId::Economy); }), actionItem(tr("menu.options.play"), [this] { openMenu(MenuId::PlayOpts); }),
                    actionItem(tr("menu.options.weapons"), [this] { openMenu(MenuId::Weapons); }), actionItem(tr("menu.options.video"), [this] { openMenu(MenuId::Video); }),
                    actionItem(tr("menu.options.audio"), [this] { openMenu(MenuId::Audio); }), actionItem(tr("menu.options.controls"), [this] { openMenu(MenuId::Keys); }),
+                   actionItem(tr("menu.options.help"), [this] { overlay = Overlay::Help; }),
                    actionItem(tr("common.back"), [this] { back(); })};
         break;
     case MenuId::Physics:
@@ -283,6 +284,7 @@ Menu App::build(MenuId id) {
                     [this](int) { cfg.s.gfx = cfg.s.gfx == GfxMode::Classic ? GfxMode::Enhanced : GfxMode::Classic; syncPresentation(); videoChanged = true; }, nullptr},
                    {tr("menu.audio.music"), [this] { return std::to_string(cfg.s.musicVol); }, [this](int d) { cfg.s.musicVol = std::clamp(cfg.s.musicVol + d * 10, 0, 100); audio.setVolumes(cfg.s.musicVol, cfg.s.sfxVol); }, nullptr},
                    {tr("menu.audio.sfx"), [this] { return std::to_string(cfg.s.sfxVol); }, [this](int d) { cfg.s.sfxVol = std::clamp(cfg.s.sfxVol + d * 10, 0, 100); audio.setVolumes(cfg.s.musicVol, cfg.s.sfxVol); }, nullptr},
+                   actionItem(tr("menu.options.help"), [this] { overlay = Overlay::Help; }),
                    actionItem(tr("menu.system.quit_title"), [this] { overlay = Overlay::None; screen = Screen::Menu; game.state = State::Idle; openMenu(MenuId::Main); })};
         break;
     default: break;
@@ -608,6 +610,10 @@ void App::event(const InputEvent& e) {
         break;
     case Screen::Menu:
         if (overlay == Overlay::Rebind) { if (e.type == InputEvent::KeyDown) playKey(e); break; }
+        if (overlay == Overlay::Help) {
+            if (e.type == InputEvent::KeyDown || e.type == InputEvent::MouseDown) overlay = Overlay::None;
+            break;
+        }
         if (e.type == InputEvent::KeyDown) menuKey(e.key);
         else if (e.type == InputEvent::MouseDown) menuClick(e.x, e.y, e.button);
         else if (e.type == InputEvent::Wheel) menuKey(e.wheel > 0 ? Key::Up : Key::Down);
@@ -913,11 +919,27 @@ void App::drawPlayOverlays() {
         return;
     }
     if (o == Overlay::System) { drawMenu(menu, FIELD_W / 2.0f, menuTop()); return; }
-    // Key rebinding is available from the Controls menu, where no round/tanks exist yet.
+    // Key rebinding and the controls reference are available without an active round.
     if (o == Overlay::Rebind) {
         drawPanel(190, 150, 260, 42);
         ren.text(320, 159, tr("rebind.press_key") + " " + locActionName(Action(std::max(0, rebindAction))), rgb(255, 255, 255), 1, 1);
         ren.text(320, 174, tr("rebind.cancel"), rgb(150, 165, 205), 1, 1);
+        return;
+    }
+    if (o == Overlay::Help) {
+        drawPanel(150, 34, 340, 292);
+        drawCardHeader(ren, 150, 34, 340, tr("help.title"));
+        for (int i = 0; i < int(Action::Count); i++) {
+            float y = 64 + i * 15;
+            if (i & 1) ren.rect(158, y - 2, 324, 13, rgb(60, 80, 145), 0.10f);
+            std::string keys = std::string(keyName(cfg.keys.primary[i])) + "  /  " + keyName(cfg.keys.secondary[i]);
+            ren.text(164, y, locActionName(Action(i)), rgb(210, 222, 248));
+            ren.text(476, y, keys, rgb(255, 225, 145), 1, 2);
+        }
+        ren.line(160, 262, 480, 262, rgb(120, 150, 230), 0.6f, 0.45f);
+        ren.text(320, 270, tr("help.mouse"), rgb(175, 195, 235), 1, 1);
+        ren.text(320, 285, tr("help.hud"), rgb(175, 195, 235), 1, 1);
+        ren.text(320, 308, tr("help.close"), rgb(255, 235, 165), 1, 1);
         return;
     }
     if (!game.tanks.empty() && !game.players.empty()) {
@@ -1002,7 +1024,7 @@ void App::draw() {
         ren.text(FIELD_W / 2.0f, 16, tr("title.main"), rgb(255, 210, 100), 3, 1);
         ren.line(146, 44, 494, 44, rgb(255, 190, 90), 0.7f, 0.45f);
         drawMenu(menu, FIELD_W / 2.0f, menuTop());
-        if (overlay == Overlay::Rebind) drawPlayOverlays();
+        if (overlay == Overlay::Rebind || overlay == Overlay::Help) drawPlayOverlays();
         break;
     case Screen::Shop: drawShop(); break;
     case Screen::Play: case Screen::RoundEnd: case Screen::GameEnd:

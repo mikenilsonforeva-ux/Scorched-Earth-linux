@@ -1055,6 +1055,18 @@ static void testAppInputAndFlow() {
     click(a, 543, 328);            // [ DONE ] button
     CHECK(a.screen == Screen::Play, "clicking Done button finishes shopping");
 
+    // Controls reference is reachable from the Options menu and dismisses cleanly.
+    a.openMenu(MenuId::Options);
+    for (int i = 0; i < 10 && a.overlay != Overlay::Help; i++) {
+        if (a.menu.items[a.menu.sel].label == tr("menu.options.help")) { key(a, Key::Enter); break; }
+        key(a, Key::Down);
+    }
+    CHECK(a.overlay == Overlay::Help, "controls help opens from Options menu");
+    a.draw();
+    key(a, Key::Escape);
+    CHECK(a.overlay == Overlay::None && a.screen == Screen::Menu, "controls help closes back to menu");
+    a.screen = Screen::Play;
+
     // Control panel: '-' toggles contact trigger (matching its badge), 'T' still closes the panel.
     a.game.state = State::Aiming; a.game.current = 0;
     a.game.players[0].inv[CONTACT_TRIGGER] = 1;
@@ -1220,6 +1232,7 @@ int main(int argc, char** argv) {
             "diff.easy","diff.normal","diff.hard",
             "msg.round","msg.wins_round","msg.nobody_survived","msg.mass_kill","msg.retreated","msg.game_loaded",
             "rebind.press_key", "round.status", "round.alive", "round.out",
+            "menu.options.help", "help.title", "help.mouse", "help.hud", "help.close",
             "key.action.PowerUp","key.action.PowerDown","key.action.AngleLeft","key.action.AngleRight",
             "key.action.Fire","key.action.NextWeapon","key.action.PrevWeapon","key.action.ControlPanel",
             "key.action.Inventory","key.action.Retreat","key.action.Info","key.action.SystemMenu","key.action.Fullscreen"
