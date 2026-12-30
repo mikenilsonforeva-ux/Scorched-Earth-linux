@@ -140,7 +140,7 @@ hud.money=Money
 hud.hp=HP
 
 shop.title=WEAPON SHOP
-shop.hint=Arrows: browse  Enter: buy  Esc: done
+shop.hint=Tab: category  Enter: buy  X: sell  Esc: done
 shop.done=Done shopping
 shop.price=Price
 shop.own=Own

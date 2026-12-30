@@ -999,10 +999,67 @@ static void testAiGames() {
     }
 }
 
+static void testAppInputAndFlow() {
+    std::printf("[app/input] menu mouse edits, name-edit exit, rebind guard, shop hit rects\n");
+    auto key = [](App& a, Key k) {
+        InputEvent d; d.type = InputEvent::KeyDown; d.key = k; a.event(d);
+        InputEvent u = d; u.type = InputEvent::KeyUp; a.event(u);
+    };
+    auto click = [](App& a, float x, float y, int button = 1) {
+        InputEvent e; e.type = InputEvent::MouseDown; e.x = x; e.y = y; e.button = button; a.event(e);
+    };
+    App a(assets, "", 77);
+    a.cfg.s.initialCash = 300000;
+    a.cfg.s.numPlayers = 4;
+
+    // Mouse changes in the Players menu must immediately rebuild the visible rows.
+    a.openMenu(MenuId::Players);
+    int itemsAt4 = int(a.menu.items.size());
+    click(a, 320, 135, 3);   // right-click first row: Players 4 -> 3
+    CHECK(a.cfg.s.numPlayers == 3, "mouse right-click decreases player count");
+    CHECK(int(a.menu.items.size()) == itemsAt4 - 1, "Players menu rebuilt immediately after mouse edit");
+    CHECK(a.menu.sel == 0, "selection preserved after rebuild");
+
+    // Activating name editing then leaving the menu must not swallow later keys.
+    click(a, 320, 135 + 3 * 15);   // activate first tank name row
+    a.startNewGame();
+    CHECK(a.screen == Screen::Shop, "startNewGame enters shop");
+    key(a, Key::Escape);           // finish shopping
+    CHECK(a.screen == Screen::Play, "shop exits to play");
+    key(a, Key::F1);               // open System overlay
+    CHECK(a.overlay == Overlay::System, "system menu opens after name edit");
+    key(a, Key::Down);
+    CHECK(a.menu.sel == 1, "name editing state does not leak into system menu");
+    key(a, Key::Escape);
+
+    // Mouse clicks during key rebinding must not silently unbind an action.
+    a.openMenu(MenuId::Keys);
+    key(a, Key::Enter);            // activate first binding (PowerUp primary)
+    CHECK(a.overlay == Overlay::Rebind, "rebind overlay active");
+    Key before = a.cfg.keys.primary[int(Action::PowerUp)];
+    click(a, 320, 200);
+    CHECK(a.cfg.keys.primary[int(Action::PowerUp)] == before && a.overlay == Overlay::Rebind, "mouse click cannot unbind a key");
+    key(a, Key::Z);
+    CHECK(a.cfg.keys.primary[int(Action::PowerUp)] == Key::Z && a.overlay == Overlay::None, "key rebind applies on KeyDown");
+    a.cfg.keys.reset();
+
+    // Shop: category tab, row and Done button hit rects match their drawn widgets.
+    a.startNewGame();
+    CHECK(a.screen == Screen::Shop, "shop shown for human player");
+    std::vector<int> invBefore(a.game.players[0].inv, a.game.players[0].inv + NUM_ITEMS);
+    click(a, 344, 48);             // Items/Miscellaneous tab
+    click(a, 100, 60);             // first visible catalog row (y=54..67)
+    int bought = -1;
+    for (int i = 0; i < NUM_ITEMS; i++) if (a.game.players[0].inv[i] > invBefore[i]) { bought = i; break; }
+    CHECK(bought >= NUM_WEAPONS, "clicking Items tab switches catalog before purchase (id=%d)", bought);
+    click(a, 543, 328);            // [ DONE ] button
+    CHECK(a.screen == Screen::Play, "clicking Done button finishes shopping");
+}
+
 int main(int argc, char** argv) {
     setvbuf(stdout, nullptr, _IONBF, 0);
     if (argc > 1) assets = argv[1];
-    testMtn(); testTerrainAndTanks(); testBallistics(); testUnitConversionsAndScaling(); testFixedTimestepIndependence(); testProjectileLifecycle(); testWeapons(); testWeaponBehaviors(); testVisualEffectLifecycle(); testShields(); testEconomy(); testConfig(); testAudioStartupMix(); testGraphicsConfigAndPresentation(); testPresentationPresetsAndUi(); testUiLogicAndLocalization(); testNewGameToShoppingRegression(); testAiGames();
+    testMtn(); testTerrainAndTanks(); testBallistics(); testUnitConversionsAndScaling(); testFixedTimestepIndependence(); testProjectileLifecycle(); testWeapons(); testWeaponBehaviors(); testVisualEffectLifecycle(); testShields(); testEconomy(); testConfig(); testAudioStartupMix(); testGraphicsConfigAndPresentation(); testPresentationPresetsAndUi(); testUiLogicAndLocalization(); testAppInputAndFlow(); testNewGameToShoppingRegression(); testAiGames();
     // 6. save/load roundtrip + failure handling
     {
         Game sg(123); sg.assetDir = assets;

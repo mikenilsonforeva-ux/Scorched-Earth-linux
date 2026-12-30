@@ -146,7 +146,7 @@ hud.money=Деньги
 hud.hp=Жизни
 
 shop.title=МАГАЗИН ОРУЖИЯ
-shop.hint=Стрелки: выбор  Enter: купить  Esc: готово
+shop.hint=Tab: раздел  Enter: купить  X: продать  Esc: готово
 shop.done=Готово
 shop.price=Цена
 shop.own=Есть

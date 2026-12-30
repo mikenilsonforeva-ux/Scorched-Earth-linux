@@ -291,11 +291,13 @@ Menu App::build(MenuId id) {
 }
 
 void App::openMenu(MenuId id) {
+    editName = -1;
     menuId = id; menu = build(id); screen = Screen::Menu;
     if (id == MenuId::System) screen = Screen::Play;
 }
 
 void App::back() {
+    editName = -1;
     if (!cfgPath.empty()) cfg.save(cfgPath);
     switch (menuId) {
     case MenuId::Players: case MenuId::Options: openMenu(MenuId::Main); break;
@@ -328,6 +330,7 @@ void App::menuKey(Key k) {
 
 // ------------------------------------------------------------------ game start / shopping
 void App::startNewGame() {
+    editName = -1;
     if (!cfgPath.empty()) cfg.save(cfgPath);
     Settings s = cfg.s;
     s.numPlayers = std::clamp(s.numPlayers, 2, 10);
@@ -361,7 +364,7 @@ void App::nextShopper() {
     if (!shopQueue.empty()) shopQueue.erase(shopQueue.begin());
     while (!shopQueue.empty() && (shopQueue.front() < 0 || shopQueue.front() >= int(game.players.size()))) shopQueue.erase(shopQueue.begin());
     if (shopQueue.empty()) { finishShopping(); return; }
-    shopPlayer = shopQueue.front(); shopSel = 0; shopScroll = 0;
+    shopPlayer = shopQueue.front(); shopGroup = 0; shopSel = 0; shopScroll = 0;
 }
 
 void App::finishShopping() {
@@ -587,6 +590,7 @@ void App::menuClick(float, float y, int button) {
     if (button == 3 && it.change) it.change(-1);
     else if (it.activate) it.activate();
     else if (it.change) it.change(+1);
+    if (menuId == MenuId::Players && screen == Screen::Menu) { int s = menu.sel; menu = build(menuId); menu.sel = std::min(s, int(menu.items.size()) - 1); }
     audio.trigger(Snd::Click, 0, 0.3f);
 }
 
@@ -603,7 +607,7 @@ void App::event(const InputEvent& e) {
         if (e.type == InputEvent::KeyDown || e.type == InputEvent::MouseDown) openMenu(MenuId::Main);
         break;
     case Screen::Menu:
-        if (overlay == Overlay::Rebind) { InputEvent k = e; if (e.type == InputEvent::KeyDown) playKey(k); break; }
+        if (overlay == Overlay::Rebind) { if (e.type == InputEvent::KeyDown) playKey(e); break; }
         if (e.type == InputEvent::KeyDown) menuKey(e.key);
         else if (e.type == InputEvent::MouseDown) menuClick(e.x, e.y, e.button);
         else if (e.type == InputEvent::Wheel) menuKey(e.wheel > 0 ? Key::Up : Key::Down);
@@ -612,8 +616,9 @@ void App::event(const InputEvent& e) {
         if (e.type == InputEvent::KeyDown) shopKey(e.key);
         else if (e.type == InputEvent::MouseDown) {
             if (shopPlayer < 0 || shopPlayer >= int(game.players.size())) { nextShopper(); break; }
-            int row = int((e.y - 52) / 15) + shopScroll; auto list = shopList();
-            if (e.x < 460 && e.y > 52 && row >= 0 && row < int(list.size())) {
+            int row = int((e.y - 54) / 15) + shopScroll; auto list = shopList();
+            // Hit rects match drawShop(): 14 rows at y=54+r*15, tabs at y=43..53, Done at (472..614, 318..338).
+            if (e.x < 460 && e.y >= 54 && row >= 0 && row < std::min({14 + shopScroll, int(list.size())})) {
                 shopSel = row;
                 if (e.button == 3) game.sell(shopPlayer, list[row], 1);
                 else {
@@ -622,8 +627,8 @@ void App::event(const InputEvent& e) {
                     else game.buy(shopPlayer, id);
                 }
             }
-            else if (e.y > FIELD_H - 40 && e.x > 500) nextShopper();
-            else if (e.y < 40 && e.x > 400) { shopGroup ^= 1; shopSel = 0; shopScroll = 0; }
+            else if (e.x >= 472 && e.x <= 614 && e.y >= 318 && e.y <= 338) nextShopper();
+            else if (e.x >= 28 && e.x <= 448 && e.y >= 43 && e.y <= 53) { shopGroup = e.x < 238 ? 0 : 1; shopSel = 0; shopScroll = 0; }
         } else if (e.type == InputEvent::Wheel) shopKey(e.wheel > 0 ? Key::Up : Key::Down);
         break;
     case Screen::Play:
