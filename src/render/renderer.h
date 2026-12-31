@@ -1,6 +1,7 @@
 #pragma once
 #include "layout.h"
 #include "typeface.h"
+#include "soil.h"
 #include <memory>
 #include "../core/game.h"
 #include <string>
@@ -65,6 +66,7 @@ public:
     void drawBackdrop(uint32_t top, uint32_t bottom);   // for menu screens: animated sky
 
 private:
+    Soil soil;
     std::shared_ptr<Typeface> face;
     Typeface::Weight weight = Typeface::Regular;
     std::vector<uint32_t> layer;

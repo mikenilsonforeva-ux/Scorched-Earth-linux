@@ -1,4 +1,5 @@
 #pragma once
+#include "tooltip.h"
 #include "../core/audio.h"
 #include "../core/game.h"
 #include "../core/i18n.h"
@@ -9,7 +10,7 @@
 namespace se {
 
 struct InputEvent {
-    enum Type { KeyDown, KeyUp, Text, MouseMove, MouseDown, Wheel } type = KeyDown;
+    enum Type { KeyDown, KeyUp, Text, MouseMove, MouseDown, Wheel, MouseLeave } type = KeyDown;
     Key key = Key::None;
     char ch = 0;
     float x = 0, y = 0;     // logical coordinates
@@ -22,6 +23,7 @@ struct MenuItem {
     std::function<std::string()> value;
     std::function<void(int)> change;
     std::function<void()> activate;
+    std::string tip = {};   // translation key of the hover description
 };
 struct Menu {
     std::string title, hint;
@@ -48,6 +50,8 @@ public:
     App(const std::string& assetDir, const std::string& configPath, uint64_t seed);
     void event(const InputEvent& e);
     void update(float dt);
+    Menu build(MenuId id);
+    Tooltip tip;                    // hover description of the current menu item
     void draw();
 
     // exposed for tests / scripted runs
@@ -73,11 +77,16 @@ private:
     bool batteriesChosen = false;
     float mx = 0, my = 0;
     std::string toast; float toastT = 0;
+    bool tipArmed = false, tipByMouse = false;
+    std::vector<std::string> tipLines;
+    int tipLinesKey = -1;
+    bool menuActive() const;
+    int tipTarget() const;
+    void drawTooltip();
     Screen lastScreen = Screen::Title;
     Overlay lastOverlay = Overlay::None;
     float screenFade = 0, overlayFade = 0;   // visual-only screen/overlay transition veil
 
-    Menu build(MenuId id);
     void menuKey(Key k);
     void menuClick(float x, float y, int button);
     void back();

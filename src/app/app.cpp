@@ -1,6 +1,7 @@
 #include "app.h"
 #include "../core/i18n.h"
 #include "../render/font.h"
+#include <sstream>
 #include <cstdio>
 #include <algorithm>
 
@@ -121,6 +122,33 @@ float App::menuTop() const { return screen == Screen::Menu ? 132.0f : 86.0f; }
 int App::menuVis() const { return screen == Screen::Menu ? 13 : 14; }
 
 // ------------------------------------------------------------------ menus
+// ------------------------------------------------------------------ tooltips
+// Keys are listed in item order; core_test checks every menu item resolves to a text.
+static void attachTips(Menu& m, MenuId id) {
+    std::vector<std::string> k;
+    auto words = [](const char* s) { std::vector<std::string> v; std::istringstream in(s); for (std::string w; in >> w;) v.push_back(w); return v; };
+    switch (id) {
+    case MenuId::Main: k = words("new_game continue players settings quit"); break;
+    case MenuId::Options: k = words("physics landscape economy play weapons video audio controls help back"); break;
+    case MenuId::Physics: k = words("gravity viscosity walls suspend tanks_fall borders"); break;
+    case MenuId::Landscape: k = words("sky max_wind changing_wind hostile bumpiness slope flatten random_land mountains"); break;
+    case MenuId::Economy: k = words("interest cash computers_buy free_market scoring rounds"); break;
+    case MenuId::PlayOpts: k = words("play_order turn_mode talking fast"); break;
+    case MenuId::Weapons: k = words("arms bomb_icon tunneling scale traces extra_dirt useless"); break;
+    case MenuId::Video: k = words("preset gfx resolution fx atmosphere font tank_detail terrain_detail fullscreen language"); break;
+    case MenuId::Audio: k = words("music sfx"); break;
+    case MenuId::System: k = words("resume save load clear_traces mass_kill gfx music sfx help quit_title"); break;
+    case MenuId::Keys: k = words("power_up power_down angle_left angle_right fire next_weapon prev_weapon panel inventory retreat info system fullscreen_key reset_keys"); break;
+    case MenuId::Players:
+        k = words("count difficulty teams");
+        while (k.size() + 1 < m.items.size()) k.push_back("tank");
+        k.push_back("start");
+        break;
+    default: break;
+    }
+    for (size_t i = 0; i < m.items.size() && i < k.size(); i++) m.items[i].tip = "tip." + k[i];
+}
+
 Menu App::build(MenuId id) {
     Menu m;
     Settings& s = cfg.s;
@@ -290,11 +318,14 @@ Menu App::build(MenuId id) {
         break;
     default: break;
     }
+    attachTips(m, id);
+    tipLinesKey = -1;
     return m;
 }
 
 void App::openMenu(MenuId id) {
     editName = -1;
+    tipArmed = false;
     menuId = id; menu = build(id); screen = Screen::Menu;
     if (id == MenuId::System) screen = Screen::Play;
 }
@@ -580,6 +611,38 @@ void App::playMouse(const InputEvent& e) {
     }
 }
 
+bool App::menuActive() const {
+    return (screen == Screen::Menu && overlay == Overlay::None) || (screen == Screen::Play && overlay == Overlay::System);
+}
+
+// The item a tooltip would describe right now: under the resting pointer, or selected by keys.
+int App::tipTarget() const {
+    if (!tipArmed || !menuActive() || editName >= 0) return -1;
+    int i = menu.sel;
+    if (tipByMouse) {
+        const int row = int(std::floor((my - menuTop()) / kMenuRow));
+        if (row < 0 || row >= std::min(int(menu.items.size()), menuVis()) || mx < FIELD_W / 2 - 161 || mx > FIELD_W / 2 + 161) return -1;
+        i = menu.scroll + row;
+    }
+    return i >= 0 && i < int(menu.items.size()) ? int(menuId) * 1024 + i : -1;
+}
+
+void App::drawTooltip() {
+    if (!tip.visible() || tip.key != tipTarget()) return;
+    const int i = tip.key % 1024, row = i - menu.scroll, vis = std::min(int(menu.items.size()), menuVis());
+    if (row < 0 || row >= vis || menu.items[i].tip.empty()) return;
+    if (tipLinesKey != tip.key) { tipLines = wrapText(tr(menu.items[i].tip), 372); tipLinesKey = tip.key; }   // only on change
+    float w = 0;
+    for (const std::string& l : tipLines) w = std::max(w, float(textWidth5x7(l, 1)));
+    const float top = menuTop();
+    const Box panel{FIELD_W / 2.0f - 168, top - 30, 336, vis * kMenuRow + 38 + (menu.hint.empty() ? 0.0f : 12.0f)};
+    const Box item{panel.x + 7, top + row * kMenuRow - 2.5f, panel.w - 14, 13.5f};
+    const Box b = placeTooltip(panel, item, w + 12, tipLines.size() * 10.0f + 6, screen == Screen::Menu ? 46.0f : 2.0f);
+    ren.roundRect(b.x - 1, b.y - 1, b.w + 2, b.h + 2, 4.0f, rgb(120, 140, 210), 0.9f);
+    ren.roundRect(b.x, b.y, b.w, b.h, 3.0f, rgb(14, 18, 36), 0.98f);
+    for (size_t l = 0; l < tipLines.size(); l++) ren.text(b.x + 6, b.y + 4 + l * 10.0f, tipLines[l], rgb(225, 232, 250));
+}
+
 void App::menuHover(float y) {
     int row = int((y - menuTop()) / kMenuRow);
     if (row >= 0 && row < std::min(int(menu.items.size()), menuVis())) menu.sel = menu.scroll + row;
@@ -605,6 +668,10 @@ void App::menuClick(float, float y, int button) {
 void App::event(const InputEvent& e) {
     if (e.type == InputEvent::KeyDown && e.key != Key::None) down[size_t(e.key)] = true;
     if (e.type == InputEvent::KeyUp && e.key != Key::None) { down[size_t(e.key)] = false; return; }
+    if (e.type == InputEvent::MouseLeave) { tipArmed = false; return; }
+    if (e.type == InputEvent::MouseMove) tipArmed = tipByMouse = true;
+    else if (e.type == InputEvent::Wheel || (e.type == InputEvent::KeyDown && (e.key == Key::Up || e.key == Key::Down || e.key == Key::Tab || e.key == Key::Left || e.key == Key::Right))) { tipArmed = true; tipByMouse = false; }
+    else if (e.type == InputEvent::MouseDown || e.type == InputEvent::KeyDown) tipArmed = false;   // acting dismisses
     if (e.type == InputEvent::MouseMove) { mx = e.x; my = e.y; if (screen == Screen::Menu || (screen == Screen::Play && overlay == Overlay::System)) menuHover(e.y); return; }
     if (e.type == InputEvent::Text) {
         if (editName >= 0 && setup[editName].name.size() < 14 && e.ch >= 32 && e.ch < 127) setup[editName].name.push_back(e.ch);
@@ -666,6 +733,8 @@ void App::sync() {
 }
 
 void App::update(float dt) {
+    tip.aim(tipTarget());
+    tip.tick(dt);
     time += dt; menuT += dt; clickT += dt; toastT -= dt;
     // drawScene advances ren.time during Play; advance it for menu/title/shop backdrops too.
     if (screen != Screen::Play) ren.time += dt;
@@ -1056,6 +1125,7 @@ void App::draw() {
         float sweepX = (1.0f - std::min(screenFade, 1.0f)) * (FIELD_W + 60.0f) - 30.0f;
         ren.rect(sweepX, 0, 18.0f, FIELD_H, rgb(255, 210, 130), 0.16f * screenFade);
     }
+    drawTooltip();
 }
 
 } // namespace se

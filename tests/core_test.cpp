@@ -1,4 +1,6 @@
 // Headless tests for the simulation core (no SDL). Build: see CMakeLists (target core_test).
+#include "render/soil.h"
+#include <cstring>
 #include "render/renderer.h"
 #include <fstream>
 #include <iterator>
@@ -1036,6 +1038,82 @@ static void testTypography() {
     CHECK(visible == 0, "an opaque panel drawn later hides the text");
 }
 
+static void testTooltips() {
+    std::printf("[app/tooltip] delay, restart, dismissal, texts, placement\n");
+    App a(assets, "", 5);
+    auto key = [&](Key k) { InputEvent e; e.type = InputEvent::KeyDown; e.key = k; a.event(e); e.type = InputEvent::KeyUp; a.event(e); };
+    auto mouse = [&](float x, float y, InputEvent::Type t = InputEvent::MouseMove) { InputEvent e; e.type = t; e.x = x; e.y = y; e.button = 1; a.event(e); };
+    auto wait = [&](float sec) { for (int i = 0; i < int(sec * 100 + 0.5f); i++) a.update(0.01f); };
+    key(Key::Enter);
+    wait(2); CHECK(!a.tip.visible(), "no tooltip without hover or navigation");
+    mouse(320, 132 + 5); wait(0.7f); CHECK(!a.tip.visible(), "hidden before the delay");
+    wait(0.2f); CHECK(a.tip.visible(), "shown after the delay");
+    mouse(330, 132 + 6); wait(0.02f); CHECK(a.tip.visible(), "moving within the item keeps it");
+    mouse(320, 132 + 20); wait(0.02f); CHECK(!a.tip.visible(), "another item restarts the delay");
+    wait(0.9f); CHECK(a.tip.visible(), "second item shown");
+    mouse(20, 132 + 20); wait(0.02f); CHECK(!a.tip.visible(), "leaving the menu hides it");
+    mouse(320, 132 + 20); wait(0.9f); mouse(0, 0, InputEvent::MouseLeave); wait(0.02f); CHECK(!a.tip.visible(), "leaving the window hides it");
+    key(Key::Down); wait(0.9f); CHECK(a.tip.visible(), "keyboard selection shows it too");
+    key(Key::Escape); wait(0.02f); CHECK(!a.tip.visible(), "Escape dismisses");
+    mouse(320, 132 + 3 * 15 + 5); wait(0.9f); mouse(320, 132 + 3 * 15 + 5, InputEvent::MouseDown);
+    wait(2); CHECK(a.menu.items.size() == 10 && !a.tip.visible(), "clicking opens the submenu without a stale tooltip");
+    a.screen = Screen::Play; a.overlay = Overlay::None; wait(1); CHECK(!a.tip.visible(), "no tooltip once the menu is closed");
+
+    for (const char* lang : {"en", "ru"}) {
+        I18n t; CHECK(t.load(assets + "/lang/" + lang + ".txt"), "%s loads", lang);
+        setI18n(&t);
+        for (MenuId id : {MenuId::Main, MenuId::Players, MenuId::Options, MenuId::Physics, MenuId::Landscape, MenuId::Economy,
+                          MenuId::PlayOpts, MenuId::Weapons, MenuId::Video, MenuId::Audio, MenuId::Keys, MenuId::System}) {
+            Menu m = a.build(id);
+            for (const MenuItem& it : m.items) {
+                const std::string text = tr(it.tip);
+                CHECK(!it.tip.empty() && text != it.tip, "%s: menu %d item '%s' has a description", lang, int(id), it.label.c_str());
+                const size_t lines = wrapText(text, 372).size();
+                CHECK(lines >= 1 && lines <= 3, "%s: '%s' wraps to at most 3 lines", lang, it.tip.c_str());
+            }
+        }
+        setI18n(nullptr);
+    }
+    const Box panel{152, 102, 336, 248}, row{159, 130, 322, 13.5f};
+    const Box b = placeTooltip(panel, row, 384, 36, 46);
+    CHECK(!b.overlaps(panel) && b.x >= 0 && b.x + b.w <= FIELD_W && b.y >= 46, "tooltip stays clear of a tall menu");
+    setI18n(nullptr);   // App a is about to be destroyed
+}
+
+static void testSoil() {
+    std::printf("[render/soil] determinism and incremental redraw\n");
+    Soil a, b;
+    const SoilTexel* p = a.get(1280, 720, 2, true);
+    const SoilTexel* q = b.get(1280, 720, 2, true);
+    CHECK(std::memcmp(p, q, a.bytes()) == 0, "same soil on every run");
+    CHECK(a.get(1280, 720, 2, true) == p, "cached, not regenerated per frame");
+
+    Game g(9);
+    Settings s;
+    std::vector<Player> pl(2);
+    g.newGame(s, pl);
+    g.startRound();
+    for (DetailQuality q2 : {DetailQuality::Standard, DetailQuality::High}) {
+        Renderer r;
+        r.setPresentation(GfxMode::Enhanced, ScreenRes::HD720, FontQuality::Smooth, q2, q2, FxQuality::Low, false);
+        const std::vector<uint32_t> cells = g.terrain.cell;
+        r.drawScene(g, 0);
+        CHECK(cells == g.terrain.cell, "drawing never changes terrain cells");
+        // A crater redrawn through the dirty rectangle must match a full rebuild (no seams).
+        Game copy = g;
+        g.terrain.carveCircle(300, g.terrain.surfaceY(300) + 6, 14);
+        r.drawScene(g, 0);
+        copy.terrain = g.terrain;
+        Renderer fresh;
+        fresh.setPresentation(GfxMode::Enhanced, ScreenRes::HD720, FontQuality::Smooth, q2, q2, FxQuality::Low, false);
+        fresh.drawScene(copy, 0);
+        int differ = 0;
+        for (size_t i = 0; i < r.px.size(); i++) differ += r.px[i] != fresh.px[i];
+        CHECK(differ == 0, "incremental crater redraw equals full rebuild (%d pixels differ)", differ);
+        g.terrain = copy.terrain;
+    }
+}
+
 static void testHudLayout() {
     std::printf("[render/layout] tank labels and HUD rows\n");
     Game g;
@@ -1094,6 +1172,7 @@ static void testAppInputAndFlow() {
         e.wheel = 1; g.event(e);
         CHECK(g.menu.sel == 2, "wheel up works in the in-game System menu");
     }
+    setI18n(&a.i18n);   // the temporary App above owned the global translator
 
     // Mouse changes in the Players menu must immediately rebuild the visible rows.
     a.openMenu(MenuId::Players);
@@ -1175,7 +1254,7 @@ static void testAppInputAndFlow() {
 int main(int argc, char** argv) {
     setvbuf(stdout, nullptr, _IONBF, 0);
     if (argc > 1) assets = argv[1];
-    testMtn(); testTerrainAndTanks(); testBallistics(); testUnitConversionsAndScaling(); testFixedTimestepIndependence(); testProjectileLifecycle(); testWeapons(); testWeaponBehaviors(); testVisualEffectLifecycle(); testShields(); testEconomy(); testConfig(); testAudioStartupMix(); testGraphicsConfigAndPresentation(); testPresentationPresetsAndUi(); testUiLogicAndLocalization(); testTypography(); testHudLayout(); testAppInputAndFlow(); testNewGameToShoppingRegression(); testAiGames();
+    testMtn(); testTerrainAndTanks(); testBallistics(); testUnitConversionsAndScaling(); testFixedTimestepIndependence(); testProjectileLifecycle(); testWeapons(); testWeaponBehaviors(); testVisualEffectLifecycle(); testShields(); testEconomy(); testConfig(); testAudioStartupMix(); testGraphicsConfigAndPresentation(); testPresentationPresetsAndUi(); testUiLogicAndLocalization(); testTypography(); testTooltips(); testSoil(); testHudLayout(); testAppInputAndFlow(); testNewGameToShoppingRegression(); testAiGames();
     // 6. save/load roundtrip + failure handling
     {
         Game sg(123); sg.assetDir = assets;

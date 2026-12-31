@@ -802,20 +802,13 @@ void Renderer::computeCellShade(const Terrain& t, int cx0, int cy0, int cx1, int
             float u = cx * 0.25f - mx, v = cy * 0.25f - my;
             const float* m = macroNoise.data() + size_t(my) * mw + mx;
             float macro = (m[0] * (1 - u) + m[1] * u) * (1 - v) + (m[mw] * (1 - u) + m[mw + 1] * u) * v;
-            float layer = cy + (macro - 0.5f) * 7.0f + cx / 13;
-            f *= 0.90f + 0.10f * cellNoise[idx] + 0.12f * macro;
-            if (std::fmod(layer, 11.0f) < 1.3f) f *= 0.94f;
-            if (std::fmod(layer, 29.0f) < 1.8f) f *= 1.05f;
+            f *= 0.97f + 0.08f * macro;
             // Crater rims, cavity shadows and broken-earth darkening (visual only).
             bool rim = top && (t.solid(cx - 2, cy) || t.solid(cx + 2, cy))
                      && !t.solid(cx - 3, cy - 1) && !t.solid(cx + 3, cy - 1);
             if (rim) f *= 1.09f;
             if (left && right && !t.solid(cx - 2, cy - 2) && !t.solid(cx + 2, cy - 2)) f *= 0.89f;
             if (!bot && (t.solid(cx, cy + 1) && (!t.solid(cx - 1, cy + 1) || !t.solid(cx + 1, cy + 1)))) f *= 0.91f;
-            if (top) {
-                if (((cx + cy) % 5) == 0) f *= 1.06f;
-                if (cellNoise[idx] > 0.82f) f *= 1.06f;
-            }
             cellShade[idx] = f;
         }
     }
@@ -839,6 +832,18 @@ void Renderer::updateSurfaceRow(const Terrain& t, int cx0, int cx1) {
     }
 }
 
+// Applies one soil texel to a base colour, then the relief factor f.
+static inline uint32_t soilShade(uint32_t c, const SoilTexel& m, float f) {
+    int red = cr(c), grn = cg(c), blu = cb(c);
+    if (m.stone) {   // mineral grey that still carries the surrounding hue (snow, sand, rock, clay)
+        const int grey = (red * 3 + grn * 4 + blu * 2) / 9 + 12, a = m.stone;
+        red += (grey + 5 - red) * a / 255; grn += (grey - grn) * a / 255; blu += (grey - 7 - blu) * a / 255;
+    }
+    const float k = f * (1.0f + m.light / 256.0f);
+    return rgb(std::clamp(int((red + m.warm) * k), 0, 255), std::clamp(int((grn + m.warm / 4) * k), 0, 255),
+               std::clamp(int((blu - m.warm) * k), 0, 255));
+}
+
 void Renderer::drawTerrain(const Game& g, int cx0, int cy0, int cx1, int cy1) {
     const Terrain& t = g.terrain;
     const bool enh = mode == GfxMode::Enhanced;
@@ -849,6 +854,32 @@ void Renderer::drawTerrain(const Game& g, int cx0, int cy0, int cx1, int cy1) {
     cx1 = std::min(FIELD_W, cx1); cy1 = std::min(FIELD_H, cy1);
     if (cx1 <= cx0 || cy1 <= cy0) return;
     const int x0 = cx0 * S, y0 = cy0 * S, x1 = cx1 * S, y1 = cy1 * S;
+
+    const SoilTexel* mat = enh ? soil.get(W, H, S, hi) : nullptr;   // Classic stays flat
+
+    // The stored cells carry random per-cell noise. Averaging the solid neighbours keeps the
+    // theme colours and painted earth while the soil texture provides the fine structure.
+    auto soilColor = [&](int cx, int cy) {
+        int red = 0, grn = 0, blu = 0, n = 0;
+        for (int dy = -1; dy <= 1; dy++)
+            for (int dx = -2; dx <= 2; dx++) {
+                const int x = cx + dx, y = cy + dy;
+                if (x < 0 || y < 0 || x >= FIELD_W || y >= FIELD_H) continue;
+                const uint32_t n2 = t.cell[size_t(y) * FIELD_W + x];
+                if (n2) { red += cr(n2); grn += cg(n2); blu += cb(n2); n++; }
+            }
+        return n ? rgb(red / n, grn / n, blu / n) : 0u;
+    };
+
+    const int tx0 = std::max(0, cx0 - 1), ty0 = std::max(0, cy0 - 1);
+    const int tw = std::min(FIELD_W, cx1 + 1) - tx0, th = std::min(FIELD_H, cy1 + 1) - ty0;
+    std::vector<uint32_t> tone(size_t(tw) * th);   // averaged once per cell
+    for (int y = 0; y < th; y++)
+        for (int x = 0; x < tw; x++) tone[size_t(y) * tw + x] = t.cell[size_t(ty0 + y) * FIELD_W + tx0 + x] ? soilColor(tx0 + x, ty0 + y) : 0u;
+    auto toneAt = [&](size_t i) {
+        const int x = std::clamp(int(i % FIELD_W) - tx0, 0, tw - 1), y = std::clamp(int(i / FIELD_W) - ty0, 0, th - 1);
+        return tone[size_t(y) * tw + x];
+    };
 
     if (!hi) {
         // Performance path: logical-cell shading expanded SxS (cheap on weak hardware).
@@ -870,12 +901,12 @@ void Renderer::drawTerrain(const Game& g, int cx0, int cy0, int cx1, int cy1) {
                     float f = 1.0f;
                     bool top = !t.solid(cx, cy - 1), top2 = !t.solid(cx, cy - 2);
                     bool left = !t.solid(cx - 1, cy), right = !t.solid(cx + 1, cy), bot = !t.solid(cx, cy + 1);
-                    if (top) f = (y % S == 0) ? 1.38f : 1.18f;
-                    else if (top2) f = 1.10f;
+                    if (top) f = (y % S == 0) ? 1.26f : 1.14f;
+                    else if (top2) f = 1.07f;
                     if (left && x % S == 0) f *= 0.80f;
                     if (right && x % S == S - 1) f *= 0.80f;
                     if (bot && cy + 1 < FIELD_H) f *= 0.78f;
-                    c = shade(c, f);
+                    c = soilShade(toneAt(size_t(cy) * FIELD_W + cx), mat[size_t(y) * W + x], f);
                 }
                 out[size_t(y) * W + x] = c;
             }
@@ -888,7 +919,6 @@ void Renderer::drawTerrain(const Game& g, int cx0, int cy0, int cx1, int cy1) {
     // Only the visual representation is refined: collision cells and heights are read-only.
     computeCellShade(t, std::max(0, cx0 - 3), std::max(0, cy0 - 3), std::min(FIELD_W, cx1 + 3), std::min(FIELD_H, cy1 + 3));
     updateSurfaceRow(t, cx0, cx1);
-    const int grainShift = (S >= 3) ? 1 : 0;
     const uint32_t* cells = t.cell.data();
     const float* shades = cellShade.data();
     for (int y = y0; y < y1; y++) {
@@ -901,11 +931,11 @@ void Renderer::drawTerrain(const Game& g, int cx0, int cy0, int cx1, int cy1) {
         uint32_t* row = out + size_t(y) * W;
         const uint32_t* skyRow = skyData + size_t(y) * W;
         for (int x = x0; x < x1; x++) {
-            int cx = colCx[x];
             float fu = colFu[x], wu0 = colWu0[x];
             size_t i00 = row0 + colX0[x], i10 = row0 + colX1[x];
             size_t i01 = row1 + colX0[x], i11 = row1 + colX1[x];
-            uint32_t c00 = cells[i00], c10 = cells[i10], c01 = cells[i01], c11 = cells[i11];
+            uint32_t c00 = cells[i00] ? toneAt(i00) : 0, c10 = cells[i10] ? toneAt(i10) : 0;
+            uint32_t c01 = cells[i01] ? toneAt(i01) : 0, c11 = cells[i11] ? toneAt(i11) : 0;
             float w00 = wu0 * wv0, w10 = fu * wv0, w01 = wu0 * fv, w11 = fu * fv;
             float ws = 0, fs = 0, rs = 0, gs = 0, bs = 0;
             if (c00) { ws += w00; fs += w00 * shades[i00]; rs += w00 * cr(c00); gs += w00 * cg(c00); bs += w00 * cb(c00); }
@@ -915,26 +945,15 @@ void Renderer::drawTerrain(const Game& g, int cx0, int cy0, int cx1, int cy1) {
             if (ws <= 0.0001f) { row[x] = skyRow[x]; continue; }
             float f = fs / ws;
             uint32_t c = rgb(int(rs / ws), int(gs / ws), int(bs / ws));
-            // Framebuffer-scale grain: finer than the logical terrain grid, deterministic.
-            float grain = hash2(x >> grainShift, y >> grainShift);
-            float fine = hash2(x, y);
-            f *= 0.945f + 0.11f * grain + 0.03f * fine;
-            // Fine stone / mineral / rubble speckles on exposed soil.
-            if (grain > 0.972f) c = mix(c, rgb(205, 198, 178), 0.34f);
-            else if (grain < 0.028f) c = mix(c, rgb(42, 34, 26), 0.24f);
-            float stone = hash2(x / 5, y / 5);
-            if (stone > 0.988f) { f *= 0.86f; c = mix(c, rgb(160, 155, 145), 0.30f); }
-            // Sub-cell strata seam (warped by grain to avoid straight lines).
-            float layer = cy + (fine - 0.5f) * 0.55f + cx / 13;
-            if (std::fmod(layer, 11.0f) < 0.75f) f *= 0.94f;
+            const SoilTexel& m = mat[size_t(y) * W + x];
             // Crater broken earth: warm dark rubble tint in shadowed cavities.
             if (f < 0.90f) c = mix(c, rgb(58, 48, 38), 0.12f);
             // Atmospheric depth: high terrain is slightly hazier/cooler.
             if (atmosphere && cy < 135) {
                 float heightF = std::clamp((135.0f - cy) / 135.0f, 0.0f, 1.0f);
-                c = mix(c, rgb(150, 175, 205), heightF * 0.10f);
+                c = mix(c, rgb(150, 175, 205), heightF * 0.06f);
             }
-            uint32_t lit = shade(c, f);
+            uint32_t lit = soilShade(c, m, f);
             row[x] = (ws >= 0.999f) ? lit : mix(skyRow[x], lit, ws);
         }
     }

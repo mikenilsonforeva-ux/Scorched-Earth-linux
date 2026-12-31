@@ -153,6 +153,9 @@ int main(int, char**) {
             InputEvent ie;
             switch (ev.type) {
             case SDL_QUIT: app.wantQuit = true; break;
+            case SDL_WINDOWEVENT:
+                if (ev.window.event == SDL_WINDOWEVENT_LEAVE) { ie.type = InputEvent::MouseLeave; app.event(ie); }
+                break;
             case SDL_KEYDOWN: case SDL_KEYUP:
                 if (ev.type == SDL_KEYDOWN && ev.key.repeat && mapKey(ev.key.keysym.scancode) != Key::Up && mapKey(ev.key.keysym.scancode) != Key::Down &&
                     mapKey(ev.key.keysym.scancode) != Key::Backspace) break;   // menus use key repeat for navigation only
