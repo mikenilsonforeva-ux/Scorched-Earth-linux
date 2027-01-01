@@ -1,5 +1,6 @@
 #pragma once
 #include "tooltip.h"
+#include "aim_repeat.h"
 #include "../core/audio.h"
 #include "../core/game.h"
 #include "../core/i18n.h"
@@ -67,7 +68,8 @@ public:
 
 private:
     std::array<bool, size_t(Key::Count)> down{};
-    float accPower = 0, accAngle = 0, clickT = 10, lastClickX = 0, lastClickY = 0, time = 0, menuT = 0;
+    AimRepeat powerKeys, angleKeys;
+    float clickT = 10, lastClickX = 0, lastClickY = 0, time = 0, menuT = 0;
     int shopPlayer = 0, shopSel = 0, shopGroup = 0, shopScroll = 0;
     std::vector<int> shopQueue;
     int invSel = 0, panelSel = 0, hoverTank = -1, infoTank = -1;

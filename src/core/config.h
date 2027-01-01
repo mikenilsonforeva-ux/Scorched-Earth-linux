@@ -26,7 +26,7 @@ inline constexpr float fontFactor(FontSize f) { return f == FontSize::Medium ? 0
 struct Settings {
     int numPlayers = 4;          // 2..10
     int rounds = 10;
-    int initialCash = 100000;
+    int initialCash = 0;
     float interest = 0.05f;      // 0..0.30
     bool computersBuy = true;
     bool freeMarket = false;

@@ -536,6 +536,16 @@ static void testEconomy() {
     CHECK(g.unitPrice(MISSILE) > 1875, "free market raises price with demand (%d)", g.unitPrice(MISSILE));
 }
 
+// A new match starts with $0, so the first shop the game can show follows a finished round.
+static void openShopAfterRound(App& a, long cash) {
+    a.startNewGame();
+    for (Player& p : a.game.players) p.money = cash;
+    a.game.state = State::RoundOver;
+    a.screen = Screen::RoundEnd;
+    InputEvent e; e.type = InputEvent::KeyDown; e.key = Key::Enter; a.event(e);
+    e.type = InputEvent::KeyUp; a.event(e);
+}
+
 static void testNewGameToShoppingRegression() {
     std::printf("[ui/regression] New Game -> Shopping transition\n");
     I18n* prevI18n = getI18n();
@@ -544,7 +554,6 @@ static void testNewGameToShoppingRegression() {
         app.screen = Screen::Menu;
         app.cfg.s.numPlayers = numPlayers;
         app.cfg.s.rounds = 3;
-        app.cfg.s.initialCash = 50000;
         app.setup.clear();
         for (int i = 0; i < 10; i++) {
             Player p;
@@ -554,12 +563,12 @@ static void testNewGameToShoppingRegression() {
             app.setup.push_back(p);
         }
         // Reproduces the reported flow: New Game menu action -> startNewGame() -> beginShopping().
-        app.startNewGame();
+        openShopAfterRound(app, 50000);
 
         CHECK((int)app.game.players.size() == numPlayers, "new game creates %d players (got %zu)", numPlayers, app.game.players.size());
         CHECK((int)app.setup.size() >= numPlayers, "setup has at least %d slots", numPlayers);
-        CHECK(app.game.tanks.empty(), "shopping happens before tanks are created (no premature tank access)");
-        CHECK(app.game.round == 0, "round not started before shopping completes");
+        CHECK(app.screen == Screen::Shop && app.game.round == 1, "shop opens between rounds");
+        app.game.tanks.clear();   // drawShop must stay safe without tanks
 
         if (app.screen == Screen::Shop) {
             CHECK(!app.game.players.empty(), "shop has players");
@@ -577,7 +586,7 @@ static void testNewGameToShoppingRegression() {
             InputEvent e{}; e.type = InputEvent::KeyDown; e.key = Key::Escape;
             app.event(e);
         }
-        CHECK(app.game.round == 1, "shopping completes and starts round 1");
+        CHECK(app.game.round == 2, "shopping completes and starts the next round");
         CHECK((int)app.game.tanks.size() == numPlayers, "startRound creates %d tanks (got %zu)", numPlayers, app.game.tanks.size());
         for (int i = 0; i < numPlayers; i++) {
             CHECK(app.game.tanks[i].player == i, "tank player index matches %d", i);
@@ -596,7 +605,7 @@ static void testNewGameToShoppingRegression() {
     bad.cfg.s.numPlayers = 2;
     bad.setup.clear();
     for (int i = 0; i < 2; i++) { Player p; p.name = i==0?"A":"B"; p.ai = AiType::Human; bad.setup.push_back(p); }
-    bad.startNewGame();                // enters shop with valid shopPlayer
+    openShopAfterRound(bad, 50000);    // enters shop with valid shopPlayer
     bad.game.players.clear();          // force invalid state (players removed while screen still Shop)
     bad.game.tanks.clear();
     bad.screen = Screen::Shop;
@@ -1193,6 +1202,178 @@ static void testFontSizes() {
     setI18n(nullptr);
 }
 
+static void testStartingEquipment() {
+    std::printf("[game/start] $0 and the basic weapon only\n");
+    CHECK(Settings().initialCash == 0, "default starting money is $0");
+    for (int n = 2; n <= 10; n++) for (int ai = int(AiType::Human); ai <= int(AiType::Unknown); ai++) {
+        Game g(100 + n); g.assetDir = assets;
+        Settings s; s.numPlayers = n; s.percentMountains = 0;
+        std::vector<Player> pl(n);
+        for (Player& p : pl) { p.ai = AiType(ai); p.money = 999; p.inv[NUKE] = 5; p.autoDefense = true; }   // stale setup data
+        g.newGame(s, pl);
+        for (int i = 0; i < n; i++) g.aiBuy(i);
+        g.startRound();
+        for (int i = 0; i < n; i++) {
+            const Player& p = g.players[i];
+            int extra = 0;
+            for (int k = 0; k < NUM_ITEMS; k++) if (k != BABY_MISSILE) extra += p.inv[k];
+            CHECK(p.money == 0 && p.inv[BABY_MISSILE] == 99 && extra == 0 && !p.autoDefense, "player %d/%d (ai %d) starts bare", i, n, ai);
+            CHECK(g.tanks[i].weapon == BABY_MISSILE && g.tanks[i].shieldEnergy <= 0 && g.tanks[i].fuel == 0, "tank %d has no equipment", i);
+        }
+    }
+    {   // the real New Game path
+        App a(assets, "", 31);
+        InputEvent e; e.type = InputEvent::KeyDown; e.key = Key::Enter;
+        a.event(e); e.type = InputEvent::KeyUp; a.event(e); e.type = InputEvent::KeyDown; a.event(e);
+        CHECK(a.screen == Screen::Play, "with $0 nobody shops before the first turn");
+        for (const Player& p : a.game.players) {
+            int extra = 0;
+            for (int k = 0; k < NUM_ITEMS; k++) if (k != BABY_MISSILE) extra += p.inv[k];
+            CHECK(p.money == 0 && extra == 0, "%s received nothing", p.name.c_str());
+        }
+        setI18n(nullptr);
+    }
+    {   // AI still shops once it has earned money
+        Game g(8); g.assetDir = assets;
+        Settings s; s.numPlayers = 2;
+        std::vector<Player> pl(2); pl[0].ai = pl[1].ai = AiType::Cyborg;
+        g.newGame(s, pl);
+        g.players[0].money = 100000;
+        g.aiBuy(0);
+        CHECK(g.players[0].money < 100000 && g.players[0].inv[MISSILE] > 0, "AI buys with earned money");
+    }
+    {   // old configuration files
+        const std::string path = "cash_test.cfg";
+        auto load = [&](const std::string& text) { std::ofstream(path) << text; Config c; c.load(path); return c.s.initialCash; };
+        CHECK(load("INITIAL_CASH=100000\n") == 0, "untouched old default upgrades to $0");
+        CHECK(load("INITIAL_CASH=50000\n") == 50000, "a chosen amount is kept");
+        CHECK(load("PLAYERS=3\n") == 0, "a file without the key uses $0");
+        Config c; c.s.initialCash = 100000; c.save(path);
+        Config back; back.load(path);
+        CHECK(back.s.initialCash == 100000, "$100,000 chosen after the upgrade survives a reload");
+        std::remove(path.c_str());
+    }
+}
+
+static int extraItems(const Player& p) {
+    int n = 0;
+    for (int k = 0; k < NUM_ITEMS; k++) if (k != BABY_MISSILE) n += p.inv[k];
+    return n;
+}
+
+// The state a real New Game produces, then each computer player's first shot.
+static void checkLevelStart(App& a, const char* what, bool report) {
+    a.startNewGame();
+    Game& g = a.game;
+    CHECK(a.screen == Screen::Play && g.round == 1, "%s: no shopping before the first turn", what);
+    if (g.tanks.size() != g.players.size()) return;   // already failed above; there are no tanks to inspect
+    for (size_t i = 0; i < g.players.size(); i++) {
+        const Player& p = g.players[i];
+        CHECK(p.money == 0 && p.inv[BABY_MISSILE] == 99 && extraItems(p) == 0 && !p.autoDefense, "%s: %s starts bare ($%ld, %d extras)", what, p.name.c_str(), p.money, extraItems(p));
+        CHECK(g.tanks[i].weapon == BABY_MISSILE && p.icon != 9, "%s: %s has the basic weapon and an ordinary tank", what, p.name.c_str());
+        if (report) std::printf("    %-10s ai=%d icon=%d $%ld baby=%d extras=%d selected=%d\n", p.name.c_str(), int(p.ai), p.icon, p.money, p.inv[BABY_MISSILE], extraItems(p), g.tanks[i].weapon);
+    }
+    for (size_t i = 0; i < g.players.size(); i++) {
+        if (g.players[i].ai == AiType::Human) continue;
+        g.current = int(i); g.state = State::Aiming; g.projs.clear();
+        g.aiAct();
+        CHECK(g.projs.size() == 1 && g.projs[0].item == BABY_MISSILE, "%s: %s fires one basic shot (%zu projectiles)", what, g.players[i].name.c_str(), g.projs.size());
+    }
+}
+
+static void testAiStartingEquipment() {
+    std::printf("[app/ai-start] every new match: $0, Baby Missile, one projectile\n");
+    const std::string path = "ai_start_test.cfg";
+    const char* files[] = {"", "INITIAL_CASH=100000\n", "INITIAL_CASH=1000000\nCASH_DEFAULT_VERSION=2\n", "INITIAL_CASH=50000\nDIFFICULTY=2\n"};
+    for (const char* text : files) for (int n : {2, 5, 10}) for (int order = 0; order < 4; order++) {
+        std::ofstream(path) << text << "PLAYERS=" << n << "\nPLAY_ORDER=" << order << "\n";
+        App a(assets, path, 500u + n * 10 + order);
+        checkLevelStart(a, "config", false);
+        setI18n(nullptr);
+    }
+    std::remove(path.c_str());
+    for (int ai = int(AiType::Moron); ai <= int(AiType::Unknown); ai++) for (int difficulty = 0; difficulty < 3; difficulty++) {
+        App a(assets, "", 900u + ai * 3 + difficulty);
+        a.cfg.s.numPlayers = 4;
+        Menu players = a.build(MenuId::Players);   // the real difficulty control
+        for (int k = 0; k < 3 && a.cfg.s.difficulty != difficulty; k++) players.items[1].change(+1);
+        CHECK(a.cfg.s.difficulty == difficulty, "difficulty %d selected", difficulty);
+        checkLevelStart(a, "menu difficulty", false);
+        for (int i = 1; i < 10; i++) a.setup[i].ai = AiType(ai);
+        checkLevelStart(a, "ai type", false);
+        setI18n(nullptr);
+    }
+
+    // Full matches with computer players only, driven by the normal update loop.
+    App a(assets, "", 4711);
+    a.cfg.s.numPlayers = 6; a.cfg.s.rounds = 4; a.cfg.s.percentMountains = 0; a.cfg.s.fastComputers = true;
+    const AiType kinds[] = {AiType::Shooter, AiType::Poolshark, AiType::Tosser, AiType::Chooser, AiType::Spoiler, AiType::Cyborg};
+    for (int i = 0; i < 6; i++) a.setup[i].ai = kinds[i];
+    std::printf("  full match, first round:\n");
+    checkLevelStart(a, "full match", true);
+    a.startNewGame();
+    int firstRoundShots = 0, badShots = 0, bought = 0, advancedShots = 0;
+    State last = a.game.state;
+    for (int frame = 0; frame < 60 * 60 * 30 && a.screen != Screen::GameEnd; frame++) {
+        a.update(1.0f / 60);
+        Game& g = a.game;
+        if (g.state == State::Projectiles && last == State::Aiming && !g.projs.empty()) {
+            if (g.round == 1) { firstRoundShots++; badShots += g.projs.size() != 1 || g.projs[0].item != BABY_MISSILE; }
+            else advancedShots += g.projs[0].item != BABY_MISSILE;
+        }
+        last = g.state;
+        if (a.screen == Screen::RoundEnd) {
+            InputEvent e; e.type = InputEvent::KeyDown; e.key = Key::Enter; a.event(e);
+            e.type = InputEvent::KeyUp; a.event(e);
+            for (const Player& p : a.game.players) bought += extraItems(p) > 0;
+            last = a.game.state;
+        }
+    }
+    std::printf("    first-round shots=%d non-basic=%d, later purchases=%d, later special shots=%d\n", firstRoundShots, badShots, bought, advancedShots);
+    CHECK(firstRoundShots > 0 && badShots == 0, "first round uses only single Baby Missiles");
+    CHECK(a.screen == Screen::GameEnd, "full match reaches the end");
+    CHECK(bought > 0 && advancedShots > 0, "computers buy with earned money and use what they bought");
+    setI18n(nullptr);
+}
+
+static void testKeyboardAiming() {
+    std::printf("[app/aim] tap, hold, frame rate, limits\n");
+    App a(assets, "", 31);
+    auto send = [&](InputEvent::Type t, Key k) { InputEvent e; e.type = t; e.key = k; a.event(e); };
+    auto down = [&](Key k) { send(InputEvent::KeyDown, k); };
+    auto up = [&](Key k) { send(InputEvent::KeyUp, k); };
+    down(Key::Enter); up(Key::Enter); down(Key::Enter); up(Key::Enter);
+    CHECK(a.screen == Screen::Play, "match started");
+    a.game.players[a.game.current].ai = AiType::Human;
+    a.update(0.01f);
+    Tank& t = a.game.tanks[a.game.current];
+    auto reset = [&] { t.angle = 90; t.power = 400; };
+    auto run = [&](float sec, int fps) { for (int i = 0; i < int(sec * fps + 0.5f); i++) a.update(1.0f / fps); };
+
+    reset(); down(Key::Up); up(Key::Up); run(1, 60);
+    CHECK(t.power == 401, "a tap shorter than a frame is one power step (%d)", t.power);
+    reset(); down(Key::Left); run(0.25f, 60); up(Key::Left); run(1, 60);
+    CHECK(t.angle == 91, "a short press is one degree (%d)", t.angle);
+    reset(); down(Key::Up); for (int i = 0; i < 10; i++) down(Key::Up); up(Key::Up);
+    CHECK(t.power == 401, "OS key repeat adds nothing (%d)", t.power);
+    for (int fps : {20, 60, 144}) {
+        reset(); down(Key::Up); down(Key::Left); run(2.3f, fps); up(Key::Up); up(Key::Left); run(0.1f, fps);
+        CHECK(std::abs(t.power - 501) <= 1 && std::abs(t.angle - 121) <= 1, "2.3 s hold at %d fps: power %d, angle %d", fps, t.power, t.angle);
+    }
+    reset(); down(Key::LShift); down(Key::Up); run(1.3f, 60); up(Key::Up); up(Key::LShift);
+    CHECK(std::abs(t.power - 411) <= 1, "Shift is finer (%d)", t.power);
+    reset(); down(Key::LAlt); down(Key::Up); run(1, 60); up(Key::Up); up(Key::LAlt);
+    CHECK(t.power == 401, "Alt remains a single step (%d)", t.power);
+    t.angle = 179; down(Key::Left); run(2, 60); up(Key::Left);
+    CHECK(t.angle == 180, "angle limit kept");
+    t.power = 1; down(Key::Down); run(2, 60); up(Key::Down);
+    CHECK(t.power == 0, "power floor kept");
+    reset(); a.overlay = Overlay::Inventory; down(Key::Up); run(1, 60); up(Key::Up);
+    CHECK(t.power == 400, "keys used by a panel do not aim (%d)", t.power);
+    a.overlay = Overlay::None;
+    setI18n(nullptr);
+}
+
 static void testHudLayout() {
     std::printf("[render/layout] tank labels and HUD rows\n");
     Game g;
@@ -1236,7 +1417,6 @@ static void testAppInputAndFlow() {
     };
     I18n* prevI18n = getI18n();
     App a(assets, "", 77);   // App ctor installs its own I18n as the global translator
-    a.cfg.s.initialCash = 300000;
     a.cfg.s.numPlayers = 4;
 
     // In-game System menu: hover and wheel, same row geometry as drawMenu (top = 86 in play).
@@ -1263,8 +1443,8 @@ static void testAppInputAndFlow() {
 
     // Activating name editing then leaving the menu must not swallow later keys.
     click(a, 320, 135 + 3 * 15);   // activate first tank name row
-    a.startNewGame();
-    CHECK(a.screen == Screen::Shop, "startNewGame enters shop");
+    openShopAfterRound(a, 300000);
+    CHECK(a.screen == Screen::Shop, "shop opens after a round");
     key(a, Key::Escape);           // finish shopping
     CHECK(a.screen == Screen::Play, "shop exits to play");
     key(a, Key::F1);               // open System overlay
@@ -1285,7 +1465,7 @@ static void testAppInputAndFlow() {
     a.cfg.keys.reset();
 
     // Shop: category tab, row and Done button hit rects match their drawn widgets.
-    a.startNewGame();
+    openShopAfterRound(a, 300000);
     CHECK(a.screen == Screen::Shop, "shop shown for human player");
     std::vector<int> invBefore(a.game.players[0].inv, a.game.players[0].inv + NUM_ITEMS);
     click(a, 344, 48);             // Items/Miscellaneous tab
@@ -1333,7 +1513,7 @@ static void testAppInputAndFlow() {
 int main(int argc, char** argv) {
     setvbuf(stdout, nullptr, _IONBF, 0);
     if (argc > 1) assets = argv[1];
-    testMtn(); testTerrainAndTanks(); testBallistics(); testUnitConversionsAndScaling(); testFixedTimestepIndependence(); testProjectileLifecycle(); testWeapons(); testWeaponBehaviors(); testVisualEffectLifecycle(); testShields(); testEconomy(); testConfig(); testAudioStartupMix(); testGraphicsConfigAndPresentation(); testPresentationPresetsAndUi(); testUiLogicAndLocalization(); testTypography(); testTooltips(); testSoil(); testFontSizes(); testHudLayout(); testAppInputAndFlow(); testNewGameToShoppingRegression(); testAiGames();
+    testMtn(); testTerrainAndTanks(); testBallistics(); testUnitConversionsAndScaling(); testFixedTimestepIndependence(); testProjectileLifecycle(); testWeapons(); testWeaponBehaviors(); testVisualEffectLifecycle(); testShields(); testEconomy(); testConfig(); testAudioStartupMix(); testGraphicsConfigAndPresentation(); testPresentationPresetsAndUi(); testUiLogicAndLocalization(); testTypography(); testTooltips(); testSoil(); testFontSizes(); testStartingEquipment(); testAiStartingEquipment(); testKeyboardAiming(); testHudLayout(); testAppInputAndFlow(); testNewGameToShoppingRegression(); testAiGames();
     // 6. save/load roundtrip + failure handling
     {
         Game sg(123); sg.assetDir = assets;

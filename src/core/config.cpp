@@ -77,6 +77,7 @@ bool Config::save(const std::string& file) const {
       << "\nATMOSPHERE=" << c.atmosphere
       << "\nFULLSCREEN=" << c.fullscreen << "\nMUSIC_VOLUME=" << c.musicVol << "\nSFX_VOLUME=" << c.sfxVol
       << "\nFAST_COMPUTERS=" << c.fastComputers
+      << "\nCASH_DEFAULT_VERSION=2"
       << "\nMENU_FONT_SIZE=" << int(c.menuFont) << "\nTANK_NAME_FONT_SIZE=" << int(c.tankFont) << "\nHUD_FONT_SIZE=" << int(c.hudFont)
       << "\nLANGUAGE=" << c.language << "\n";
     for (int i = 0; i < int(Action::Count); i++)
@@ -89,6 +90,7 @@ bool Config::load(const std::string& file) {
     if (!f) return false;
     std::string line;
     Settings& c = s;
+    bool currentCashDefault = false;
     auto keyFrom = [](const std::string& n) { for (int i = 0; i < int(Key::Count); i++) if (n == kKeyNames[i]) return Key(i); return Key::None; };
     while (std::getline(f, line)) {
         if (line.empty() || line[0] == ';') continue;
@@ -101,7 +103,8 @@ bool Config::load(const std::string& file) {
         auto B = [&]() { return v == "1" || v == "On" || v == "true"; };
         if (k == "PLAYERS") c.numPlayers = I(2, 10, 4);
         else if (k == "ROUNDS") c.rounds = I(1, 1000, 10);
-        else if (k == "INITIAL_CASH") c.initialCash = I(0, 1000000, 100000);
+        else if (k == "INITIAL_CASH") c.initialCash = I(0, 1000000, 0);
+        else if (k == "CASH_DEFAULT_VERSION") currentCashDefault = true;
         else if (k == "INTEREST_RATE") c.interest = F(0, 0.3f, 0.05f);
         else if (k == "COMPUTERS_BUY") c.computersBuy = B();
         else if (k == "FREE_MARKET") c.freeMarket = B();
@@ -156,6 +159,8 @@ bool Config::load(const std::string& file) {
             }
         }
     }
+    // Older files saved the old $100,000 default whether or not anyone chose it: upgrade it once.
+    if (!currentCashDefault && c.initialCash == 100000) c.initialCash = 0;
     return true;
 }
 

@@ -131,7 +131,7 @@ static void attachTips(Menu& m, MenuId id) {
     case MenuId::Options: k = words("physics landscape economy play weapons video audio controls help back"); break;
     case MenuId::Physics: k = words("gravity viscosity walls suspend tanks_fall borders"); break;
     case MenuId::Landscape: k = words("sky max_wind changing_wind hostile bumpiness slope flatten random_land mountains"); break;
-    case MenuId::Economy: k = words("interest cash computers_buy free_market scoring rounds"); break;
+    case MenuId::Economy: k = words("interest computers_buy free_market scoring rounds"); break;
     case MenuId::PlayOpts: k = words("play_order turn_mode talking fast"); break;
     case MenuId::Weapons: k = words("arms bomb_icon tunneling scale traces extra_dirt useless"); break;
     case MenuId::Video: k = words("preset gfx resolution fx atmosphere font font_menu font_tank font_hud tank_detail terrain_detail fullscreen language"); break;
@@ -207,7 +207,7 @@ Menu App::build(MenuId id) {
         break;
     case MenuId::Economy:
         m.title = tr("menu.economy.title");
-        m.items = {floatItem(tr("menu.new_game.interest"), s.interest, 0, 0.3f, 0.01f), intItem(tr("menu.new_game.initial_cash"), s.initialCash, 0, 1000000, 25000),
+        m.items = {floatItem(tr("menu.new_game.interest"), s.interest, 0, 0.3f, 0.01f),
                    boolItem(tr("menu.economy.computers_buy"), s.computersBuy), boolItem(tr("menu.economy.free_market"), s.freeMarket),
                    enumItem(tr("menu.economy.scoring"), s.scoring, {tr("scoring.basic"), tr("scoring.standard"), tr("scoring.greedy")}), intItem(tr("menu.new_game.rounds"), s.rounds, 1, 100, 1)};
         break;
@@ -373,8 +373,10 @@ void App::startNewGame() {
     if (int(setup.size()) < s.numPlayers) setup.resize(s.numPlayers);
     std::vector<Player> pl(setup.begin(), setup.begin() + s.numPlayers);
     for (int i = 0; i < s.numPlayers; i++) { pl[i].team = s.teams == Teams::None ? i : i % 2; }
-    // triple-turret icon is reserved for computer players; give it to the last computer
-    for (int i = s.numPlayers - 1; i > 0; i--) if (pl[i].ai != AiType::Human) { pl[i].icon = 9; break; }
+    // Every new match starts level. No starting cash (an amount saved in an older config is not
+    // applied, so nobody can buy before the first turn), and no tank type with extra firepower:
+    // the triple turret (icon 9) fires three projectiles per Baby Missile.
+    s.initialCash = 0;
     game.newGame(s, pl);
     game.fast = false;
     beginShopping();
@@ -669,6 +671,16 @@ void App::menuClick(float, float y, int button) {
 }
 
 void App::event(const InputEvent& e) {
+    // A new press (not an OS key repeat) while aiming moves exactly one step, even if the key
+    // is released before the next frame. Alt keeps its own single steps in playKey().
+    if (e.type == InputEvent::KeyDown && e.key != Key::None && !down[size_t(e.key)] && screen == Screen::Play &&
+        overlay == Overlay::None && humanTurn() && !down[size_t(Key::LAlt)] && !down[size_t(Key::RAlt)]) {
+        const KeyBindings& kb = cfg.keys;
+        if (kb.matches(Action::PowerUp, e.key)) game.adjustPower(1);
+        else if (kb.matches(Action::PowerDown, e.key)) game.adjustPower(-1);
+        else if (kb.matches(Action::AngleLeft, e.key)) game.adjustAngle(1);
+        else if (kb.matches(Action::AngleRight, e.key)) game.adjustAngle(-1);
+    }
     if (e.type == InputEvent::KeyDown && e.key != Key::None) down[size_t(e.key)] = true;
     if (e.type == InputEvent::KeyUp && e.key != Key::None) { down[size_t(e.key)] = false; return; }
     if (e.type == InputEvent::MouseLeave) { tipArmed = false; return; }
@@ -748,17 +760,15 @@ void App::update(float dt) {
     if (screen == Screen::Play) {
         game.fast = cfg.s.fastComputers;
         if (overlay != Overlay::System) game.update(dt);
-        if (humanTurn()) {
+        if (humanTurn() && overlay == Overlay::None && !(down[size_t(Key::LAlt)] || down[size_t(Key::RAlt)])) {
             auto held = [&](Action a) { return down[size_t(cfg.keys.primary[int(a)])] || down[size_t(cfg.keys.secondary[int(a)])]; };
-            bool slow = down[size_t(Key::LShift)] || down[size_t(Key::RShift)], alt = down[size_t(Key::LAlt)] || down[size_t(Key::RAlt)];
-            float pr = alt ? 0 : (slow ? 25.0f : 160.0f), ar = alt ? 0 : (slow ? 8.0f : 45.0f);
-            if (held(Action::PowerUp)) accPower += pr * dt;
-            if (held(Action::PowerDown)) accPower -= pr * dt;
-            if (held(Action::AngleLeft)) accAngle += ar * dt;
-            if (held(Action::AngleRight)) accAngle -= ar * dt;
-            int dp = int(accPower), da = int(accAngle);
-            if (dp) { game.adjustPower(dp); accPower -= dp; }
-            if (da) { game.adjustAngle(da); accAngle -= da; }
+            const bool fine = down[size_t(Key::LShift)] || down[size_t(Key::RShift)];
+            const int dp = powerKeys.advance(int(held(Action::PowerUp)) - int(held(Action::PowerDown)), fine ? AimRepeat::kPowerFine : AimRepeat::kPowerRate, dt);
+            const int da = angleKeys.advance(int(held(Action::AngleLeft)) - int(held(Action::AngleRight)), fine ? AimRepeat::kAngleFine : AimRepeat::kAngleRate, dt);
+            if (dp) game.adjustPower(dp);
+            if (da) game.adjustAngle(da);
+        } else {
+            powerKeys = AimRepeat(); angleKeys = AimRepeat();
         }
         if (overlay == Overlay::Move && game.state == State::Aiming) {
             static float mv = 0; mv += dt;
