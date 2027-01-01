@@ -77,6 +77,7 @@ bool Config::save(const std::string& file) const {
       << "\nATMOSPHERE=" << c.atmosphere
       << "\nFULLSCREEN=" << c.fullscreen << "\nMUSIC_VOLUME=" << c.musicVol << "\nSFX_VOLUME=" << c.sfxVol
       << "\nFAST_COMPUTERS=" << c.fastComputers
+      << "\nMENU_FONT_SIZE=" << int(c.menuFont) << "\nTANK_NAME_FONT_SIZE=" << int(c.tankFont) << "\nHUD_FONT_SIZE=" << int(c.hudFont)
       << "\nLANGUAGE=" << c.language << "\n";
     for (int i = 0; i < int(Action::Count); i++)
         f << "KEY_" << actionName(Action(i)) << "=" << keyName(keys.primary[i]) << "," << keyName(keys.secondary[i]) << "\n";
@@ -143,6 +144,9 @@ bool Config::load(const std::string& file) {
         else if (k == "MUSIC_VOLUME") c.musicVol = I(0, 100, 60);
         else if (k == "SFX_VOLUME") c.sfxVol = I(0, 100, 80);
         else if (k == "FAST_COMPUTERS") c.fastComputers = B();
+        else if (k == "MENU_FONT_SIZE") c.menuFont = FontSize(I(0, 2, 0));
+        else if (k == "TANK_NAME_FONT_SIZE") c.tankFont = FontSize(I(0, 2, 0));
+        else if (k == "HUD_FONT_SIZE") c.hudFont = FontSize(I(0, 2, 0));
         else if (k == "LANGUAGE") { if (v == "ru" || v == "en") c.language = v; }
         else if (k.rfind("KEY_", 0) == 0) {
             for (int i = 0; i < int(Action::Count); i++) if (k.substr(4) == actionName(Action(i))) {

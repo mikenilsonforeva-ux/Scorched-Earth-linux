@@ -50,6 +50,9 @@ public:
     bool loadFonts(const std::string& dir);          // without fonts the built-in 5x7 bitmap font is used
     Typeface* typeface() const { return face.get(); }
     void setTextWeight(Typeface::Weight w) { weight = w; }
+    // User-selected size per group (1 = original). textScale applies to text()/textW() calls made
+    // by the caller; drawHud switches to the HUD and tank-name values itself.
+    float textScale = 1.0f, hudTextScale = 1.0f, tankTextScale = 1.0f;
     // Optional transparent layer at the on-screen size, so glyphs are never resampled.
     // 0x0 (the default) draws text straight into the framebuffer.
     void setTextLayer(int w, int h);

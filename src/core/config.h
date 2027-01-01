@@ -19,6 +19,10 @@ enum class DetailQuality { Standard, High };
 enum class FxQuality { Low, Standard, High };
 
 // Mirrors SCORCH.CFG options (SCORCH.DOC "Customizing Scorch").
+// Text size per UI group, relative to the original size (Large).
+enum class FontSize { Large = 0, Medium = 1, Small = 2 };
+inline constexpr float fontFactor(FontSize f) { return f == FontSize::Medium ? 0.5f : f == FontSize::Small ? 1.0f / 3.0f : 1.0f; }
+
 struct Settings {
     int numPlayers = 4;          // 2..10
     int rounds = 10;
@@ -61,6 +65,7 @@ struct Settings {
     FxQuality fxQuality = FxQuality::Standard;       // explosion/smoke/particle richness
     bool atmosphere = true;                          // animated clouds, haze, twinkling stars
     bool fullscreen = false;
+    FontSize menuFont = FontSize::Large, tankFont = FontSize::Large, hudFont = FontSize::Large;
     int musicVol = 60, sfxVol = 80;  // 0..100
     bool fastComputers = true;
     std::string language = "en";     // "en" or "ru" (assets/lang/<language>.txt)

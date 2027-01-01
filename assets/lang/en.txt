@@ -454,3 +454,14 @@ tip.retreat=Key that opens the retreat prompt.
 tip.info=Key that shows information about the round.
 tip.system=Key that opens the in-game system menu.
 tip.fullscreen_key=Key that switches fullscreen.
+
+# font sizes
+menu.video.font_menu=Menu font size
+menu.video.font_tank=Tank name font size
+menu.video.font_hud=Top HUD font size
+font_size.large=Large
+font_size.medium=Medium
+font_size.small=Small
+tip.font_menu=Size of text in menus, the shop and dialogs: Large is 100%, Medium 50%, Small 33%.
+tip.font_tank=Size of the names and health shown above tanks: Large, Medium (50%) or Small (33%).
+tip.font_hud=Size of the labels at the top of the battle screen: Large, Medium (50%) or Small (33%).

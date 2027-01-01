@@ -7,7 +7,6 @@
 
 namespace se {
 
-static int textWidthForMenu(const std::string& s, int scale = 1) { return textWidth5x7(s, scale); }
 
 // ------------------------------------------------------------------ menu item helpers
 static MenuItem boolItem(const std::string& l, bool& v) {
@@ -135,7 +134,7 @@ static void attachTips(Menu& m, MenuId id) {
     case MenuId::Economy: k = words("interest cash computers_buy free_market scoring rounds"); break;
     case MenuId::PlayOpts: k = words("play_order turn_mode talking fast"); break;
     case MenuId::Weapons: k = words("arms bomb_icon tunneling scale traces extra_dirt useless"); break;
-    case MenuId::Video: k = words("preset gfx resolution fx atmosphere font tank_detail terrain_detail fullscreen language"); break;
+    case MenuId::Video: k = words("preset gfx resolution fx atmosphere font font_menu font_tank font_hud tank_detail terrain_detail fullscreen language"); break;
     case MenuId::Audio: k = words("music sfx"); break;
     case MenuId::System: k = words("resume save load clear_traces mass_kill gfx music sfx help quit_title"); break;
     case MenuId::Keys: k = words("power_up power_down angle_left angle_right fire next_weapon prev_weapon panel inventory retreat info system fullscreen_key reset_keys"); break;
@@ -254,6 +253,9 @@ Menu App::build(MenuId id) {
                         syncPresentation();
                         videoChanged = true;
                     }, nullptr},
+                   enumItem(tr("menu.video.font_menu"), s.menuFont, {tr("font_size.large"), tr("font_size.medium"), tr("font_size.small")}),
+                   enumItem(tr("menu.video.font_tank"), s.tankFont, {tr("font_size.large"), tr("font_size.medium"), tr("font_size.small")}),
+                   enumItem(tr("menu.video.font_hud"), s.hudFont, {tr("font_size.large"), tr("font_size.medium"), tr("font_size.small")}),
                    {tr("menu.video.tank_detail"), [this] { return tr(cfg.s.tankDetail == DetailQuality::High ? "menu.video.detail.high" : "menu.video.detail.standard"); },
                     [this](int) {
                         cfg.s.tankDetail = (cfg.s.tankDetail == DetailQuality::Standard) ? DetailQuality::High : DetailQuality::Standard;
@@ -633,14 +635,15 @@ void App::drawTooltip() {
     if (row < 0 || row >= vis || menu.items[i].tip.empty()) return;
     if (tipLinesKey != tip.key) { tipLines = wrapText(tr(menu.items[i].tip), 372); tipLinesKey = tip.key; }   // only on change
     float w = 0;
-    for (const std::string& l : tipLines) w = std::max(w, float(textWidth5x7(l, 1)));
+    for (const std::string& l : tipLines) w = std::max(w, float(ren.textW(l)));
+    const float f = ren.textScale, step = 10.0f * f;
     const float top = menuTop();
     const Box panel{FIELD_W / 2.0f - 168, top - 30, 336, vis * kMenuRow + 38 + (menu.hint.empty() ? 0.0f : 12.0f)};
     const Box item{panel.x + 7, top + row * kMenuRow - 2.5f, panel.w - 14, 13.5f};
-    const Box b = placeTooltip(panel, item, w + 12, tipLines.size() * 10.0f + 6, screen == Screen::Menu ? 46.0f : 2.0f);
+    const Box b = placeTooltip(panel, item, w + 12, tipLines.size() * step + 6, screen == Screen::Menu ? 46.0f : 2.0f);
     ren.roundRect(b.x - 1, b.y - 1, b.w + 2, b.h + 2, 4.0f, rgb(120, 140, 210), 0.9f);
     ren.roundRect(b.x, b.y, b.w, b.h, 3.0f, rgb(14, 18, 36), 0.98f);
-    for (size_t l = 0; l < tipLines.size(); l++) ren.text(b.x + 6, b.y + 4 + l * 10.0f, tipLines[l], rgb(225, 232, 250));
+    for (size_t l = 0; l < tipLines.size(); l++) ren.text(b.x + 6, b.y + 4 + l * step - 3.5f * (1 - f), tipLines[l], rgb(225, 232, 250));
 }
 
 void App::menuHover(float y) {
@@ -823,7 +826,7 @@ void App::drawMenu(const Menu& m, float cx, float top) {
         ren.text(x + 20, y + 1, it.label, sel ? rgb(255, 255, 255) : rgb(190, 205, 238));
         if (it.value) {
             std::string v = it.value();
-            int vw = textWidthForMenu(v);
+            int vw = ren.textW(v);
             ren.roundRect(x + w - vw - 17, y - 1.5f, float(vw + 10), 12, 2.5f,
                           sel ? rgb(255, 210, 110) : rgb(65, 95, 165), sel ? 0.22f : 0.30f);
             ren.text(x + w - 12, y + 1, v, sel ? rgb(255, 235, 150) : rgb(165, 225, 175), 1, 2);
@@ -860,7 +863,7 @@ void App::drawTitle() {
     ren.line(tx, ty - 9, tx + 14 + sway, ty - 20, rgb(48, 50, 64), 2.6f, 0.95f);
     ren.glow(tx + 14 + sway, ty - 20, 16, rgb(255, 170, 60), 0.45f + 0.15f * std::sin(time * 4));
     const std::string t = tr("title.main");
-    int tw = textWidthForMenu(t, 5);
+    int tw = ren.textW(t, 5);
     ren.roundRect(x - tw / 2.0f - 16, y - 8, float(tw + 32), 48, 6.0f, rgb(12, 8, 24), 0.52f);
     // Flame gradient built from stacked dark outline + warm core passes.
     ren.text(x, y + 2, t, rgb(30, 8, 4), 5, 1, false);
@@ -896,7 +899,7 @@ void App::drawShop() {
     ren.rect(24, 18, 3, 20, p.color, 0.95f);
     ren.text(34, 24, p.name + " - " + tr("shop.buying"), p.color, 2);
     std::string cash = "$" + std::to_string(p.money);
-    int cw = textWidthForMenu(cash, 2);
+    int cw = ren.textW(cash, 2);
     ren.roundRect(606 - cw - 14, 20, float(cw + 10), 16, 3.0f, rgb(30, 60, 40), 0.85f);
     ren.text(606, 24, cash, rgb(130, 255, 145), 2, 2);
     // Category tabs
@@ -987,10 +990,13 @@ void App::drawPlayOverlays() {
     Overlay o = overlay;
     if (o == Overlay::None) {
         if (toastT > 0) {
-            int tw = textWidthForMenu(toast);
+            const float outer = ren.textScale;
+            ren.textScale = ren.hudTextScale;
+            int tw = ren.textW(toast);
             ren.roundRect(320 - tw / 2.0f - 10, 54, float(tw + 20), 15, 3.0f, rgb(60, 20, 30), 0.82f);
             ren.frame(320 - tw / 2.0f - 10, 54, float(tw + 20), 15, rgb(255, 120, 120), 0.6f);
             ren.text(FIELD_W / 2.0f, 58, toast, rgb(255, 175, 165), 1, 1);
+            ren.textScale = outer;
         }
         return;
     }
@@ -1094,6 +1100,10 @@ void App::drawPlayOverlays() {
 void App::draw() {
     ren.beginText();
     ren.setTextWeight(Typeface::Regular);   // menus and dialogs; the playfield and HUD switch to Light
+    ren.hudTextScale = fontFactor(cfg.s.hudFont);
+    ren.tankTextScale = fontFactor(cfg.s.tankFont);
+    const float menuScale = fontFactor(cfg.s.menuFont);
+    ren.textScale = screen == Screen::Title ? 1.0f : menuScale;   // the splash logo is not menu text
     switch (screen) {
     case Screen::Title: drawTitle(); break;
     case Screen::Menu:
@@ -1106,13 +1116,16 @@ void App::draw() {
         break;
     case Screen::Shop: drawShop(); break;
     case Screen::Play: case Screen::RoundEnd: case Screen::GameEnd:
+        ren.textScale = 1.0f;   // damage and talk bubbles are not part of any size group
         ren.drawScene(game, 1.0f / 60);
         {   // labels also keep clear of the toast drawn by drawPlayOverlays()
             std::vector<Box> blocked;
-            if (toastT > 0 && overlay == Overlay::None) { float tw = float(textWidthForMenu(toast)); blocked.push_back({320 - tw / 2 - 10, 54, tw + 20, 15}); }
+            ren.textScale = ren.hudTextScale;
+            if (toastT > 0 && overlay == Overlay::None) { float tw = float(ren.textW(toast)); blocked.push_back({320 - tw / 2 - 10, 54, tw + 20, 15}); }
             ren.drawHud(game, hoverTank, blocked);
         }
         ren.setTextWeight(Typeface::Regular);
+        ren.textScale = menuScale;
         drawPlayOverlays();
         if (screen == Screen::RoundEnd) drawRoundEnd(false);
         if (screen == Screen::GameEnd) drawRoundEnd(true);

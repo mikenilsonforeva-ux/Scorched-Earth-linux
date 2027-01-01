@@ -22,7 +22,7 @@ Box tankBounds(const Tank& t);
 const char* stateKey(State s);   // translation key of the turn-state badge
 
 // Fixed HUD areas below and including the top bar.
-std::vector<Box> hudBoxes(const Game& g);
+std::vector<Box> hudBoxes(const Game& g, float textScale = 1.0f);
 
 struct TankLabel {
     int tank;
@@ -30,11 +30,11 @@ struct TankLabel {
     Box box;        // whole reserved block
     float plateY;   // top of the name plate inside the block
 };
-std::vector<TankLabel> layoutTankLabels(const Game& g, int hover, const std::vector<Box>& blocked);
+std::vector<TankLabel> layoutTankLabels(const Game& g, int hover, const std::vector<Box>& blocked, float textScale = 1.0f);
 
 // Joins HUD fields into one row no wider than maxW: separators shrink first, then the
 // longest field is shortened (only reachable with unusually long translations).
 struct RowItem { float x; std::string text; };
-std::vector<RowItem> layoutRow(std::vector<std::string> fields, float x, float maxW);
+std::vector<RowItem> layoutRow(std::vector<std::string> fields, float x, float maxW, float textScale = 1.0f);
 
 } // namespace se

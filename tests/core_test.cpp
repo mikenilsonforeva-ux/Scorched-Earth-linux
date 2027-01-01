@@ -1114,6 +1114,85 @@ static void testSoil() {
     }
 }
 
+static void testFontSizes() {
+    std::printf("[config/type] menu, tank-name and HUD font sizes\n");
+    CHECK(fontFactor(FontSize::Large) == 1.0f && fontFactor(FontSize::Medium) == 0.5f && std::fabs(fontFactor(FontSize::Small) - 1.0f / 3.0f) < 1e-6f, "size factors are 100, 50 and 33.3 percent");
+    Settings d;
+    CHECK(d.menuFont == FontSize::Large && d.tankFont == FontSize::Large && d.hudFont == FontSize::Large, "all groups default to Large");
+
+    App a(assets, "", 6);
+    const char* tips[] = {"tip.font_menu", "tip.font_tank", "tip.font_hud"};
+    FontSize* values[] = {&a.cfg.s.menuFont, &a.cfg.s.tankFont, &a.cfg.s.hudFont};
+    Menu video = a.build(MenuId::Video);
+    for (int g = 0; g < 3; g++) {
+        auto it = std::find_if(video.items.begin(), video.items.end(), [&](const MenuItem& m) { return m.tip == tips[g]; });
+        CHECK(it != video.items.end(), "control %d is in the video menu", g);
+        if (it == video.items.end()) continue;
+        std::vector<std::string> seen;
+        for (int step = 0; step < 3; step++) {
+            CHECK(int(*values[g]) == step, "group %d offers level %d", g, step);
+            for (int o = 0; o < 3; o++) if (o != g) CHECK(*values[o] == FontSize::Large, "group %d leaves group %d alone", g, o);
+            seen.push_back(it->value());
+            it->change(+1);
+        }
+        CHECK(*values[g] == FontSize::Large && seen[0] != seen[1] && seen[1] != seen[2] && seen[0] != seen[2], "group %d cycles through three named sizes", g);
+    }
+
+    const std::string path = "font_size_test.cfg";
+    Config out;
+    out.s.menuFont = FontSize::Medium; out.s.tankFont = FontSize::Small; out.s.hudFont = FontSize::Large;
+    CHECK(out.save(path), "settings saved");
+    Config in;
+    in.s.hudFont = FontSize::Small;
+    CHECK(in.load(path) && in.s.menuFont == FontSize::Medium && in.s.tankFont == FontSize::Small && in.s.hudFont == FontSize::Large, "all three sizes restored");
+    std::remove(path.c_str());
+
+    Renderer r;
+    CHECK(r.loadFonts(assets + "/fonts"), "fonts load");
+    int heights[3], widths[3];
+    for (int i = 0; i < 3; i++) {
+        r.textScale = fontFactor(FontSize(i));
+        widths[i] = r.textW("HHHHHHHHHH");
+        r.setTextLayer(2880, 1620); r.beginText();
+        r.text(100, 100, "H", rgb(255, 255, 255), 2, 0, false);
+        int top = 1620, bottom = 0;
+        for (int y = 0; y < 1620; y++) for (int x = 0; x < 2880; x++) if ((r.textLayer()[size_t(y) * 2880 + x] >> 24) > 127) { top = std::min(top, y); bottom = std::max(bottom, y + 1); }
+        heights[i] = bottom - top;
+        CHECK(std::fabs((top + bottom) / 2.0f - 107 * 4.5f) < 4.0f, "size %d stays centred on its row", i);
+    }
+    CHECK(widths[0] == 60 && widths[1] == 30 && widths[2] == 20, "widths scale: %d %d %d", widths[0], widths[1], widths[2]);
+    CHECK(std::abs(heights[1] * 2 - heights[0]) <= 3 && std::abs(heights[2] * 3 - heights[0]) <= 4, "glyph heights scale: %d %d %d", heights[0], heights[1], heights[2]);
+
+    Game g;
+    g.tanks.assign(6, Tank()); g.players.assign(6, Player()); g.current = 1;
+    for (int i = 0; i < 6; i++) { g.tanks[i].x = i < 3 ? 2 + i * 14.0f : 620 - i * 4.0f; g.tanks[i].y = i == 4 ? 30 : 240; g.tanks[i].alive = true; g.tanks[i].hp = 100; g.players[i].name = "Longplayername"; }
+    float previous = 1e9f;
+    for (int i = 0; i < 3; i++) {
+        const float f = fontFactor(FontSize(i));
+        const std::vector<Box> hud = hudBoxes(g, f);
+        const std::vector<TankLabel> labels = layoutTankLabels(g, -1, hud, f);
+        CHECK(labels.size() == 6 && labels[0].box.w < previous, "labels shrink with size %d", i);
+        previous = labels[0].box.w;
+        for (size_t x = 0; x < labels.size(); x++) {
+            for (const Box& h : hud) CHECK(!labels[x].box.overlaps(h), "size %d: label clear of HUD", i);
+            for (const Tank& t : g.tanks) CHECK(!labels[x].box.overlaps(tankBounds(t)), "size %d: label clear of tanks", i);
+            for (size_t y = x + 1; y < labels.size(); y++) CHECK(!labels[x].box.overlaps(labels[y].box), "size %d: labels apart", i);
+        }
+    }
+
+    // Menu size reaches the tooltip; the other two groups do not.
+    a.openMenu(MenuId::Video);
+    for (int i = 0; i < 3; i++) {
+        a.cfg.s.menuFont = FontSize(i); a.cfg.s.tankFont = a.cfg.s.hudFont = FontSize::Large;
+        InputEvent e; e.type = InputEvent::KeyDown; e.key = Key::Down; a.event(e); e.type = InputEvent::KeyUp; a.event(e);
+        for (int n = 0; n < 100; n++) a.update(0.01f);
+        a.draw();
+        CHECK(a.tip.visible() && a.ren.textScale == fontFactor(FontSize(i)), "tooltip shown at menu size %d", i);
+        CHECK(a.ren.hudTextScale == 1.0f && a.ren.tankTextScale == 1.0f, "menu size leaves HUD and names at %d", i);
+    }
+    setI18n(nullptr);
+}
+
 static void testHudLayout() {
     std::printf("[render/layout] tank labels and HUD rows\n");
     Game g;
@@ -1254,7 +1333,7 @@ static void testAppInputAndFlow() {
 int main(int argc, char** argv) {
     setvbuf(stdout, nullptr, _IONBF, 0);
     if (argc > 1) assets = argv[1];
-    testMtn(); testTerrainAndTanks(); testBallistics(); testUnitConversionsAndScaling(); testFixedTimestepIndependence(); testProjectileLifecycle(); testWeapons(); testWeaponBehaviors(); testVisualEffectLifecycle(); testShields(); testEconomy(); testConfig(); testAudioStartupMix(); testGraphicsConfigAndPresentation(); testPresentationPresetsAndUi(); testUiLogicAndLocalization(); testTypography(); testTooltips(); testSoil(); testHudLayout(); testAppInputAndFlow(); testNewGameToShoppingRegression(); testAiGames();
+    testMtn(); testTerrainAndTanks(); testBallistics(); testUnitConversionsAndScaling(); testFixedTimestepIndependence(); testProjectileLifecycle(); testWeapons(); testWeaponBehaviors(); testVisualEffectLifecycle(); testShields(); testEconomy(); testConfig(); testAudioStartupMix(); testGraphicsConfigAndPresentation(); testPresentationPresetsAndUi(); testUiLogicAndLocalization(); testTypography(); testTooltips(); testSoil(); testFontSizes(); testHudLayout(); testAppInputAndFlow(); testNewGameToShoppingRegression(); testAiGames();
     // 6. save/load roundtrip + failure handling
     {
         Game sg(123); sg.assetDir = assets;

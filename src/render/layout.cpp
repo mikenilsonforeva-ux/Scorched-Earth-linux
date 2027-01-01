@@ -26,8 +26,8 @@ Box tankBounds(const Tank& t) {
     return b;
 }
 
-std::vector<Box> hudBoxes(const Game& g) {
-    float st = float(textWidth5x7(tr(stateKey(g.state)), 1));
+std::vector<Box> hudBoxes(const Game& g, float textScale) {
+    float st = std::ceil(textWidth5x7(tr(stateKey(g.state)), 1) * textScale);
     return {
         {0, 0, float(FIELD_W), HUD_H + 2.0f},                   // top bar
         {4, HUD_H + 2.0f, 96, 11},                              // gravity badge
@@ -37,7 +37,7 @@ std::vector<Box> hudBoxes(const Game& g) {
     };
 }
 
-std::vector<TankLabel> layoutTankLabels(const Game& g, int hover, const std::vector<Box>& blocked) {
+std::vector<TankLabel> layoutTankLabels(const Game& g, int hover, const std::vector<Box>& blocked, float textScale) {
     std::vector<Box> taken = blocked;
     for (const Tank& t : g.tanks) if (t.alive) taken.push_back(tankBounds(t));
 
@@ -56,7 +56,7 @@ std::vector<TankLabel> layoutTankLabels(const Game& g, int hover, const std::vec
         std::string label = g.players[i].name + " " + std::to_string(std::max(0, int(std::lround(t.hp))));
         if (t.shieldEnergy > 0) label += " [" + std::to_string(int(100 * t.shieldEnergy / std::max(1, shieldStrength(t.shieldType)))) + "%]";
         const float extra = i == g.current ? kMarkerH : 0.0f;
-        const float w = textWidth5x7(label, 1) + 6.0f, h = kLabelH + extra;
+        const float w = std::ceil(textWidth5x7(label, 1) * textScale) + 6.0f * textScale, h = kLabelH * textScale + extra;
         const Box own = tankBounds(t);
         const float prefX = t.x - w / 2, prefY = own.y - kLabelGap - h;
         auto clampX = [&](float x) { return std::clamp(x, 1.0f, std::max(1.0f, FIELD_W - w - 1)); };
@@ -81,20 +81,21 @@ std::vector<TankLabel> layoutTankLabels(const Game& g, int hover, const std::vec
     return out;
 }
 
-std::vector<RowItem> layoutRow(std::vector<std::string> fields, float x, float maxW) {
+std::vector<RowItem> layoutRow(std::vector<std::string> fields, float x, float maxW, float textScale) {
+    auto width = [&](const std::string& f) { return std::ceil(textWidth5x7(f, 1) * textScale); };
     if (fields.empty()) return {};
     const float n = float(fields.size() - 1);
-    auto textSum = [&] { float s = 0; for (auto& f : fields) s += textWidth5x7(f, 1); return s; };
+    auto textSum = [&] { float s = 0; for (auto& f : fields) s += width(f); return s; };
     auto chop = [](std::string& s) { while (!s.empty()) { unsigned char c = s.back(); s.pop_back(); if ((c & 0xC0) != 0x80) break; } };
     while (textSum() + n * 4 > maxW) {
-        auto it = std::max_element(fields.begin(), fields.end(), [](auto& a, auto& b) { return textWidth5x7(a, 1) < textWidth5x7(b, 1); });
-        if (textWidth5x7(*it, 1) <= 12) break;
+        auto it = std::max_element(fields.begin(), fields.end(), [&](auto& a, auto& b) { return width(a) < width(b); });
+        if (width(*it) <= 12) break;
         if (it->back() == '.') it->pop_back();
         chop(*it); *it += '.';
     }
     const float gap = n > 0 ? std::clamp((maxW - textSum()) / n, 4.0f, 12.0f) : 0.0f;
     std::vector<RowItem> out;
-    for (auto& f : fields) { out.push_back({x, f}); x += textWidth5x7(f, 1) + gap; }
+    for (auto& f : fields) { out.push_back({x, f}); x += width(f) + gap; }
     return out;
 }
 
