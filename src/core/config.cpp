@@ -78,6 +78,7 @@ bool Config::save(const std::string& file) const {
       << "\nFULLSCREEN=" << c.fullscreen << "\nMUSIC_VOLUME=" << c.musicVol << "\nSFX_VOLUME=" << c.sfxVol
       << "\nFAST_COMPUTERS=" << c.fastComputers
       << "\nCASH_DEFAULT_VERSION=2"
+      << "\nPROJECTILE_SPEED=" << c.projectileSpeed << "\nTANK_SIZE=" << int(c.tankSize)
       << "\nMENU_FONT_SIZE=" << int(c.menuFont) << "\nTANK_NAME_FONT_SIZE=" << int(c.tankFont) << "\nHUD_FONT_SIZE=" << int(c.hudFont)
       << "\nLANGUAGE=" << c.language << "\n";
     for (int i = 0; i < int(Action::Count); i++)
@@ -104,6 +105,8 @@ bool Config::load(const std::string& file) {
         if (k == "PLAYERS") c.numPlayers = I(2, 10, 4);
         else if (k == "ROUNDS") c.rounds = I(1, 1000, 10);
         else if (k == "INITIAL_CASH") c.initialCash = I(0, 1000000, 0);
+        else if (k == "PROJECTILE_SPEED") c.projectileSpeed = I(50, 300, 100);
+        else if (k == "TANK_SIZE") c.tankSize = TankSize(I(0, 2, 0));
         else if (k == "CASH_DEFAULT_VERSION") currentCashDefault = true;
         else if (k == "INTEREST_RATE") c.interest = F(0, 0.3f, 0.05f);
         else if (k == "COMPUTERS_BUY") c.computersBuy = B();

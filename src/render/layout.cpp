@@ -20,9 +20,10 @@ const char* stateKey(State s) {
 
 Box tankBounds(const Tank& t) {
     // Half width / top cover the full barrel sweep and the shield ring at the 0.4 sprite scale.
-    Box b{t.x - 6.5f, t.y - 8.5f, 13.0f, 9.0f};
-    if (t.shieldEnergy > 0) b.h = 12.5f;                        // bubble reaches below the tracks
-    if (t.chuteOpen) { b.h += t.y - 13.0f < b.y ? b.y - (t.y - 13.0f) : 0; b.y = t.y - 13.0f; }
+    const float s = t.scale;
+    Box b{t.x - 6.5f * s, t.y - 8.5f * s, 13.0f * s, 9.0f * s};
+    if (t.shieldEnergy > 0) b.h = 12.5f * s;                        // bubble reaches below the tracks
+    if (t.chuteOpen) { b.h += t.y - 13.0f * s < b.y ? b.y - (t.y - 13.0f * s) : 0; b.y = t.y - 13.0f * s; }
     return b;
 }
 

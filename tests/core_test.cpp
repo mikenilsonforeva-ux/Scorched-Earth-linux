@@ -1125,7 +1125,7 @@ static void testSoil() {
 
 static void testFontSizes() {
     std::printf("[config/type] menu, tank-name and HUD font sizes\n");
-    CHECK(fontFactor(FontSize::Large) == 1.0f && fontFactor(FontSize::Medium) == 0.5f && std::fabs(fontFactor(FontSize::Small) - 1.0f / 3.0f) < 1e-6f, "size factors are 100, 50 and 33.3 percent");
+    CHECK(fontFactor(FontSize::Large) == 1.0f && fontFactor(FontSize::Medium) == 0.75f && fontFactor(FontSize::Small) == 0.5f, "size factors are 100, 75 and 50 percent");
     Settings d;
     CHECK(d.menuFont == FontSize::Large && d.tankFont == FontSize::Large && d.hudFont == FontSize::Large, "all groups default to Large");
 
@@ -1169,8 +1169,8 @@ static void testFontSizes() {
         heights[i] = bottom - top;
         CHECK(std::fabs((top + bottom) / 2.0f - 107 * 4.5f) < 4.0f, "size %d stays centred on its row", i);
     }
-    CHECK(widths[0] == 60 && widths[1] == 30 && widths[2] == 20, "widths scale: %d %d %d", widths[0], widths[1], widths[2]);
-    CHECK(std::abs(heights[1] * 2 - heights[0]) <= 3 && std::abs(heights[2] * 3 - heights[0]) <= 4, "glyph heights scale: %d %d %d", heights[0], heights[1], heights[2]);
+    CHECK(widths[0] == 60 && widths[1] == 45 && widths[2] == 30, "widths scale: %d %d %d", widths[0], widths[1], widths[2]);
+    CHECK(std::abs(heights[1] * 4 - heights[0] * 3) <= 8 && std::abs(heights[2] * 2 - heights[0]) <= 4, "glyph heights scale: %d %d %d", heights[0], heights[1], heights[2]);
 
     Game g;
     g.tanks.assign(6, Tank()); g.players.assign(6, Player()); g.current = 1;
@@ -1278,6 +1278,258 @@ static void checkLevelStart(App& a, const char* what, bool report) {
         g.current = int(i); g.state = State::Aiming; g.projs.clear();
         g.aiAct();
         CHECK(g.projs.size() == 1 && g.projs[0].item == BABY_MISSILE, "%s: %s fires one basic shot (%zu projectiles)", what, g.players[i].name.c_str(), g.projs.size());
+    }
+}
+
+static void testProjectileSpeed() {
+    std::printf("[game/speed] same path, different pace\n");
+    CHECK(Settings().projectileSpeed == 100, "default speed is 100%");
+    struct Run { float x = 0, y = 0; int ticks = 0; std::vector<uint32_t> cells; };
+    auto fire = [&](int speed, Walls walls) {
+        Game g(77); g.assetDir = assets;
+        Settings s; s.numPlayers = 2; s.percentMountains = 0; s.walls = walls; s.projectileSpeed = speed;
+        std::vector<Player> pl(2);
+        g.newGame(s, pl); g.startRound();
+        g.tanks[g.current].angle = 60; g.tanks[g.current].power = 550;
+        Run r;
+        CHECK(g.fire(), "shot fired at %d%%", speed);
+        while (g.state == State::Projectiles && r.ticks < 20000) {
+            if (!g.projs.empty()) { r.x = g.projs[0].x; r.y = g.projs[0].y; }
+            g.tick(); r.ticks++;
+        }
+        r.cells = g.terrain.cell;
+        return r;
+    };
+    for (Walls w : {Walls::Wrap, Walls::Rubber}) {
+        const Run base = fire(100, w);
+        for (int speed : {50, 75, 150, 300}) {
+            const Run r = fire(speed, w);
+            CHECK(r.cells == base.cells, "same crater at %d%%", speed);
+            CHECK(std::abs(r.ticks * speed - base.ticks * 100) <= speed + 300, "flight time scales at %d%% (%d vs %d ticks)", speed, r.ticks, base.ticks);
+        }
+    }
+}
+
+static void testTankSize() {
+    std::printf("[game/tank-size] 100, 150 and 200 percent\n");
+    CHECK(Settings().tankSize == TankSize::Small, "default tank size is Small");
+    for (int size = 0; size < 3; size++) {
+        const float f = tankSizeFactor(TankSize(size));
+        CHECK(f == 1.0f + 0.5f * size, "factor %d", size);
+        Game g(5); g.assetDir = assets;
+        Settings s; s.numPlayers = 4; s.percentMountains = 0; s.tankSize = TankSize(size);
+        std::vector<Player> pl(4); pl[0].ai = AiType::Human; for (int i = 1; i < 4; i++) pl[i].ai = AiType::Cyborg;
+        for (int i = 0; i < 4; i++) pl[i].name = "P" + std::to_string(i);   // the save format needs names
+        g.newGame(s, pl); g.startRound();
+        for (const Tank& t : g.tanks) CHECK(t.scale == f, "every tank, human or computer, has scale %.1f", f);
+        const std::vector<Tank> all = g.tanks;
+        g.tanks.resize(1);
+        Tank& t = g.tanks[0]; t.x = 300; t.y = 200;
+        CHECK(t.turretY() == 200 - 7 * f, "firing origin height scales");
+        const Vec2 m = g.muzzle(0, 0);
+        CHECK(std::fabs(m.x - (300 + 9 * f)) < 0.01f, "barrel length scales");
+        CHECK(g.tankAt(300 + 7 * f - 0.1f, 199) == 0 && g.tankAt(300 + 7 * f + 0.1f, 199) == -1, "hitbox width scales");
+        CHECK(g.tankAt(300, 200 - 10 * f + 0.1f) == 0 && g.tankAt(300, 200 - 10 * f - 0.1f) == -1, "hitbox height scales");
+        CHECK(g.distToTank(300, 200 - 5 * f, 0) == 0.0f, "damage centre follows the hull");
+        const Box b = tankBounds(t);
+        CHECK(std::fabs(b.w - 13 * f) < 0.01f, "label avoidance box scales");
+        g.tanks = all;   // a save needs every tank
+        const std::string path = "size_test.sav";
+        Game back(1); back.assetDir = assets;
+        g.set.projectileSpeed = 175;
+        CHECK(g.save(path) && back.load(path), "save and load");
+        CHECK(back.set.tankSize == TankSize(size) && back.set.projectileSpeed == 175 && back.tanks[0].scale == f, "saved match keeps size and speed");
+        // an older save has no "ext" line
+        std::ifstream in(path); std::string line, old;
+        while (std::getline(in, line)) if (line.rfind("ext ", 0) != 0) old += line + "\n";
+        in.close(); std::ofstream(path) << old;
+        CHECK(back.load(path) && back.set.tankSize == TankSize::Small && back.set.projectileSpeed == 100 && back.tanks[0].scale == 1.0f, "older saves load with defaults");
+        std::remove(path.c_str());
+        Config out, in2; out.s.tankSize = TankSize(size); out.s.projectileSpeed = 50 + size * 125;
+        CHECK(out.save("size_test.cfg") && in2.load("size_test.cfg") && in2.s.tankSize == TankSize(size) && in2.s.projectileSpeed == 50 + size * 125, "config keeps size and speed");
+        std::remove("size_test.cfg");
+    }
+}
+
+static void testDialogueAndVisuals() {
+    std::printf("[i18n/render] Russian talk, bubble size, barrel, screen switch\n");
+    I18n en, ru; en.load(assets + "/lang/en.txt"); ru.load(assets + "/lang/ru.txt");
+    for (const char* kind : {"attack", "die"}) {
+        std::ifstream in(assets + "/talk_" + kind + ".txt");
+        std::string line; int n = 0;
+        while (std::getline(in, line)) {
+            while (!line.empty() && line.back() == '\r') line.pop_back();
+            if (line.empty()) continue;
+            setI18n(&en); CHECK(talkLine(kind, n, line) == line, "English %s line %d unchanged", kind, n);
+            setI18n(&ru);
+            const std::string t = talkLine(kind, n, line);
+            bool cyrillic = false, latin = false;
+            for (unsigned char c : t) { cyrillic |= c == 0xD0 || c == 0xD1; latin |= std::isalpha(c) && c < 128; }
+            CHECK(cyrillic && (!latin || t.find("Scorch") != std::string::npos), "Russian %s line %d", kind, n);
+            n++;
+        }
+        CHECK(n > 50 && ru.map.count(std::string("talk.") + kind + "." + std::to_string(n)) == 0, "one translation per %s line", kind);
+    }
+    setI18n(&en);
+
+    Game g(4); g.assetDir = assets;
+    Settings s; s.numPlayers = 2; s.percentMountains = 0;
+    std::vector<Player> pl(2);
+    g.newGame(s, pl); g.startRound();
+    Renderer r;
+    r.loadFonts(assets + "/fonts");
+    for (int size = 0; size < 3; size++) {
+        r.tankTextScale = fontFactor(FontSize(size));
+        g.players[0].name = "HHHH"; g.tanks[0].x = 150; g.tanks[0].y = 200; g.tanks[1].x = 500; g.tanks[1].y = 200;
+        g.effects.clear();
+        g.effects.push_back({Effect::Text, 420, 100, 0, 0, 0, 0, 2.2f, 0xFFFFFFFF, "HHHH"});
+        r.setTextLayer(2880, 1620); r.beginText();
+        r.drawHud(g, -1);
+        auto height = [&](uint32_t colour, int x0, int x1) {
+            int top = 1620, bottom = 0;
+            for (int y = 250; y < 1620; y++) for (int x = x0; x < x1; x++) {
+                const uint32_t p = r.textLayer()[size_t(y) * 2880 + x];
+                if ((p >> 24) > 200 && (p & 0xFFFFFF) == (colour & 0xFFFFFF)) { top = std::min(top, y); bottom = std::max(bottom, y + 1); }
+            }
+            return bottom - top;
+        };
+        const int name = height(g.players[0].color, 0, 1400), speech = height(rgb(20, 20, 28), 1400, 2880);
+        CHECK(name > 5 && std::abs(name - speech) <= 1, "bubble glyphs match name glyphs at size %d (%d vs %d)", size, speech, name);
+    }
+
+    // The aiming connector, ring and dots: never on a human's tank, unchanged for computers.
+    g.effects.clear(); g.state = State::Aiming;
+    g.players[0].ai = AiType::Human; g.players[1].ai = AiType::Cyborg;
+    for (int who = 0; who < 2; who++) {
+        Renderer a, b;
+        a.setPresentation(GfxMode::Enhanced, ScreenRes::HD720, FontQuality::Smooth, DetailQuality::Standard, DetailQuality::Standard, FxQuality::Low, false);
+        b.setPresentation(GfxMode::Enhanced, ScreenRes::HD720, FontQuality::Smooth, DetailQuality::Standard, DetailQuality::Standard, FxQuality::Low, false);
+        // Same tank to move in both frames; only the aiming state differs.
+        g.current = who;
+        g.state = State::Aiming; a.drawScene(g, 0);
+        g.state = State::Settling; b.drawScene(g, 0);
+        g.state = State::Aiming;
+        const Vec2 mz = g.muzzle(who, g.tanks[who].angle);
+        int differ = 0, far = 0;
+        for (int y = 0; y < a.H; y++) for (int x = 0; x < a.W; x++)
+            if (a.px[size_t(y) * a.W + x] != b.px[size_t(y) * a.W + x]) {
+                differ++;
+                far += std::fabs(x / float(a.S) - mz.x) > 14 || std::fabs(y / float(a.S) - mz.y) > 14;
+            }
+        if (who == 0) CHECK(differ == 0, "human tank has no barrel extension (%d pixels)", differ);
+        else CHECK(differ > 0 && far == 0, "computer tank keeps its aiming visuals at the muzzle (%d pixels, %d elsewhere)", differ, far);
+    }
+
+    App app(assets, "", 3);
+    auto key = [&](Key k) { InputEvent e; e.type = InputEvent::KeyDown; e.key = k; app.event(e); e.type = InputEvent::KeyUp; app.event(e); };
+    key(Key::Enter); app.update(1 / 60.0f); app.draw();
+    const uint32_t first = app.ren.px[0];
+    for (int i = 0; i < 60; i++) app.update(1 / 60.0f);
+    app.draw();
+    CHECK(app.ren.px[0] == first, "a new screen is shown at once, with no fade or curtain");
+    setI18n(nullptr);
+}
+
+// Russian name expected for every internal item id, written against the enum, not file order.
+static const std::pair<int, const char*> kRussianItems[] = {
+    {BABY_MISSILE, "Малая ракета"},
+    {MISSILE, "Ракета"},
+    {BABY_NUKE, "Малая атомная бомба"},
+    {NUKE, "Атомная бомба"},
+    {LEAP_FROG, "Прыгун"},
+    {FUNKY_BOMB, "Фанки-бомба"},
+    {MIRV, "MIRV (разделяющаяся)"},
+    {DEATHS_HEAD, "Мёртвая голова"},
+    {NAPALM, "Напалм"},
+    {HOT_NAPALM, "Горячий напалм"},
+    {TRACER, "Трассер"},
+    {SMOKE_TRACER, "Дымовой трассер"},
+    {BABY_ROLLER, "Малый каток"},
+    {ROLLER, "Каток"},
+    {HEAVY_ROLLER, "Тяжёлый каток"},
+    {RIOT_CHARGE, "Расчистной заряд"},
+    {RIOT_BLAST, "Расчистной взрыв"},
+    {RIOT_BOMB, "Расчистная бомба"},
+    {HEAVY_RIOT_BOMB, "Тяж. расчист. бомба"},
+    {BABY_DIGGER, "Малый копатель"},
+    {DIGGER, "Копатель"},
+    {HEAVY_DIGGER, "Тяжёлый копатель"},
+    {BABY_SANDHOG, "Малый пескорой"},
+    {SANDHOG, "Пескорой"},
+    {HEAVY_SANDHOG, "Тяжёлый пескорой"},
+    {DIRT_CLOD, "Ком грязи"},
+    {DIRT_BALL, "Шар грязи"},
+    {TON_OF_DIRT, "Тонна грязи"},
+    {LIQUID_DIRT, "Жидкая грязь"},
+    {DIRT_CHARGE, "Грязевой заряд"},
+    {EARTH_DISRUPTER, "Разрушитель грунта"},
+    {PLASMA_BLAST, "Плазменный взрыв"},
+    {LASER, "Лазер"},
+    {HEAT_GUIDANCE, "Тепловая наводка"},
+    {BALLISTIC_GUIDANCE, "Баллист. наводка"},
+    {HORZ_GUIDANCE, "Гориз. наводка"},
+    {VERT_GUIDANCE, "Верт. наводка"},
+    {LAZY_BOY, "Лентяй"},
+    {PARACHUTE, "Парашют"},
+    {BATTERY, "Батарея"},
+    {MAG_DEFLECTOR, "Маг. дефлектор"},
+    {SHIELD, "Щит"},
+    {FORCE_SHIELD, "Силовой щит"},
+    {HEAVY_SHIELD, "Тяжёлый щит"},
+    {SUPER_MAG, "Супермаг"},
+    {AUTO_DEFENSE, "Автозащита"},
+    {FUEL_TANK, "Топливный бак"},
+    {CONTACT_TRIGGER, "Контактный взрыватель"},
+};
+
+static void testItemNames() {
+    std::printf("[i18n/items] names follow item ids, purchases follow names\n");
+    const int n = int(sizeof kRussianItems / sizeof *kRussianItems);
+    CHECK(n == NUM_ITEMS, "a Russian name for every id");
+    I18n en, ru; en.load(assets + "/lang/en.txt"); ru.load(assets + "/lang/ru.txt");
+    std::vector<std::string> seen;
+    for (int id = 0; id < NUM_ITEMS; id++) {
+        const std::string key = "item." + std::to_string(id);
+        CHECK(en.t(key) == item(id).name, "English id %d is %s (got %s)", id, item(id).name, en.t(key).c_str());
+        CHECK(kRussianItems[id].first == id && ru.t(key) == kRussianItems[id].second, "Russian id %d (%s) is %s (got %s)", id, item(id).name, kRussianItems[id].second, ru.t(key).c_str());
+        CHECK(std::find(seen.begin(), seen.end(), ru.t(key)) == seen.end(), "Russian name of id %d is unique", id);
+        seen.push_back(ru.t(key));
+    }
+    for (int id = NUM_ITEMS; id < NUM_ITEMS + 16; id++)
+        CHECK(!en.has("item." + std::to_string(id)) && !ru.has("item." + std::to_string(id)), "no name for a nonexistent id %d", id);
+
+    // Buy every listed row with Enter: only that item's count and price may change.
+    for (const char* lang : {"en", "ru"}) {
+        App a(assets, "", 12);
+        a.cfg.s.language = lang;
+        I18n tr_; tr_.load(assets + "/lang/" + lang + ".txt");
+        openShopAfterRound(a, 100000000);
+        setI18n(&tr_);
+        CHECK(a.screen == Screen::Shop, "shop open");
+        int shopper = -1;
+        for (int i = 0; i < int(a.game.players.size()); i++) if (a.game.players[i].ai == AiType::Human) { shopper = i; break; }
+        auto key = [&](Key k) { InputEvent e; e.type = InputEvent::KeyDown; e.key = k; a.event(e); e.type = InputEvent::KeyUp; a.event(e); };
+        int bought = 0;
+        for (int group = 0; group < 2; group++) {
+            for (int id = group ? NUM_WEAPONS : 0; id < (group ? NUM_ITEMS : NUM_WEAPONS); id++) {
+                if (!a.game.itemAvailable(id)) continue;
+                Player& p = a.game.players[shopper];
+                p.money = 100000000;
+                std::vector<int> before(p.inv, p.inv + NUM_ITEMS);
+                const bool can = a.game.canBuy(shopper, id);
+                const bool defense = p.autoDefense;
+                key(Key::Enter);
+                // Auto Defense is a switch on the player, not an inventory count.
+                CHECK(p.autoDefense == (defense || (can && id == AUTO_DEFENSE)), "%s: Auto Defense changes only from its own row", lang);
+                for (int k = 0; k < NUM_ITEMS; k++)
+                    CHECK((p.inv[k] > before[k]) == (can && k == id && id != AUTO_DEFENSE), "%s: row '%s' buys only its own item (id %d changed %d)", lang, tr("item." + std::to_string(id)).c_str(), id, k);
+                bought += can;
+                key(Key::Down);
+            }
+            key(Key::Tab);
+        }
+        CHECK(bought > 30, "%s: rows were bought (%d)", lang, bought);
+        setI18n(nullptr);
     }
 }
 
@@ -1513,7 +1765,7 @@ static void testAppInputAndFlow() {
 int main(int argc, char** argv) {
     setvbuf(stdout, nullptr, _IONBF, 0);
     if (argc > 1) assets = argv[1];
-    testMtn(); testTerrainAndTanks(); testBallistics(); testUnitConversionsAndScaling(); testFixedTimestepIndependence(); testProjectileLifecycle(); testWeapons(); testWeaponBehaviors(); testVisualEffectLifecycle(); testShields(); testEconomy(); testConfig(); testAudioStartupMix(); testGraphicsConfigAndPresentation(); testPresentationPresetsAndUi(); testUiLogicAndLocalization(); testTypography(); testTooltips(); testSoil(); testFontSizes(); testStartingEquipment(); testAiStartingEquipment(); testKeyboardAiming(); testHudLayout(); testAppInputAndFlow(); testNewGameToShoppingRegression(); testAiGames();
+    testMtn(); testTerrainAndTanks(); testBallistics(); testUnitConversionsAndScaling(); testFixedTimestepIndependence(); testProjectileLifecycle(); testWeapons(); testWeaponBehaviors(); testVisualEffectLifecycle(); testShields(); testEconomy(); testConfig(); testAudioStartupMix(); testGraphicsConfigAndPresentation(); testPresentationPresetsAndUi(); testUiLogicAndLocalization(); testTypography(); testTooltips(); testSoil(); testFontSizes(); testStartingEquipment(); testAiStartingEquipment(); testProjectileSpeed(); testTankSize(); testDialogueAndVisuals(); testItemNames(); testKeyboardAiming(); testHudLayout(); testAppInputAndFlow(); testNewGameToShoppingRegression(); testAiGames();
     // 6. save/load roundtrip + failure handling
     {
         Game sg(123); sg.assetDir = assets;
@@ -1644,7 +1896,8 @@ int main(int argc, char** argv) {
         CHECK(en.load(assets + "/lang/en.txt"), "en locale loads");
         CHECK(ru.load(assets + "/lang/ru.txt"), "ru locale loads");
         auto hasAll = [&](const I18n& a, const I18n& b){
-            int miss=0; for (auto& kv : a.map) { if (b.map.find(kv.first)==b.map.end() || b.map.at(kv.first).empty()) miss++; }
+            int miss=0; for (auto& kv : a.map) { if (kv.first.rfind("talk.", 0) == 0) continue;   // English talk lines live in talk_*.txt
+                if (b.map.find(kv.first)==b.map.end() || b.map.at(kv.first).empty()) miss++; }
             return miss==0;
         };
         CHECK(hasAll(en, ru), "ru has all en keys");

@@ -1,4 +1,5 @@
 #include "game.h"
+#include "i18n.h"
 
 namespace se {
 
@@ -51,13 +52,16 @@ int Game::tankAt(float x, float y, int skip) const {
     for (size_t i = 0; i < tanks.size(); i++) {
         const Tank& t = tanks[i];
         if (!t.alive || int(i) == skip) continue;
-        if (std::fabs(x - t.x) <= 7 && y >= t.y - 10 && y <= t.y + 1) return int(i);
+        if (std::fabs(x - t.x) <= 7 * t.scale && y >= t.y - 10 * t.scale && y <= t.y + t.scale) return int(i);
     }
     return -1;
 }
 
 float Game::distToTank(float x, float y, int t) const {
-    return len(x - tanks[t].x, y - (tanks[t].y - 5));
+    // Distance to the tank's centre, less the extra half-size of an enlarged hull, so a shell
+    // landing on the edge of a big tank still counts as the close hit it looks like.
+    const float s = tanks[t].scale;
+    return std::max(0.0f, len(x - tanks[t].x, y - (tanks[t].y - 5 * s)) - 6 * (s - 1));
 }
 
 bool Game::lineClear(float x0, float y0, float x1, float y1) const {
@@ -111,10 +115,16 @@ void Game::addDebris(float x, float y, float r, uint32_t c) {
     if (particles.size() > 1500) particles.erase(particles.begin(), particles.begin() + 500);
 }
 
+std::string talkLine(const char* kind, int index, const std::string& original) {
+    const std::string key = std::string("talk.") + kind + "." + std::to_string(index);
+    const std::string translated = tr(key);
+    return translated == key ? original : translated;
+}
+
 void Game::say(int tank, const std::string& t) {
     if (t.empty()) return;
     speech.push_back({tank, t});
-    Effect e{Effect::Text, tanks[tank].x, tanks[tank].y - 28, 0, 0, 0, 0, 2.2f, 0xFFFFFFFF, t};
+    Effect e{Effect::Text, tanks[tank].x, tanks[tank].y - 28 * tanks[tank].scale, 0, 0, 0, 0, 2.2f, 0xFFFFFFFF, t};
     effects.push_back(e);
 }
 
@@ -160,11 +170,11 @@ void Game::killTank(int t, int owner) {
     Tank& k = tanks[t];
     if (!k.alive) return;
     k.alive = false; k.hp = 0; k.falling = false; k.chuteOpen = false;
-    if (!dieTalk.empty() && set.talkingTanks && players[t].ai != AiType::Human) say(t, dieTalk[rng.range(0, int(dieTalk.size()) - 1)]);
-    if (owner >= 0 && owner != t) log = players[owner].name + " destroyed " + players[t].name;
-    else log = players[t].name + " blew up";
+    if (!dieTalk.empty() && set.talkingTanks && players[t].ai != AiType::Human) { const int i = rng.range(0, int(dieTalk.size()) - 1); say(t, talkLine("die", i, dieTalk[i])); }
+    if (owner >= 0 && owner != t) log = players[owner].name + " " + tr("msg.destroyed") + " " + players[t].name;
+    else log = players[t].name + " " + tr("msg.blew_up");
     addSound(Snd::Death, k.x, 1.0f);
-    explode(k.x, k.y - 4, 28 * scaleFactor(set.scale), -2, 0.8f);   // wreck explosion; owner -2: no score
+    explode(k.x, k.y - 4 * k.scale, 28 * scaleFactor(set.scale), -2, 0.8f);   // wreck explosion; owner -2: no score
 }
 
 void Game::explode(float x, float y, float r, int owner, float dmgMul, bool carve, bool fx) {
@@ -265,7 +275,7 @@ bool Game::fire(const FireParams& fp) {
     int w = t.weapon;
     if (w != BABY_MISSILE) pl.inv[w]--;
     if (w != BABY_MISSILE && pl.inv[w] == 0) { /* keep selected until turn end; fallback below */ }
-    if (set.talkingTanks && pl.ai != AiType::Human && !attackTalk.empty() && rng.chance(0.6f)) say(current, attackTalk[rng.range(0, int(attackTalk.size()) - 1)]);
+    if (set.talkingTanks && pl.ai != AiType::Human && !attackTalk.empty() && rng.chance(0.6f)) { const int i = rng.range(0, int(attackTalk.size()) - 1); say(current, talkLine("attack", i, attackTalk[i])); }
     addSound(Snd::Fire, t.x, 0.9f);
     impactRecorded = false;
     shotsInFlightOwner = current;
@@ -332,7 +342,7 @@ void Game::instantWeapon(int ti, int w, const FireParams& fp) {
         int n = std::clamp(fp.batteries, 0, std::min(9, pl.inv[BATTERY]));
         pl.inv[BATTERY] -= n;
         float a = ang * PI / 180.0f, dx = std::cos(a), dy = -std::sin(a);
-        float x = t.x + dx * 10, y = t.turretY() + dy * 10, ex = x, ey = y;
+        float x = t.x + dx * 10 * t.scale, y = t.turretY() + dy * 10 * t.scale, ex = x, ey = y;
         std::vector<char> hit(tanks.size(), 0);
         for (int s = 0; s < 900; s++) {
             x += dx; y += dy;
@@ -368,7 +378,7 @@ void Game::guide(Proj& p) {
             if (d < bd) { bd = d; best = int(i); }
         }
         if (best >= 0) {
-            float dx = tanks[best].x - p.x, dy = tanks[best].y - 5 - p.y, d = std::max(1.0f, len(dx, dy));
+            float dx = tanks[best].x - p.x, dy = tanks[best].y - 5 * tanks[best].scale - p.y, d = std::max(1.0f, len(dx, dy));
             float s = std::max(sp, 200.0f);
             p.vx = dx / d * s; p.vy = dy / d * s;
             p.guidance = -2;   // locked: straight line
@@ -412,10 +422,10 @@ void Game::stepProj(Proj& p) {
         for (size_t i = 0; i < tanks.size(); i++) {
             Tank& k = tanks[i];
             if (!k.alive) continue;
-            float dx = p.x - k.x, dy = p.y - (k.y - 4);
-            if (std::fabs(dx) < 9 && std::fabs(dy) < 10) {
+            float dx = p.x - k.x, dy = p.y - (k.y - 4 * k.scale);
+            if (std::fabs(dx) < 9 * k.scale && std::fabs(dy) < 10 * k.scale) {
                 if (k.shieldEnergy > 0 && int(i) != p.owner) {   // rolls off shields
-                    p.vx = (dx >= 0 ? 1 : -1) * 70.0f; p.x += (dx >= 0 ? 4 : -4); k.shieldEnergy -= 0.5f; continue;
+                    p.vx = (dx >= 0 ? 1 : -1) * 70.0f; p.x += (dx >= 0 ? 4 : -4) * k.scale; k.shieldEnergy -= 0.5f; continue;
                 }
                 impact(p, int(i)); p.life = -999999; return;
             }
@@ -466,8 +476,8 @@ void Game::stepProj(Proj& p) {
     for (size_t i = 0; i < tanks.size(); i++) {   // mag deflectors push on nearby projectiles
         Tank& k = tanks[i];
         if (!k.alive || !isMagShield(k.shieldType) || k.shieldEnergy <= 0 || int(i) == p.owner) continue;
-        float dx = p.x - k.x, dy = p.y - (k.y - 5);
-        if (std::fabs(dx) < 26 && dy < 6 && dy > -34 && p.vy > 0 && p.vy < 280) { p.vy -= 650 * dt; k.shieldEnergy -= 0.12f; }
+        float dx = p.x - k.x, dy = p.y - (k.y - 5 * k.scale);
+        if (std::fabs(dx) < 26 * k.scale && dy < 6 * k.scale && dy > -34 * k.scale && p.vy > 0 && p.vy < 280) { p.vy -= 650 * dt; k.shieldEnergy -= 0.12f; }
     }
     int sub = std::max(1, int(std::ceil(std::max(std::fabs(p.vx), std::fabs(p.vy)) * dt)));
     for (int s = 0; s < sub; s++) {
@@ -511,14 +521,14 @@ void Game::stepProj(Proj& p) {
                 for (size_t i = 0; i < tanks.size(); i++) {
                     Tank& k = tanks[i];
                     if (!k.alive || k.shieldEnergy <= 0 || int(i) == p.owner) continue;
-                    float dx = sx - k.x, dy = sy - (k.y - 5), d = len(dx, dy);
-                    if (d > 13) continue;
+                    float dx = sx - k.x, dy = sy - (k.y - 5 * k.scale), d = len(dx, dy);
+                    if (d > 13 * k.scale) continue;
                     addSound(Snd::Shield, k.x, 0.7f);
                     effects.push_back({Effect::Puff, sx, sy, 0, 0, 9, 0, 0.25f, 0xFF80C0FF, ""});
                     effects.push_back({Effect::Ring, sx, sy, 0, 0, 10, 0, 0.28f, 0xFF90E0FF, ""}); // visual-only shield deflect
                     if (k.shieldType == FORCE_SHIELD || k.shieldType == SUPER_MAG) {
                         float sp = std::max(120.0f, len(p.vx, p.vy) * 0.85f), nl = std::max(0.01f, d);
-                        p.vx = dx / nl * sp; p.vy = dy / nl * sp; p.x = k.x + dx / nl * 15; p.y = k.y - 5 + dy / nl * 15;
+                        p.vx = dx / nl * sp; p.vy = dy / nl * sp; p.x = k.x + dx / nl * 15 * k.scale; p.y = k.y - 5 * k.scale + dy / nl * 15 * k.scale;
                         k.shieldEnergy -= 3;
                         if (k.shieldEnergy <= 0) { k.shieldType = -1; k.shieldEnergy = 0; }
                         deflected = true; // deflected: stop collision scan for this substep
@@ -690,7 +700,7 @@ void Game::stepFluids() {
         if (!tanks[i].alive) continue;
         float heat = 0; int owner = -1;
         for (const Fluid& f : fluids) if (f.napalm && f.life > 0) {
-            if (std::fabs(f.x - tanks[i].x) < 9 && f.y > tanks[i].y - 12 && f.y < tanks[i].y + 2) { heat += (f.hot >= 2 ? 0.0085f : 0.0045f); owner = f.owner; }
+            if (const float s = tanks[i].scale; std::fabs(f.x - tanks[i].x) < 9 * s && f.y > tanks[i].y - 12 * s && f.y < tanks[i].y + 2 * s) { heat += (f.hot >= 2 ? 0.0085f : 0.0045f); owner = f.owner; }
         }
         if (heat > 0) damageTank(int(i), heat, owner, true);
     }

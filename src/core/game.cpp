@@ -81,6 +81,7 @@ void Game::startRound() {
     for (int i = 0; i < n; i++) {
         Tank& t = tanks[i];
         t.player = i;
+        t.scale = tankSizeFactor(set.tankSize);
         float cx = 30 + (slots[i] + 0.5f) * seg + rng.uni(-seg * 0.2f, seg * 0.2f);
         t.x = std::clamp(cx, 16.0f, FIELD_W - 16.0f);
         int sy = terrain.surfaceY(int(t.x));
@@ -172,7 +173,7 @@ void Game::proceed() {
 }
 
 void Game::massKill() {
-    for (size_t i = 0; i < tanks.size(); i++) if (tanks[i].alive) { tanks[i].alive = false; tanks[i].hp = 0; explode(tanks[i].x, tanks[i].y - 4, 24, -2, 0); }
+    for (size_t i = 0; i < tanks.size(); i++) if (tanks[i].alive) { tanks[i].alive = false; tanks[i].hp = 0; explode(tanks[i].x, tanks[i].y - 4 * tanks[i].scale, 24, -2, 0); }
     projs.clear(); fluids.clear();
     endRound(); lastRoundWinner = -1; log = tr("msg.mass_kill");
 }
@@ -181,7 +182,7 @@ void Game::retreat() {
     if (current < 0 || state != State::Aiming) return;
     Tank& t = tanks[current];
     t.alive = false; t.hp = 0;
-    explode(t.x, t.y - 4, 26 * scaleFactor(set.scale), -2, 1.0f);
+    explode(t.x, t.y - 4 * t.scale, 26 * scaleFactor(set.scale), -2, 1.0f);
     log = players[current].name + " " + tr("msg.retreated");
     state = State::Settling; settleTicks = 0;
 }
@@ -303,17 +304,21 @@ void Game::tankFall() {
 void Game::tick() {
     switch (state) {
     case State::Projectiles: {
-        size_t n = projs.size();   // newly spawned children are stepped next tick
-        for (size_t i = 0; i < n; i++) {
-            Proj cur = projs[i];      // work on a copy: spawning children may reallocate `projs`
-            stepProj(cur);
-            projs[i] = std::move(cur);
+        // Projectile speed runs whole simulation steps more or less often, so every path,
+        // bounce and hit is the same at any setting. Fluids, falling and turns keep their pace.
+        for (projPhase += set.projectileSpeed; projPhase >= 100; projPhase -= 100) {
+            size_t n = projs.size();   // newly spawned children are stepped next time
+            for (size_t i = 0; i < n; i++) {
+                Proj cur = projs[i];      // work on a copy: spawning children may reallocate `projs`
+                stepProj(cur);
+                projs[i] = std::move(cur);
+            }
+            projs.erase(std::remove_if(projs.begin(), projs.end(), [](const Proj& p) { return p.life < 0 && p.life <= -999000; }), projs.end());
         }
-        projs.erase(std::remove_if(projs.begin(), projs.end(), [](const Proj& p) { return p.life < 0 && p.life <= -999000; }), projs.end());
         stepFluids();
         tankFall();
         flightTime += PhysParams::DT;
-        if (projs.empty() && fluids.empty()) { state = State::Settling; settleTicks = 0; }
+        if (projs.empty() && fluids.empty()) { state = State::Settling; settleTicks = 0; projPhase = 0; }
         break;
     }
     case State::Settling: {
@@ -586,6 +591,7 @@ bool Game::save(const std::string& path) const {
           << (set.flattenPeaks?1:0) << ' ' << (set.randomLand?1:0) << ' ' << set.percentMountains << ' ' << int(set.playOrder) << ' ' << int(set.turnMode) << ' ' << int(set.teams) << ' ' << set.armsLevel << ' '
           << int(set.bombIcon) << ' ' << (set.tunneling?1:0) << ' ' << set.scale << ' ' << (set.tracePaths?1:0) << ' ' << (set.extraDirt?1:0) << ' ' << (set.uselessItems?1:0) << ' ' << (set.talkingTanks?1:0) << ' '
           << set.difficulty << ' ' << int(set.gfx) << ' ' << (set.fullscreen?1:0) << ' ' << set.musicVol << ' ' << set.sfxVol << ' ' << (set.fastComputers?1:0) << "\n";
+        f << "ext " << set.projectileSpeed << ' ' << int(set.tankSize) << "\n";   // optional: absent in older saves
         f << "players " << players.size() << "\n";
         for (size_t i = 0; i < players.size(); i++) {
             const Player& p = players[i];
@@ -641,6 +647,7 @@ bool Game::load(const std::string& path) {
 
     // Parse into locals first; commit only on full success to avoid partial corruption.
     Settings ns = set;
+    ns.projectileSpeed = 100; ns.tankSize = TankSize::Small;   // saves without an "ext" line
     std::vector<Player> nplayers;
     std::vector<Tank> ntanks;
     std::vector<int> norder;
@@ -731,6 +738,11 @@ bool Game::load(const std::string& path) {
             if (!needI(iv)) return false; ns.sfxVol=int(iv);
             if (!needB(bv)) return false; ns.fastComputers=bv;
             sawSet = true;
+        } else if (line.rfind("ext ", 0) == 0) {
+            auto t = splitWS(line);
+            long long speed=0, size=0;
+            if (t.size() < 3 || !parseI64(t[1],speed) || !parseI64(t[2],size)) return false;
+            ns.projectileSpeed = int(std::clamp(speed, 50LL, 300LL)); ns.tankSize = TankSize(int(std::clamp(size, 0LL, 2LL)));
         } else if (line.rfind("players ", 0) == 0) {
             long long n=0; if (!parseI64(line.substr(8), n) || n < 1 || n > 16) return false;
             nplayers.assign(size_t(n), Player()); sawPlayers = true; pidx = size_t(-1);
@@ -864,6 +876,8 @@ bool Game::load(const std::string& path) {
     phys.viscosity = float(set.airViscosity);
     phys.walls = roundWalls;
     phys.ext = set.bordersExtend;
+    projPhase = 0;
+    for (Tank& tk : tanks) tk.scale = tankSizeFactor(set.tankSize);
     attackTalk = loadLines(assetDir + "/talk_attack.txt");
     dieTalk = loadLines(assetDir + "/talk_die.txt");
     fast = false;

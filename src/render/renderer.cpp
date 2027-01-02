@@ -1101,7 +1101,7 @@ void Renderer::drawTank(const Game& g, int i) {
     uint32_t dark = shade(col, 0.48f), light = shade(col, 1.32f), mid = shade(col, 0.84f);
     uint32_t bright = shade(col, 1.48f);
     uint32_t contour = rgb(18, 20, 26);   // crisp dark rim keeps silhouettes legible on sand/snow
-    const float x = t.x, y = t.y, k = kTankVisualScale;
+    const float x = t.x, y = t.y, k = kTankVisualScale * t.scale;
     auto vx = [&](float dx) { return x + dx * k; };
     auto vy = [&](float dy) { return y + dy * k; };
     auto vs = [&](float v) { return v * k; };
@@ -1304,7 +1304,7 @@ void Renderer::drawTank(const Game& g, int i) {
     // Firing flash, sparks and smoke at the true shot origin (visual only).
     if (sf > 0) {
         Vec2 mz = g.muzzle(i, t.angle);
-        if (enh) glow(mz.x, mz.y, 4.0f + 6.0f * q, rgb(255, 205, 115), 0.55f * q);
+        if (enh) glow(mz.x, mz.y, (4.0f + 6.0f * q) * t.scale, rgb(255, 205, 115), 0.55f * q);
         for (int r = 0; r < 4; r++) {
             float ra = a + (r - 1.5f) * 0.62f;
             line(mz.x, mz.y, mz.x + std::cos(ra) * (1.8f + 4.5f * q),
@@ -1334,7 +1334,8 @@ void Renderer::drawTank(const Game& g, int i) {
     // Muzzle direction / origin guide: physics fires from Game::muzzle(i, angle)
     // (unchanged), so a short connector from the scaled barrel to the true origin and
     // a dotted sight line make the shot origin readable. Purely visual, read-only.
-    if (enh && int(i) == g.current && g.state == State::Aiming) {
+    // Computer players only: on a human's tank it read as an unwanted continuation of the barrel.
+    if (enh && int(i) == g.current && g.state == State::Aiming && p.ai != AiType::Human) {
         Vec2 mz = g.muzzle(i, t.angle);
         float tipx = tx + ca * vs(blen), tipy = ty - sa * vs(blen);
         dashLine(tipx, tipy, mz.x, mz.y, mix(p.color, rgb(255, 255, 255), 0.35f), 1.0f, 0.28f);
@@ -1344,6 +1345,7 @@ void Renderer::drawTank(const Game& g, int i) {
             disc(mz.x + ca * dist, mz.y - sa * dist, 0.35f, p.color, 0.45f - d * 0.10f);
         }
     }
+
 }
 
 // ------------------------------------------------------------------ projectiles & fluids
@@ -1630,16 +1632,7 @@ void Renderer::drawEffects(const Game& g) {
             break;
         }
         case Effect::Chute: break;
-        case Effect::Text: {
-            int w = textW(e.text, 1) + 12;
-            float bx = std::clamp(e.x - w / 2.0f, 2.0f, FIELD_W - w - 2.0f), by = std::max(float(HUD_H) + 12.0f, e.y - 8.0f);
-            float a = k > 0.8f ? (1.0f - k) / 0.2f : 1.0f;
-            roundRect(bx + 1, by + 1, float(w), 14, 3.0f, rgb(0, 0, 0), 0.35f * a);
-            roundRect(bx, by, float(w), 14, 3.0f, rgb(255, 255, 235), 0.94f * a);
-            frame(bx, by, float(w), 14, rgb(60, 65, 80), 0.6f * a);
-            text(bx + 6, by + 3, e.text, rgb(20, 20, 28), 1, 0, false);
-            break;
-        }
+        case Effect::Text: break;   // bubbles are drawn by drawHud(), clear of the name labels
         }
     }
 }
@@ -1717,6 +1710,29 @@ void Renderer::drawScene(const Game& g, float dt) {
 }
 
 // ------------------------------------------------------------------ HUD
+// Speech bubbles use the tank-name size and move up (or below) until they cover no name or tank.
+void Renderer::drawSpeech(const Game& g, std::vector<Box> taken) {
+    const float f = face ? tankTextScale : 1.0f;
+    textScale = tankTextScale;
+    for (const Tank& t : g.tanks) if (t.alive) taken.push_back(tankBounds(t));
+    for (const Effect& e : g.effects) {
+        if (e.type != Effect::Text) continue;
+        const float age = e.life > 0 ? e.age / e.life : 1.0f;
+        const float a = age > 0.8f ? (1.0f - age) / 0.2f : 1.0f;
+        const float w = textW(e.text, 1) + 12 * f, h = 14 * f;
+        Box b{std::clamp(e.x - w / 2, 2.0f, std::max(2.0f, FIELD_W - w - 2)), std::max(float(HUD_H) + 12.0f, e.y - 8.0f), w, h};
+        auto hit = [&] { for (const Box& o : taken) if (b.overlaps(o)) return &o; return static_cast<const Box*>(nullptr); };
+        const float start = b.y;
+        for (const Box* o = hit(); o && b.y > HUD_H + 2; o = hit()) b.y = o->y - h - 1.5f;
+        if (b.y <= HUD_H + 2 || hit()) { b.y = start; for (const Box* o = hit(); o && b.y + h < FIELD_H; o = hit()) b.y = o->y + o->h + 1.5f; }
+        taken.push_back(b);
+        roundRect(b.x + 1, b.y + 1, w, h, 3.0f * f, rgb(0, 0, 0), 0.35f * a);
+        roundRect(b.x, b.y, w, h, 3.0f * f, rgb(255, 255, 235), 0.94f * a);
+        frame(b.x, b.y, w, h, rgb(60, 65, 80), 0.6f * a);
+        text(b.x + 6 * f, b.y + 3 * f - 3.5f * (1 - f), e.text, rgb(20, 20, 28), 1, 0, false);
+    }
+}
+
 void Renderer::drawHud(const Game& g, int hover, const std::vector<Box>& extraBlocked) {
     weight = Typeface::Light;
     const float callerScale = textScale;
@@ -1838,6 +1854,8 @@ void Renderer::drawHud(const Game& g, int hover, const std::vector<Box>& extraBl
     if (!g.log.empty()) blocked.push_back({std::clamp(FIELD_W / 2.0f - textW(g.log, 1) / 2.0f - 8.0f, 6.0f, FIELD_W - textW(g.log, 1) - 22.0f), FIELD_H - 16.0f, textW(g.log, 1) + 16.0f, 16});
     const float ts = face ? tankTextScale : 1.0f;
     const std::vector<TankLabel> labels = layoutTankLabels(g, hover, blocked, ts);
+    std::vector<Box> speechBlocked = blocked;
+    for (const TankLabel& l : labels) speechBlocked.push_back(l.box);
     textScale = tankTextScale;
     for (const TankLabel& l : labels) {
         const Tank& t = g.tanks[l.tank];
@@ -1857,6 +1875,7 @@ void Renderer::drawHud(const Game& g, int hover, const std::vector<Box>& extraBl
             ring(bx, by, 3.0f + 0.6f * std::sin(time * 6), g.players[l.tank].color, 0.7f, 0.6f);
         }
     }
+    drawSpeech(g, speechBlocked);
     textScale = callerScale;
 }
 

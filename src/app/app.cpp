@@ -129,10 +129,10 @@ static void attachTips(Menu& m, MenuId id) {
     switch (id) {
     case MenuId::Main: k = words("new_game continue players settings quit"); break;
     case MenuId::Options: k = words("physics landscape economy play weapons video audio controls help back"); break;
-    case MenuId::Physics: k = words("gravity viscosity walls suspend tanks_fall borders"); break;
+    case MenuId::Physics: k = words("gravity viscosity walls suspend tanks_fall borders projectile_speed"); break;
     case MenuId::Landscape: k = words("sky max_wind changing_wind hostile bumpiness slope flatten random_land mountains"); break;
     case MenuId::Economy: k = words("interest computers_buy free_market scoring rounds"); break;
-    case MenuId::PlayOpts: k = words("play_order turn_mode talking fast"); break;
+    case MenuId::PlayOpts: k = words("play_order turn_mode talking fast tank_size"); break;
     case MenuId::Weapons: k = words("arms bomb_icon tunneling scale traces extra_dirt useless"); break;
     case MenuId::Video: k = words("preset gfx resolution fx atmosphere font font_menu font_tank font_hud tank_detail terrain_detail fullscreen language"); break;
     case MenuId::Audio: k = words("music sfx"); break;
@@ -196,7 +196,8 @@ Menu App::build(MenuId id) {
         m.title = tr("menu.physics.title");
         m.items = {floatItem(tr("menu.physics.gravity"), s.gravity, 0.05f, 10, 0.05f), intItem(tr("menu.physics.air_viscosity"), s.airViscosity, 0, 20, 1),
                    enumItem(tr("menu.landscape.walls"), s.walls, {tr("walls.none"), tr("walls.concrete"), tr("walls.padded"), tr("walls.rubber"), tr("walls.spring"), tr("walls.wrap"), tr("walls.random"), tr("walls.erratic")}),
-                   intItem(tr("menu.physics.suspend_dirt"), s.suspendDirt, 0, 100, 5), boolItem(tr("menu.physics.tanks_fall"), s.tanksFall), intItem(tr("menu.physics.borders_extend"), s.bordersExtend, 0, 10000, 25)};
+                   intItem(tr("menu.physics.suspend_dirt"), s.suspendDirt, 0, 100, 5), boolItem(tr("menu.physics.tanks_fall"), s.tanksFall), intItem(tr("menu.physics.borders_extend"), s.bordersExtend, 0, 10000, 25),
+                   intItem(tr("menu.physics.projectile_speed"), s.projectileSpeed, 50, 300, 25)};
         break;
     case MenuId::Landscape:
         m.title = tr("menu.landscape.title");
@@ -215,7 +216,8 @@ Menu App::build(MenuId id) {
         m.title = tr("menu.play.title");
         m.items = {enumItem(tr("menu.play.play_order"), s.playOrder, {tr("order.random"), tr("order.losers_first"), tr("order.winners_first"), tr("order.round_robin")}),
                    enumItem(tr("menu.play.turn_mode"), s.turnMode, {tr("turnmode.turn"), tr("turnmode.sync"), tr("turnmode.simul")}),
-                   boolItem(tr("menu.play.talking_tanks"), s.talkingTanks), boolItem(tr("menu.play.fast_computers"), s.fastComputers)};
+                   boolItem(tr("menu.play.talking_tanks"), s.talkingTanks), boolItem(tr("menu.play.fast_computers"), s.fastComputers),
+                   enumItem(tr("menu.play.tank_size"), s.tankSize, {tr("tank_size.small"), tr("tank_size.medium"), tr("tank_size.large")})};
         break;
     case MenuId::Weapons:
         m.title = tr("menu.weapons.title");
@@ -753,10 +755,6 @@ void App::update(float dt) {
     time += dt; menuT += dt; clickT += dt; toastT -= dt;
     // drawScene advances ren.time during Play; advance it for menu/title/shop backdrops too.
     if (screen != Screen::Play) ren.time += dt;
-    if (screen != lastScreen) { lastScreen = screen; screenFade = 1.0f; }
-    if (overlay != lastOverlay) { lastOverlay = overlay; overlayFade = 1.0f; }
-    screenFade = std::max(0.0f, screenFade - dt * 3.8f);
-    overlayFade = std::max(0.0f, overlayFade - dt * 5.5f);
     if (screen == Screen::Play) {
         game.fast = cfg.s.fastComputers;
         if (overlay != Overlay::System) game.update(dt);
@@ -775,7 +773,7 @@ void App::update(float dt) {
             if (mv > 0.03f) { mv = 0; if (down[size_t(Key::Left)]) game.moveTank(-1); if (down[size_t(Key::Right)]) game.moveTank(1); }
         }
         hoverTank = -1;
-        for (size_t i = 0; i < game.tanks.size(); i++) if (game.tanks[i].alive && std::fabs(game.tanks[i].x - mx) < 10 && std::fabs(game.tanks[i].y - 5 - my) < 12) hoverTank = int(i);
+        for (size_t i = 0; i < game.tanks.size(); i++) if (game.tanks[i].alive && std::fabs(game.tanks[i].x - mx) < 10 * game.tanks[i].scale && std::fabs(game.tanks[i].y - 5 * game.tanks[i].scale - my) < 12 * game.tanks[i].scale) hoverTank = int(i);
         if (game.state == State::RoundOver) screen = Screen::RoundEnd;
         else if (game.state == State::GameOver) screen = Screen::GameEnd;
     }
@@ -1140,13 +1138,6 @@ void App::draw() {
         if (screen == Screen::RoundEnd) drawRoundEnd(false);
         if (screen == Screen::GameEnd) drawRoundEnd(true);
         break;
-    }
-    // Smooth visual transitions between screens and overlays (purely cosmetic).
-    float veil = std::max(screenFade * 0.65f, overlayFade * 0.38f);
-    if (veil > 0.001f) {
-        ren.rect(0, 0, FIELD_W, FIELD_H, rgb(8, 10, 22), veil);
-        float sweepX = (1.0f - std::min(screenFade, 1.0f)) * (FIELD_W + 60.0f) - 30.0f;
-        ren.rect(sweepX, 0, 18.0f, FIELD_H, rgb(255, 210, 130), 0.16f * screenFade);
     }
     drawTooltip();
 }

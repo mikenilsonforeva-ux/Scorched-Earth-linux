@@ -21,7 +21,11 @@ enum class FxQuality { Low, Standard, High };
 // Mirrors SCORCH.CFG options (SCORCH.DOC "Customizing Scorch").
 // Text size per UI group, relative to the original size (Large).
 enum class FontSize { Large = 0, Medium = 1, Small = 2 };
-inline constexpr float fontFactor(FontSize f) { return f == FontSize::Medium ? 0.5f : f == FontSize::Small ? 1.0f / 3.0f : 1.0f; }
+inline constexpr float fontFactor(FontSize f) { return f == FontSize::Medium ? 0.75f : f == FontSize::Small ? 0.5f : 1.0f; }
+
+// Tank size relative to the original sprite and hitbox (Small).
+enum class TankSize { Small = 0, Medium = 1, Large = 2 };
+inline constexpr float tankSizeFactor(TankSize s) { return s == TankSize::Medium ? 1.5f : s == TankSize::Large ? 2.0f : 1.0f; }
 
 struct Settings {
     int numPlayers = 4;          // 2..10
@@ -32,6 +36,8 @@ struct Settings {
     bool freeMarket = false;
     Scoring scoring = Scoring::Standard;
     float gravity = 0.2f;        // .05..10
+    int projectileSpeed = 100;   // 50..300 %: playback rate of shots, trajectories unchanged
+    TankSize tankSize = TankSize::Small;
     int airViscosity = 0;        // 0..20
     int suspendDirt = 0;         // 0..100 %
     bool tanksFall = true;

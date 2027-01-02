@@ -63,6 +63,9 @@ struct Player {
     int grudge[16] = {};
 };
 
+// A talking-tank line in the current language; `original` (from the text file) if untranslated.
+std::string talkLine(const char* kind, int index, const std::string& original);
+
 struct Tank {
     int player = 0;
     float x = 0, y = 0;            // x centre, y = ground contact (base)
@@ -85,7 +88,8 @@ struct Tank {
     int lastAttacker = -1;
     float flash = 0;
     float turretX() const { return x; }
-    float turretY() const { return y - 7; }
+    float scale = 1.0f;   // tank size setting; multiplies every offset from the ground point
+    float turretY() const { return y - 7 * scale; }
     int maxPower() const { return std::max(0, int(hp * 10)); }
 };
 
@@ -217,13 +221,14 @@ public:
     bool roundOverNow() const;
     int idxOfLeft(int n) const;           // n-th alive tank from left (0-based)
     float distToTank(float x, float y, int t) const;
+    int tankAt(float x, float y, int skipOwnerNear = -1) const;
     bool lineClear(float x0, float y0, float x1, float y1) const;
     // Predict the landing of a shot (no side effects). Returns true if it hit within radius of a tank.
     struct Landing { float x, y; bool hitTank; int tank; float apex; int ticks; };
     Landing predict(float x0, float y0, int angle, int power, int ignoreTank = -1, bool ignoreVisc = false, int dtMul = 1) const;
     Vec2 muzzle(int tankIdx, int angle) const {   // where a shot leaves the barrel
         const Tank& t = tanks[tankIdx]; float a = angle * PI / 180.0f;
-        return {t.turretX() + std::cos(a) * 9, t.turretY() - std::sin(a) * 9};
+        return {t.turretX() + std::cos(a) * 9 * t.scale, t.turretY() - std::sin(a) * 9 * t.scale};
     }
     int rankOf(int pl) const;
     std::vector<int> ranking() const;
@@ -257,7 +262,6 @@ private:
     void guide(Proj& p);
     void endRound();
     void applyScoreDamage(int owner, int victim, float dmg, bool killed);
-    int tankAt(float x, float y, int skipOwnerNear = -1) const;
     float groundUnder(float x) const;
     void applyWalls();
     float flightTime = 0;
@@ -265,6 +269,7 @@ private:
     bool dirtSuspended = false;
     bool disruptNow = false;
     int settleTicks = 0;
+    int projPhase = 0;   // percent of a projectile step owed at the current projectile speed
     int firstImpactOwner = -1;
     bool impactRecorded = false;
     float accum = 0;

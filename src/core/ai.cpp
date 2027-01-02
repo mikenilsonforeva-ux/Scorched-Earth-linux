@@ -10,7 +10,7 @@ float landErr(const Game& g, int ti, const Game::Landing& L, float tx, float ty)
     float e = std::hypot(L.x - tx, L.y - ty);
     const Tank& me = g.tanks[ti];
     if (L.hitTank && L.tank == ti) e += 500;                    // never shoot ourselves
-    if (std::hypot(L.x - me.x, L.y - me.y) < 22) e += 120;      // landing on our own head
+    if (std::hypot(L.x - me.x, L.y - me.y) < 22 * me.scale) e += 120;      // landing on our own head
     return e;
 }
 
@@ -108,9 +108,9 @@ AiDecision aiDecide(Game& g, int me) {
     if (tg < 0) { d.angle = 90; d.power = 300; return d; }
     d.target = tg;
     const Tank& e = g.tanks[tg];
-    float tx = e.x, ty2 = e.y - 5;
+    float tx = e.x, ty2 = e.y - 5 * e.scale;
     bool shielded = e.shieldEnergy > 0 && (ty == AiType::Spoiler || ty == AiType::Cyborg || ty == AiType::Chooser);
-    if (shielded) { tx += (t.x < e.x ? -1.0f : 1.0f) * 15.0f; ty2 = e.y; }   // manual's tip: hit next to a shield, not on it
+    if (shielded) { tx += (t.x < e.x ? -1.0f : 1.0f) * 15.0f * e.scale; ty2 = e.y; }   // manual's tip: hit next to a shield, not on it
     float dist = std::hypot(tx - t.x, ty2 - t.y);
     d.weapon = pickWeapon(g, me, dist);
     d.useShield = ty != AiType::Moron;

@@ -85,9 +85,6 @@ private:
     bool menuActive() const;
     int tipTarget() const;
     void drawTooltip();
-    Screen lastScreen = Screen::Title;
-    Overlay lastOverlay = Overlay::None;
-    float screenFade = 0, overlayFade = 0;   // visual-only screen/overlay transition veil
 
     void menuKey(Key k);
     void menuClick(float x, float y, int button);

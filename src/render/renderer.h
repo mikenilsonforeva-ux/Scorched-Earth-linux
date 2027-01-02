@@ -63,6 +63,7 @@ public:
 
     // game scene
     void drawScene(const Game& g, float dt);
+    void drawSpeech(const Game& g, std::vector<Box> taken);
     void drawHud(const Game& g, int hoverTank = -1, const std::vector<Box>& extraBlocked = {});
     void clearTraces();
     void drawTank(const Game& g, int i);
